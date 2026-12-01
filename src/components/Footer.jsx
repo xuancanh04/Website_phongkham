@@ -78,6 +78,7 @@ export default function Footer() {
               <li><Link to="/bang-gia">Chính sách thanh toán BHYT</Link></li>
               <li><Link to="/tin-tuc">Tin tức & hoạt động y khoa</Link></li>
               <li><Link to="/lien-he">Thông tin liên hệ & bản đồ</Link></li>
+              <li><Link to="/admin" style={{ color: '#38bdf8', fontWeight: 700 }}>Cổng Quản Trị Nội Bộ (Admin)</Link></li>
             </ul>
           </div>
 

@@ -6,16 +6,17 @@ import {
   ChevronRight, 
   ArrowRight
 } from 'lucide-react';
-import { HEALTH_ARTICLES } from '../data/clinicData';
+import { getArticles } from '../utils/hospitalStore';
 
 export default function NewsPage() {
   const [activeCategory, setActiveCategory] = useState('all');
+  const articles = getArticles();
 
   const filtered = activeCategory === 'all'
-    ? HEALTH_ARTICLES
-    : HEALTH_ARTICLES.filter(a => a.category === activeCategory);
+    ? articles
+    : articles.filter(a => a.category === activeCategory);
 
-  const featured = HEALTH_ARTICLES[0];
+  const featured = articles[0];
 
   return (
     <div className="portal-subpage">
@@ -46,7 +47,7 @@ export default function NewsPage() {
             className={`portal-filter-btn ${activeCategory === 'all' ? 'active' : ''}`}
             onClick={() => setActiveCategory('all')}
           >
-            Tất cả tin tức ({HEALTH_ARTICLES.length})
+            Tất cả tin tức ({articles.length})
           </button>
           <button 
             type="button" 

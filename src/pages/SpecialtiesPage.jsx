@@ -14,7 +14,7 @@ import {
   Search,
   X
 } from 'lucide-react';
-import { SPECIALTIES } from '../data/clinicData';
+import { getSpecialties } from '../utils/hospitalStore';
 
 const ICON_MAP = {
   Bone: Bone,
@@ -27,6 +27,7 @@ const ICON_MAP = {
 };
 
 export default function SpecialtiesPage({ onSelectSpecialty }) {
+  const SPECIALTIES = useMemo(() => getSpecialties(), []);
   const [activeGroup, setActiveGroup] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const navigate = useNavigate();
@@ -42,7 +43,7 @@ export default function SpecialtiesPage({ onSelectSpecialty }) {
       }
       return { ...spec, block };
     });
-  }, []);
+  }, [SPECIALTIES]);
 
   const filtered = useMemo(() => {
     return categorized.filter(s => {
