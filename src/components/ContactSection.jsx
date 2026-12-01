@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MapPin, Phone, Mail, Clock, Send, CheckCircle2 } from 'lucide-react';
 import { CLINIC_INFO } from '../data/clinicData';
+import { addInquiry } from '../utils/hospitalStore';
 
 export default function ContactSection() {
   const [formState, setFormState] = useState({ name: '', phone: '', question: '' });
@@ -9,6 +10,11 @@ export default function ContactSection() {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!formState.name || !formState.phone) return;
+    addInquiry({
+      name: formState.name.trim(),
+      phone: formState.phone.trim(),
+      question: formState.question.trim()
+    });
     setSent(true);
     setTimeout(() => {
       setSent(false);

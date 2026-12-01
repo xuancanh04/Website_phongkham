@@ -1,9 +1,11 @@
 import { useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Clock, Calendar, ChevronRight, Award, Search, X, CheckCircle, ShieldCheck, Stethoscope } from 'lucide-react';
-import { DOCTORS, SPECIALTIES } from '../data/clinicData';
+import { getDoctors, getSpecialties } from '../utils/hospitalStore';
 
 export default function DoctorsPage({ onSelectDoctor }) {
+  const DOCTORS = useMemo(() => getDoctors(), []);
+  const SPECIALTIES = useMemo(() => getSpecialties(), []);
   const [activeSpecialty, setActiveSpecialty] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDoctorModal, setSelectedDoctorModal] = useState(null);
@@ -16,7 +18,7 @@ export default function DoctorsPage({ onSelectDoctor }) {
       counts[doc.specialtyId] = (counts[doc.specialtyId] || 0) + 1;
     });
     return counts;
-  }, []);
+  }, [DOCTORS]);
 
   const filteredDoctors = useMemo(() => {
     return DOCTORS.filter(doc => {
@@ -31,7 +33,7 @@ export default function DoctorsPage({ onSelectDoctor }) {
 
       return matchSpecialty && matchSearch;
     });
-  }, [activeSpecialty, searchTerm]);
+  }, [DOCTORS, activeSpecialty, searchTerm]);
 
   const handleBookDoctor = (doc) => {
     if (onSelectDoctor) {

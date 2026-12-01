@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Phone, Clock, Calendar, Search, Menu, X, Bell, FileText, Type } from 'lucide-react';
+import { Phone, Clock, Calendar, Search, Menu, X, Bell, FileText, Type, ShieldCheck } from 'lucide-react';
 import { CLINIC_INFO } from '../data/clinicData';
 
 export default function Header({ onOpenLookup, onOpenSearch }) {
@@ -76,6 +76,14 @@ export default function Header({ onOpenLookup, onOpenSearch }) {
               >
                 A+
               </button>
+              <Link
+                to="/admin"
+                className="btn-topbar-admin"
+                title="Đăng nhập Cổng Quản Trị Nội Bộ Bệnh Viện Quân Y 7A"
+              >
+                <ShieldCheck size={13} />
+                <span>Quản trị</span>
+              </Link>
             </div>
 
             <div className="helpline-divider"></div>
@@ -196,6 +204,9 @@ export default function Header({ onOpenLookup, onOpenSearch }) {
             <Link to="/bang-gia" onClick={() => setMobileMenuOpen(false)}>Bảng giá & BHYT</Link>
             <Link to="/tin-tuc" onClick={() => setMobileMenuOpen(false)}>Tin tức & Hoạt động</Link>
             <Link to="/lien-he" onClick={() => setMobileMenuOpen(false)}>Liên hệ & Bản đồ viện</Link>
+            <Link to="/admin" onClick={() => setMobileMenuOpen(false)} style={{ color: '#38bdf8', fontWeight: 700 }}>
+              Cổng Quản Trị Nội Bộ (Admin)
+            </Link>
             <div className="mobile-action-group">
               <button 
                 type="button" 
