@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum Role {
+  PATIENT
+  ADMIN
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum DutyStatus {
+  ON_DUTY       // Dang truc kham
+  CONSULTING    // Dang hoi chan
+  SURGERY       // Ca phau thuat
+  EMERGENCY_247 // Truc cap cuu 24/7
+  OFF_DUTY      // Nghi truc
+}
+
+enum RoomStatus {
+  ACTIVE
+  MAINTENANCE
+  CLOSED
+}
+
+// ============================================================================
+// T02.01 - USERS & AUTHENTICATION (RBAC: PATIENT / ADMIN)
+// ============================================================================
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  phone        String    @unique
+  passwordHash String    @map("password_hash")
+  fullName     String    @map("full_name")
+  gender       Gender    @default(MALE)
+  dateOfBirth  DateTime? @map("date_of_birth")
+  address      String?
+  cccdNumber   String?   @unique @map("cccd_number")
+  bhytNumber   String?   @map("bhyt_number")
+  role         Role      @default(PATIENT)
+  isActive     Boolean   @default(true) @map("is_active")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@index([role])
+  @@map("users")
+}
+
+// ============================================================================
+// T02.02 - SPECIALTIES & CLINIC ROOMS
+// ============================================================================
+
+model Specialty {
+  id             String       @id @default(uuid())
+  slug           String       @unique
+  code           String       @unique // VD: B1, A1, B2, A14, ICU, A5
+  name           String
+  leadDoctorName String?      @map("lead_doctor_name")
+  description    String
+  tag            String       @default("Chuyên khoa lâm sàng")
+  icon           String       @default("Stethoscope")
+  procedures     String[]     @default([])
+  isActive       Boolean      @default(true) @map("is_active")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  rooms   ClinicRoom[]
+  doctors Doctor[]
+
+  @@map("specialties")
+}
+
+model ClinicRoom {
+  id          String     @id @default(uuid())
+  roomCode    String     @unique @map("room_code") // VD: P101, P102, P201
+  name        String                               // VD: Phong kham Chan thuong Chinh hinh 1
+  building    String     @default("Khu Khám Bệnh Chính")
+  floor       Int        @default(1)               // Tang 1, Tang 2 (san sang cho Ban do A* Tuan 9)
+  specialtyId String     @map("specialty_id")
+  status      RoomStatus @default(ACTIVE)
+  description String?
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  specialty Specialty        @relation(fields: [specialtyId], references: [id], onDelete: Restrict)
+  schedules DoctorSchedule[]
+
+  @@index([specialtyId])
+  @@index([floor])
+  @@map("clinic_rooms")
+}
+
+// ============================================================================
+// T02.03 - DOCTORS & TIME-SLOT SCHEDULES
+// ============================================================================
+
+model Doctor {
+  id            String     @id @default(uuid())
+  code          String     @unique // VD: BS-QY7A-001
+  fullName      String     @map("full_name")
+  militaryRank  String?    @map("military_rank") // Dai ta, Thuong ta, Trung ta
+  title         String                           // Giam doc, Truong khoa, Bac si dieu tri
+  degree        String                           // PGS.TS, BS.CKII, ThS.BS
+  specialtyId   String     @map("specialty_id")
+  expYears      Int        @default(10) @map("exp_years")
+  workHistory   String     @map("work_history")
+  avatarUrl     String?    @map("avatar_url")
+  consultationFee Int      @default(150000) @map("consultation_fee") // VND (dich vu), BHYT ap dung khung BYT
+  feeNote       String     @default("Theo quy định BHYT / Dịch vụ") @map("fee_note")
+  dutyStatus    DutyStatus @default(ON_DUTY) @map("duty_status")
+  rating        Float      @default(4.95)
+  reviewCount   Int        @default(100) @map("review_count")
+  isActive      Boolean    @default(true) @map("is_active")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+
+  specialty Specialty        @relation(fields: [specialtyId], references: [id], onDelete: Restrict)
+  schedules DoctorSchedule[]
+
+  @@index([specialtyId])
+  @@index([dutyStatus])
+  @@map("doctors")
+}
+
+model DoctorSchedule {
+  id                  String   @id @default(uuid())
+  doctorId            String   @map("doctor_id")
+  roomId              String   @map("room_id")
+  // 1 = Thu 2, 2 = Thu 3, 3 = Thu 4, 4 = Thu 5, 5 = Thu 6, 6 = Thu 7, 0 = Chu Nhat
+  dayOfWeek           Int      @map("day_of_week")
+  shiftName           String   @map("shift_name") // "Sáng" | "Chiều" | "Ngoài giờ"
+  startTime           String   @map("start_time") // Dinh dang "HH:mm", VD: "07:30"
+  endTime             String   @map("end_time")   // Dinh dang "HH:mm", VD: "11:30"
+  slotDurationMinutes Int      @default(30) @map("slot_duration_minutes")
+  maxPatientsPerSlot  Int      @default(2) @map("max_patients_per_slot")
+  isActive            Boolean  @default(true) @map("is_active")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  doctor Doctor     @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  room   ClinicRoom @relation(fields: [roomId], references: [id], onDelete: Restrict)
+
+  @@unique([doctorId, dayOfWeek, startTime, endTime])
+  @@index([doctorId, dayOfWeek])
+  @@index([roomId])
+  @@map("doctor_schedules")
+}
