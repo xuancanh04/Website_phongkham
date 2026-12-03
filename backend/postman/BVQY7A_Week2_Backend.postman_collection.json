@@ -1,0 +1,480 @@
+{
+  "info": {
+    "name": "BVQY7A - Backend Tuan 2 (Auth, Specialties, Clinics, Doctors, Schedules)",
+    "description": "Bo kiem thu API tu dong (T02.01 - T02.04) cho He thong ho tro benh nhan Benh Vien Quan Y 7A.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
+    { "key": "adminToken", "value": "" },
+    { "key": "patientToken", "value": "" },
+    { "key": "createdSpecialtyId", "value": "" },
+    { "key": "createdRoomId", "value": "" },
+    { "key": "createdDoctorId", "value": "" },
+    { "key": "createdScheduleId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. System Health Check",
+      "item": [
+        {
+          "name": "GET Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Database connected', () => pm.expect(json.data.database).to.eql('connected'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. T02.01 - Auth JWT & RBAC (Patient / Admin)",
+      "item": [
+        {
+          "name": "POST Login Admin (Seed)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Role is ADMIN', () => pm.expect(json.data.user.role).to.eql('ADMIN'));",
+                  "pm.collectionVariables.set('adminToken', json.data.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"admin7a@bvquany7a.vn\",\n  \"password\": \"7a@2026\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "POST Login Patient (Seed)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Role is PATIENT', () => pm.expect(json.data.user.role).to.eql('PATIENT'));",
+                  "pm.collectionVariables.set('patientToken', json.data.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"benhnhan.demo@gmail.com\",\n  \"password\": \"BenhNhan@2026\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "GET Current Profile (/auth/me - Patient)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns user profile', () => pm.expect(pm.response.json().data.email).to.eql('benhnhan.demo@gmail.com'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "RBAC Test - Patient calls Admin route (Expect 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403 Forbidden for PATIENT', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "url": "{{baseUrl}}/auth/users"
+          }
+        },
+        {
+          "name": "RBAC Test - Admin lists Users (Expect 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK for ADMIN', () => pm.response.to.have.status(200));",
+                  "pm.test('Has seeded users', () => pm.expect(pm.response.json().data.length).to.be.at.least(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/auth/users"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. T02.02 - CRUD Specialties & Clinic Rooms",
+      "item": [
+        {
+          "name": "GET List Specialties",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Has seeded specialties', () => pm.expect(pm.response.json().data.length).to.be.at.least(8));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/specialties"
+          }
+        },
+        {
+          "name": "POST Create Specialty (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('createdSpecialtyId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"tai-mui-hong-test\",\n  \"code\": \"TMH-T\",\n  \"name\": \"Khoa Tai Mũi Họng (Test Postman)\",\n  \"leadDoctorName\": \"Trung tá, BS. CKI. Nguyễn Văn Test\",\n  \"description\": \"Chuyên khám nội soi tai mũi họng và điều trị viêm xoang chuẩn Quân y.\",\n  \"procedures\": [\"Nội soi tai mũi họng ống mềm\", \"Hút rửa xoang nội soi\"]\n}"
+            },
+            "url": "{{baseUrl}}/specialties"
+          }
+        },
+        {
+          "name": "PUT Update Specialty (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tag\": \"Kỹ thuật nội soi mới\"\n}"
+            },
+            "url": "{{baseUrl}}/specialties/{{createdSpecialtyId}}"
+          }
+        },
+        {
+          "name": "GET List Clinic Rooms",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Has seeded rooms', () => pm.expect(pm.response.json().data.length).to.be.at.least(8));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/clinics"
+          }
+        },
+        {
+          "name": "POST Create Clinic Room (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('createdRoomId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomCode\": \"P299\",\n  \"name\": \"Phòng Khám Tai Mũi Họng Test\",\n  \"building\": \"Khu Khám Bệnh A\",\n  \"floor\": 2,\n  \"specialtyId\": \"{{createdSpecialtyId}}\",\n  \"description\": \"Phòng test tự động Postman\"\n}"
+            },
+            "url": "{{baseUrl}}/clinics"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. T02.03 - CRUD Doctors & Schedules",
+      "item": [
+        {
+          "name": "GET List Doctors",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Has seeded doctors', () => pm.expect(pm.response.json().data.length).to.be.at.least(8));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/doctors"
+          }
+        },
+        {
+          "name": "POST Create Doctor (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('createdDoctorId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"BS-QY7A-999\",\n  \"fullName\": \"Thiếu tá, BS. CKI. Trần Văn Test\",\n  \"militaryRank\": \"Thiếu tá\",\n  \"title\": \"Bác Sĩ Điều Trị\",\n  \"degree\": \"Bác Sĩ Chuyên Khoa I\",\n  \"specialtyId\": \"{{createdSpecialtyId}}\",\n  \"expYears\": 12,\n  \"workHistory\": \"12 năm công tác lâm sàng tại Bệnh Viện Quân Y 7A.\",\n  \"consultationFee\": 150000\n}"
+            },
+            "url": "{{baseUrl}}/doctors"
+          }
+        },
+        {
+          "name": "POST Create Doctor Schedule (ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Auto generated time slots', () => pm.expect(json.data.generatedSlots.length).to.eql(8));",
+                  "pm.collectionVariables.set('createdScheduleId', json.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": \"{{createdDoctorId}}\",\n  \"roomId\": \"{{createdRoomId}}\",\n  \"dayOfWeek\": 2,\n  \"shiftName\": \"Sáng\",\n  \"startTime\": \"07:30\",\n  \"endTime\": \"11:30\",\n  \"slotDurationMinutes\": 30,\n  \"maxPatientsPerSlot\": 3\n}"
+            },
+            "url": "{{baseUrl}}/schedules"
+          }
+        },
+        {
+          "name": "POST Duplicate Overlapping Schedule (Expect 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409 Conflict on overlap', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": \"{{createdDoctorId}}\",\n  \"roomId\": \"{{createdRoomId}}\",\n  \"dayOfWeek\": 2,\n  \"shiftName\": \"Sáng\",\n  \"startTime\": \"09:00\",\n  \"endTime\": \"11:00\",\n  \"slotDurationMinutes\": 30,\n  \"maxPatientsPerSlot\": 2\n}"
+            },
+            "url": "{{baseUrl}}/schedules"
+          }
+        },
+        {
+          "name": "GET List Schedules by Doctor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns schedule with generatedSlots', () => pm.expect(pm.response.json().data[0].generatedSlots.length).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/schedules?doctorId={{createdDoctorId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Cleanup Test Data",
+      "item": [
+        {
+          "name": "DELETE Test Schedule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/schedules/{{createdScheduleId}}"
+          }
+        },
+        {
+          "name": "DELETE Test Doctor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/doctors/{{createdDoctorId}}"
+          }
+        },
+        {
+          "name": "DELETE Test Clinic Room",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/clinics/{{createdRoomId}}"
+          }
+        },
+        {
+          "name": "DELETE Test Specialty",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status 200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/specialties/{{createdSpecialtyId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
