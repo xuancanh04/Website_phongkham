@@ -1,11 +1,50 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Phone, Clock, Calendar, Search, Menu, X, Bell, FileText, Type, ShieldCheck } from 'lucide-react';
+import { Phone, Clock, Calendar, Search, Menu, X, Bell, FileText, Type, ShieldCheck, User, CheckCheck } from 'lucide-react';
 import { CLINIC_INFO } from '../data/clinicData';
+import { apiRequest, getStoredToken, getStoredUser } from '../services/api';
 
 export default function Header({ onOpenLookup, onOpenSearch }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [fontScale, setFontScale] = useState('1');
+  const [patientUser, setPatientUser] = useState(() => getStoredUser('PATIENT'));
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [notifOpen, setNotifOpen] = useState(false);
+
+  const loadNotifications = useCallback(async () => {
+    const token = getStoredToken('PATIENT');
+    if (!token) {
+      setNotifications([]);
+      setUnreadCount(0);
+      return;
+    }
+    const res = await apiRequest('/notifications', { role: 'PATIENT' });
+    if (res.ok && res.data) {
+      setNotifications(res.data.items || []);
+      setUnreadCount(res.data.unreadCount || 0);
+    }
+  }, []);
+
+  useEffect(() => {
+    const syncAuth = () => {
+      setPatientUser(getStoredUser('PATIENT'));
+      loadNotifications();
+    };
+    loadNotifications();
+    window.addEventListener('qy7a-auth-change', syncAuth);
+    return () => window.removeEventListener('qy7a-auth-change', syncAuth);
+  }, [loadNotifications]);
+
+  const handleMarkRead = async (id) => {
+    await apiRequest(`/notifications/${id}/read`, { method: 'PATCH', role: 'PATIENT' });
+    loadNotifications();
+  };
+
+  const handleMarkAllRead = async () => {
+    await apiRequest('/notifications/read-all', { method: 'PATCH', role: 'PATIENT' });
+    loadNotifications();
+  };
 
   useEffect(() => {
     document.documentElement.style.setProperty('--font-scale', fontScale);
@@ -84,6 +123,56 @@ export default function Header({ onOpenLookup, onOpenSearch }) {
                 <ShieldCheck size={13} />
                 <span>Quản trị</span>
               </Link>
+              <Link
+                to="/tai-khoan"
+                className="btn-topbar-patient"
+                title="Tài khoản bệnh nhân & Lịch hẹn cá nhân"
+              >
+                <User size={13} />
+                <span>{patientUser ? patientUser.fullName.split(' ').slice(-2).join(' ') : 'Tài khoản'}</span>
+              </Link>
+              {patientUser && (
+                <div className="notif-bell-wrap">
+                  <button
+                    type="button"
+                    className="btn-notif-bell"
+                    onClick={() => setNotifOpen(!notifOpen)}
+                    aria-label="Thông báo lịch khám"
+                  >
+                    <Bell size={15} />
+                    {unreadCount > 0 && <span className="notif-badge-dot">{unreadCount}</span>}
+                  </button>
+                  {notifOpen && (
+                    <div className="notif-dropdown" onClick={(e) => e.stopPropagation()}>
+                      <div className="notif-dropdown-head">
+                        <strong>Thông báo ({unreadCount} mới)</strong>
+                        {unreadCount > 0 && (
+                          <button type="button" onClick={handleMarkAllRead}>
+                            <CheckCheck size={13} /> Đọc hết
+                          </button>
+                        )}
+                      </div>
+                      <div className="notif-dropdown-body">
+                        {notifications.length === 0 ? (
+                          <p className="notif-empty">Chưa có thông báo nhắc lịch nào.</p>
+                        ) : (
+                          notifications.map((n) => (
+                            <div
+                              key={n.id}
+                              className={`notif-item ${n.isRead ? '' : 'unread'}`}
+                              onClick={() => handleMarkRead(n.id)}
+                            >
+                              <strong>{n.title}</strong>
+                              <p>{n.message}</p>
+                              <span>{new Date(n.createdAt).toLocaleString('vi-VN')}</span>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="helpline-divider"></div>

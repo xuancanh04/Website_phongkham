@@ -1,11 +1,40 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Clock, Calendar, ChevronRight, Award, Search, X, CheckCircle, ShieldCheck, Stethoscope } from 'lucide-react';
-import { getDoctors, getSpecialties } from '../utils/hospitalStore';
+import { getDoctors, getSpecialties, saveDoctors } from '../utils/hospitalStore';
+import { apiRequest } from '../services/api';
 
 export default function DoctorsPage({ onSelectDoctor }) {
-  const DOCTORS = useMemo(() => getDoctors(), []);
+  const [DOCTORS, setDoctors] = useState(() => getDoctors());
   const SPECIALTIES = useMemo(() => getSpecialties(), []);
+
+  useEffect(() => {
+    apiRequest('/doctors').then((res) => {
+      if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
+        const mapped = res.data.map((d) => ({
+          id: d.id,
+          code: d.code,
+          name: d.fullName,
+          specialtyId: d.specialty?.slug || d.specialtyId,
+          specialtyApiId: d.specialtyId,
+          specialtyName: d.specialty?.name || '',
+          title: d.title,
+          degree: d.degree,
+          expYears: d.expYears,
+          workHistory: d.workHistory,
+          avatar: d.avatarUrl || 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=600',
+          rating: d.rating,
+          reviewCount: d.reviewCount,
+          schedule: d.schedules?.length
+            ? d.schedules.map((s) => `${s.shiftName} (${s.startTime}-${s.endTime})`).slice(0, 2).join(' | ')
+            : 'Thứ 2 đến Thứ 6 (07:30 - 16:30)',
+          fee: d.feeNote || 'Theo quy định BHYT / Dịch vụ'
+        }));
+        setDoctors(mapped);
+        saveDoctors(mapped);
+      }
+    });
+  }, []);
   const [activeSpecialty, setActiveSpecialty] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDoctorModal, setSelectedDoctorModal] = useState(null);

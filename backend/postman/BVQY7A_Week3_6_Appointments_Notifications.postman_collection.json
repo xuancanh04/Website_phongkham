@@ -1,0 +1,98 @@
+{
+  "info": {
+    "name": "BVQY7A - Backend Tuan 3 & 6 (Appointments, Concurrency, QR Check-in, Notifications)",
+    "description": "Bo kiem thu API cho Tuan 3 (T03.01 - T03.04) va Tuan 6 (T06.01 - T06.04).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
+    { "key": "adminToken", "value": "" },
+    { "key": "patientToken", "value": "" },
+    { "key": "specialtyId", "value": "" },
+    { "key": "doctorId", "value": "" },
+    { "key": "appointmentId", "value": "" },
+    { "key": "bookingCode", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Login Admin & Patient + Fetch Doctor",
+      "item": [
+        {
+          "name": "POST Login Admin",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.collectionVariables.set('adminToken', pm.response.json().data.accessToken);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"identifier\":\"admin7a@bvquany7a.vn\",\"password\":\"7a@2026\"}" }, "url": "{{baseUrl}}/auth/login" }
+        },
+        {
+          "name": "POST Login Patient",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.collectionVariables.set('patientToken', pm.response.json().data.accessToken);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"identifier\":\"benhnhan.demo@gmail.com\",\"password\":\"BenhNhan@2026\"}" }, "url": "{{baseUrl}}/auth/login" }
+        },
+        {
+          "name": "GET First Doctor & Specialty",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const doc = pm.response.json().data[0];", "pm.collectionVariables.set('doctorId', doc.id);", "pm.collectionVariables.set('specialtyId', doc.specialtyId);"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/doctors" }
+        }
+      ]
+    },
+    {
+      "name": "2. T03.01 - T03.04 Appointments, QR & Concurrency",
+      "item": [
+        {
+          "name": "GET Available Slots",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/appointments/available-slots?doctorId={{doctorId}}&date=2026-12-09" }
+        },
+        {
+          "name": "POST Create Appointment (with QR)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));", "const d = pm.response.json().data;", "pm.test('Has QR DataURL', () => pm.expect(d.qrCodeDataUrl).to.include('data:image/png'));", "pm.collectionVariables.set('appointmentId', d.id);", "pm.collectionVariables.set('bookingCode', d.bookingCode);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"patientName\": \"Nguyễn Văn Hùng\",\n  \"patientPhone\": \"0903456789\",\n  \"patientEmail\": \"benhnhan.demo@gmail.com\",\n  \"specialtyId\": \"{{specialtyId}}\",\n  \"doctorId\": \"{{doctorId}}\",\n  \"appointmentDate\": \"2026-12-09\",\n  \"timeSlot\": \"08:00 - 08:30\",\n  \"insuranceType\": \"BHYT\",\n  \"symptoms\": \"Kiểm tra cột sống định kỳ\"\n}" },
+            "url": "{{baseUrl}}/appointments"
+          }
+        },
+        {
+          "name": "POST Duplicate Same Patient/Slot (Expect 409 Conflict)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('409 Conflict', () => pm.response.to.have.status(409));"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{patientToken}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"patientName\": \"Nguyễn Văn Hùng\",\n  \"patientPhone\": \"0903456789\",\n  \"specialtyId\": \"{{specialtyId}}\",\n  \"doctorId\": \"{{doctorId}}\",\n  \"appointmentDate\": \"2026-12-09\",\n  \"timeSlot\": \"08:00 - 08:30\",\n  \"insuranceType\": \"BHYT\"\n}" },
+            "url": "{{baseUrl}}/appointments"
+          }
+        },
+        {
+          "name": "POST QR Check-in (ADMIN)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 Checked-in', () => pm.response.to.have.status(200));", "pm.test('Status CHECKED_IN', () => pm.expect(pm.response.json().data.status).to.eql('CHECKED_IN'));"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "body": { "mode": "raw", "raw": "{\"codeOrToken\":\"{{bookingCode}}\"}" },
+            "url": "{{baseUrl}}/appointments/check-in-qr"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. T06.03 - T06.04 Manual Reminder & Notifications",
+      "item": [
+        {
+          "name": "POST Manual Reminder (ADMIN)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/appointments/{{appointmentId}}/remind" }
+        },
+        {
+          "name": "GET Patient Notifications",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('Has notifications', () => pm.expect(pm.response.json().data.items.length).to.be.above(0));"] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{patientToken}}" }], "url": "{{baseUrl}}/notifications" }
+        },
+        {
+          "name": "PATCH Cancel Test Appointment (Cleanup)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{adminToken}}" }], "body": { "mode": "raw", "raw": "{\"reason\":\"Dọn dẹp sau test Postman\"}" }, "url": "{{baseUrl}}/appointments/{{appointmentId}}/cancel" }
+        }
+      ]
+    }
+  ]
+}
