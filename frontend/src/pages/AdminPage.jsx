@@ -53,6 +53,9 @@ import {
   STATUS_LABELS,
   DUTY_LABELS
 } from '../services/api';
+import Pagination from '../components/Pagination';
+
+const APPT_PAGE_SIZE = 8;
 
 const ALL_SLOTS = [...TIME_SLOTS.morning, ...TIME_SLOTS.afternoon, ...TIME_SLOTS.evening];
 
@@ -119,6 +122,7 @@ export default function AdminPage() {
   const [apptStatusFilter, setApptStatusFilter] = useState('all');
   const [apptSpecFilter, setApptSpecFilter] = useState('all');
   const [apptDateFilter, setApptDateFilter] = useState('');
+  const [apptPage, setApptPage] = useState(1);
   const [docSearch, setDocSearch] = useState('');
   const [inqFilter, setInqFilter] = useState('all');
 
@@ -429,6 +433,15 @@ export default function AdminPage() {
       return matchStatus && matchSpec && matchDate && matchQuery;
     });
   }, [appointments, apptStatusFilter, apptSpecFilter, apptDateFilter, apptSearch]);
+
+  useEffect(() => {
+    setApptPage(1);
+  }, [apptStatusFilter, apptSpecFilter, apptDateFilter, apptSearch]);
+
+  const paginatedAppointments = useMemo(() => {
+    const start = (apptPage - 1) * APPT_PAGE_SIZE;
+    return filteredAppointments.slice(start, start + APPT_PAGE_SIZE);
+  }, [filteredAppointments, apptPage]);
 
   const updateApptStatus = async (appt, newStatus) => {
     if (apiConnected && appt.id) {
@@ -1034,10 +1047,10 @@ export default function AdminPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {filteredAppointments.length === 0 ? (
+                      {paginatedAppointments.length === 0 ? (
                         <tr><td colSpan={7} className="admin-empty-cell">Không có phiếu khám phù hợp.</td></tr>
                       ) : (
-                        filteredAppointments.map((appt) => (
+                        paginatedAppointments.map((appt) => (
                           <tr key={appt.bookingCode}>
                             <td><code className="admin-code-pill">{appt.bookingCode}</code></td>
                             <td>
@@ -1094,6 +1107,14 @@ export default function AdminPage() {
                     </tbody>
                   </table>
                 </div>
+
+                <Pagination
+                  currentPage={apptPage}
+                  totalItems={filteredAppointments.length}
+                  pageSize={APPT_PAGE_SIZE}
+                  onPageChange={setApptPage}
+                  itemLabel="phiếu khám"
+                />
               </div>
             </div>
           )}

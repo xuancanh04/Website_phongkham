@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   Calendar, 
@@ -7,14 +7,30 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { getArticles } from '../utils/hospitalStore';
+import Pagination from '../components/Pagination';
+
+const PAGE_SIZE = 3;
 
 export default function NewsPage() {
   const [activeCategory, setActiveCategory] = useState('all');
+  const [currentPage, setCurrentPage] = useState(1);
   const articles = getArticles();
 
-  const filtered = activeCategory === 'all'
-    ? articles
-    : articles.filter(a => a.category === activeCategory);
+  const filtered = useMemo(() => {
+    return activeCategory === 'all'
+      ? articles
+      : articles.filter(a => a.category === activeCategory);
+  }, [articles, activeCategory]);
+
+  const paginated = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, currentPage]);
+
+  const handleCategoryChange = (cat) => {
+    setActiveCategory(cat);
+    setCurrentPage(1);
+  };
 
   const featured = articles[0];
 
@@ -45,42 +61,42 @@ export default function NewsPage() {
           <button 
             type="button" 
             className={`portal-filter-btn ${activeCategory === 'all' ? 'active' : ''}`}
-            onClick={() => setActiveCategory('all')}
+            onClick={() => handleCategoryChange('all')}
           >
             Tất cả tin tức ({articles.length})
           </button>
           <button 
             type="button" 
             className={`portal-filter-btn ${activeCategory === 'Thành Tựu Y Học Quân Y' ? 'active' : ''}`}
-            onClick={() => setActiveCategory('Thành Tựu Y Học Quân Y')}
+            onClick={() => handleCategoryChange('Thành Tựu Y Học Quân Y')}
           >
             Thành tựu kỹ thuật cao
           </button>
           <button 
             type="button" 
             className={`portal-filter-btn ${activeCategory === 'Hoạt Động Dân Quân Y' ? 'active' : ''}`}
-            onClick={() => setActiveCategory('Hoạt Động Dân Quân Y')}
+            onClick={() => handleCategoryChange('Hoạt Động Dân Quân Y')}
           >
             Hoạt động dân quân y
           </button>
           <button 
             type="button" 
             className={`portal-filter-btn ${activeCategory === 'Chính Sách & Chế Độ BHYT' ? 'active' : ''}`}
-            onClick={() => setActiveCategory('Chính Sách & Chế Độ BHYT')}
+            onClick={() => handleCategoryChange('Chính Sách & Chế Độ BHYT')}
           >
             Chính sách BHYT
           </button>
           <button 
             type="button" 
             className={`portal-filter-btn ${activeCategory === 'Cẩm Nang Sức Khỏe' ? 'active' : ''}`}
-            onClick={() => setActiveCategory('Cẩm Nang Sức Khỏe')}
+            onClick={() => handleCategoryChange('Cẩm Nang Sức Khỏe')}
           >
             Cẩm nang y khoa
           </button>
         </div>
 
         {/* 3. FEATURED BANNER ARTICLE */}
-        {featured && activeCategory === 'all' && (
+        {featured && activeCategory === 'all' && currentPage === 1 && (
           <div className="portal-news-hero-banner" style={{ marginBottom: '40px' }}>
             <div className="news-hero-img-box">
               <img src={featured.img} alt={featured.title} />
@@ -109,7 +125,7 @@ export default function NewsPage() {
 
         {/* 4. ARTICLES GRID */}
         <div className="portal-news-grid-page">
-          {filtered.map((art) => (
+          {paginated.map((art) => (
             <article key={art.id} className="portal-news-card-page">
               <div className="news-card-thumb">
                 <img src={art.img} alt={art.title} />
@@ -138,6 +154,17 @@ export default function NewsPage() {
             </article>
           ))}
         </div>
+
+        <Pagination
+          currentPage={currentPage}
+          totalItems={filtered.length}
+          pageSize={PAGE_SIZE}
+          onPageChange={(page) => {
+            setCurrentPage(page);
+            window.scrollTo({ top: 240, behavior: 'smooth' });
+          }}
+          itemLabel="bản tin"
+        />
       </div>
     </div>
   );

@@ -3,6 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Clock, Calendar, ChevronRight, Award, Search, X, CheckCircle, ShieldCheck, Stethoscope } from 'lucide-react';
 import { getDoctors, getSpecialties, saveDoctors } from '../utils/hospitalStore';
 import { apiRequest } from '../services/api';
+import Pagination from '../components/Pagination';
+
+const PAGE_SIZE = 6;
 
 export default function DoctorsPage({ onSelectDoctor }) {
   const [DOCTORS, setDoctors] = useState(() => getDoctors());
@@ -37,6 +40,7 @@ export default function DoctorsPage({ onSelectDoctor }) {
   }, []);
   const [activeSpecialty, setActiveSpecialty] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
   const [selectedDoctorModal, setSelectedDoctorModal] = useState(null);
   const navigate = useNavigate();
 
@@ -63,6 +67,20 @@ export default function DoctorsPage({ onSelectDoctor }) {
       return matchSpecialty && matchSearch;
     });
   }, [DOCTORS, activeSpecialty, searchTerm]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeSpecialty, searchTerm]);
+
+  const paginatedDoctors = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return filteredDoctors.slice(start, start + PAGE_SIZE);
+  }, [filteredDoctors, currentPage]);
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 240, behavior: 'smooth' });
+  };
 
   const handleBookDoctor = (doc) => {
     if (onSelectDoctor) {
@@ -163,58 +181,68 @@ export default function DoctorsPage({ onSelectDoctor }) {
             </button>
           </div>
         ) : (
-          <div className="hosp-doctors-grid">
-            {filteredDoctors.map(doctor => (
-              <div key={doctor.id} className="hosp-doc-card">
-                <div className="hosp-doc-photo">
-                  <img src={doctor.avatar} alt={doctor.name} loading="lazy" />
-                  <span className="hosp-doc-exp">
-                    {doctor.expYears} năm kinh nghiệm
-                  </span>
-                  {(doctor.title.includes('Giám Đốc') || doctor.title.includes('Phó Giám Đốc')) && !doctor.title.includes('Nguyên') && (
-                    <span className="hosp-doc-badge-director">
-                      <ShieldCheck size={12} /> {doctor.title.includes('Phó') ? 'Phó Giám Đốc' : 'Giám Đốc Viện'}
+          <>
+            <div className="hosp-doctors-grid">
+              {paginatedDoctors.map(doctor => (
+                <div key={doctor.id} className="hosp-doc-card">
+                  <div className="hosp-doc-photo">
+                    <img src={doctor.avatar} alt={doctor.name} loading="lazy" />
+                    <span className="hosp-doc-exp">
+                      {doctor.expYears} năm kinh nghiệm
                     </span>
-                  )}
-                </div>
-
-                <div className="hosp-doc-body">
-                  <span className="hosp-doc-spec-name">{doctor.specialtyName}</span>
-                  <h3 className="hosp-doc-name">{doctor.name}</h3>
-                  <p className="hosp-doc-deg">{doctor.degree}</p>
-                  <p className="hosp-doc-history">{doctor.workHistory}</p>
-
-                  <div className="hosp-doc-sched">
-                    <div>
-                      <Clock size={13} color="var(--portal-navy)" style={{ verticalAlign: 'middle', marginRight: '4px' }} />
-                      <span>{doctor.schedule}</span>
-                    </div>
-                    <div>
-                      <strong>{doctor.fee}</strong>
-                    </div>
+                    {(doctor.title.includes('Giám Đốc') || doctor.title.includes('Phó Giám Đốc')) && !doctor.title.includes('Nguyên') && (
+                      <span className="hosp-doc-badge-director">
+                        <ShieldCheck size={12} /> {doctor.title.includes('Phó') ? 'Phó Giám Đốc' : 'Giám Đốc Viện'}
+                      </span>
+                    )}
                   </div>
 
-                  <div className="hosp-doc-actions">
-                    <button
-                      type="button"
-                      className="btn-portal-doc-detail"
-                      onClick={() => setSelectedDoctorModal(doctor)}
-                    >
-                      Hồ sơ & Lịch khám
-                    </button>
-                    <button 
-                      type="button" 
-                      className="btn-portal-book-doctor"
-                      onClick={() => handleBookDoctor(doctor)}
-                    >
-                      <Calendar size={14} />
-                      <span>Đăng ký khám</span>
-                    </button>
+                  <div className="hosp-doc-body">
+                    <span className="hosp-doc-spec-name">{doctor.specialtyName}</span>
+                    <h3 className="hosp-doc-name">{doctor.name}</h3>
+                    <p className="hosp-doc-deg">{doctor.degree}</p>
+                    <p className="hosp-doc-history">{doctor.workHistory}</p>
+
+                    <div className="hosp-doc-sched">
+                      <div>
+                        <Clock size={13} color="var(--portal-navy)" style={{ verticalAlign: 'middle', marginRight: '4px' }} />
+                        <span>{doctor.schedule}</span>
+                      </div>
+                      <div>
+                        <strong>{doctor.fee}</strong>
+                      </div>
+                    </div>
+
+                    <div className="hosp-doc-actions">
+                      <button
+                        type="button"
+                        className="btn-portal-doc-detail"
+                        onClick={() => setSelectedDoctorModal(doctor)}
+                      >
+                        Hồ sơ & Lịch khám
+                      </button>
+                      <button 
+                        type="button" 
+                        className="btn-portal-book-doctor"
+                        onClick={() => handleBookDoctor(doctor)}
+                      >
+                        <Calendar size={14} />
+                        <span>Đăng ký khám</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+
+            <Pagination
+              currentPage={currentPage}
+              totalItems={filteredDoctors.length}
+              pageSize={PAGE_SIZE}
+              onPageChange={handlePageChange}
+              itemLabel="thầy thuốc"
+            />
+          </>
         )}
 
         {/* 5. DOCTOR DETAIL MODAL */}
