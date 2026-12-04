@@ -86,6 +86,7 @@ html {
 
 body {
   font-family: var(--font-portal);
+  font-variant-numeric: tabular-nums;
   color: var(--text-dark);
   background-color: var(--bg-canvas);
   line-height: 1.6;
