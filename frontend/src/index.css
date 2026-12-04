@@ -7,47 +7,47 @@
 
 :root {
   /* --------------------------------------------------------------------------
-     1. BALANCED MEDICAL GREEN PALETTE (XANH Y KHOA DỊU MẮT - DỄ NHÌN)
+     1. AUTHENTIC MILITARY HOSPITAL GREEN & NEUTRAL SLATE PALETTE
      -------------------------------------------------------------------------- */
-  --portal-navy-dark: #0f3d2e;      /* Xanh rêu đậm dịu (Footer / Sidebar) */
-  --portal-navy-deep: #115e46;      /* Xanh lục bảo chuẩn (Navbar / Tiêu đề - tương phản cao) */
-  --portal-navy: #157f5d;           /* Xanh y khoa tươi dịu (Nút bấm / Accent / Hover) */
-  --portal-navy-light: #eefaf4;     /* Xanh bạc hà nhạt nền thẻ & badge */
-  --portal-navy-border: #b7e4cf;    /* Viền xanh dịu mắt */
+  --portal-navy-dark: #13422b;      /* Xanh Quân y trầm (Footer / Sidebar) */
+  --portal-navy-deep: #165b3b;      /* Xanh Quân y chuẩn mực (Navbar / Tiêu đề) */
+  --portal-navy: #1d7049;           /* Xanh y khoa tự nhiên (Nút bấm / Link) */
+  --portal-navy-light: #f1f6f3;     /* Nền phụ trung tính ánh xanh rất nhẹ */
+  --portal-navy-border: #cbd5e1;    /* Viền xám chuẩn mực */
 
-  /* Sắc đỏ Chữ thập đỏ Quân y & Cấp cứu (Tiết chế dịu mắt) */
-  --portal-red: #dc2626;
-  --portal-red-dark: #b91c1c;
+  /* Sắc đỏ Chữ thập đỏ & Cấp cứu (tiết chế, đúng ngữ cảnh y tế) */
+  --portal-red: #c81e1e;
+  --portal-red-dark: #9b1c1c;
   --portal-red-light: #fef2f2;
   --portal-red-border: #fecaca;
 
-  /* Sắc vàng Huy chương nhẹ nhàng */
-  --portal-gold: #d97706;
+  /* Sắc vàng Huy chương Quân đội */
+  --portal-gold: #b45309;
   --portal-gold-light: #fffbeb;
   --portal-gold-border: #fde68a;
 
-  /* Sắc xanh Teal y khoa bổ trợ */
-  --portal-teal: #0f766e;
-  --portal-teal-light: #f0fdfa;
-  --portal-teal-border: #99f6e4;
+  /* Sắc xanh phụ trợ đồng bộ tự nhiên */
+  --portal-teal: #1d7049;
+  --portal-teal-light: #f1f6f3;
+  --portal-teal-border: #d1ddd6;
 
   /* --------------------------------------------------------------------------
-     2. NEUTRAL SURFACES & TYPOGRAPHY
+     2. NEUTRAL SURFACES & TYPOGRAPHY (KHÔNG ÁM MÀU NỀN)
      -------------------------------------------------------------------------- */
   --text-dark: #0f172a;             /* Đen mực sắc nét */
-  --text-body: #334155;             /* Xám than dễ đọc */
+  --text-body: #334155;             /* Xám than văn bản */
   --text-muted: #64748b;            /* Xám chú thích */
   --text-light: #94a3b8;
 
-  --bg-canvas: #f6faf8;             /* Nền trắng ánh xanh dịu mắt */
-  --bg-card: #ffffff;               /* Nền thẻ trắng tinh */
-  --border-slate: #d8e6df;          /* Viền ngăn cách mềm */
-  --border-light: #ecf3ef;
+  --bg-canvas: #f8fafc;             /* Nền trắng xám trung tính chuẩn bệnh viện */
+  --bg-card: #ffffff;               /* Thẻ trắng tinh */
+  --border-slate: #e2e8f0;          /* Viền trung tính */
+  --border-light: #f1f5f9;
 
-  /* Shadows: Mềm mại, hiện đại */
-  --portal-shadow-sm: 0 1px 3px rgba(15, 61, 46, 0.05);
-  --portal-shadow-md: 0 4px 14px rgba(15, 61, 46, 0.07);
-  --portal-shadow-lg: 0 12px 28px -4px rgba(15, 61, 46, 0.11);
+  /* Shadows trung tính gọn gàng */
+  --portal-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --portal-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+  --portal-shadow-lg: 0 10px 24px -4px rgba(15, 23, 42, 0.1);
 
   /* Bo góc chuẩn mực (không bo tròn dạng kẹo/fanpage) */
   --radius-xs: 4px;
