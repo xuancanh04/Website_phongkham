@@ -166,6 +166,77 @@ async function main() {
         'Điều trị sẹo lồi bằng laser công nghệ cao',
         'Phẫu thuật thẩm mỹ mí mắt, nâng mũi an toàn'
       ]
+    },
+    {
+      slug: 'noi-tieu-hoa-benh-mau',
+      code: 'A2',
+      name: 'Khoa Nội Tiêu Hóa - Bệnh Máu (A2)',
+      leadDoctorName: 'Khoa Lâm Sàng Nội A2',
+      description: 'Chẩn đoán và điều trị chuyên sâu bệnh lý dạ dày, đại tràng, gan mật, xuất huyết tiêu hóa và huyết học lâm sàng.',
+      tag: 'Khối Nội khoa',
+      icon: 'Stethoscope',
+      procedures: [
+        'Nội soi chẩn đoán dạ dày - đại tràng',
+        'Điều trị viêm gan virus & xơ gan',
+        'Điều trị xuất huyết tiêu hóa cấp',
+        'Tầm soát thiếu máu & rối loạn đông máu'
+      ]
+    },
+    {
+      slug: 'noi-truyen-nhiem-da-lieu',
+      code: 'A4',
+      name: 'Khoa Nội Truyền Nhiễm - Da Liễu (A4)',
+      leadDoctorName: 'Khoa Lâm Sàng Nội A4',
+      description: 'Khám và điều trị các bệnh lý truyền nhiễm, sốt xuất huyết, viêm gan siêu vi, zona thần kinh và các bệnh da liễu mạn tính.',
+      tag: 'Khối Nội khoa',
+      icon: 'Activity',
+      procedures: [
+        'Điều trị sốt xuất huyết & bệnh truyền nhiễm',
+        'Chăm sóc & điều trị Zona thần kinh',
+        'Điều trị viêm da cơ địa, vảy nến, nấm da'
+      ]
+    },
+    {
+      slug: 'khoa-mat',
+      code: 'MAT',
+      name: 'Khoa Mắt',
+      leadDoctorName: 'Khoa Chuyên Khoa Mắt',
+      description: 'Khám và phẫu thuật các bệnh lý nhãn khoa: đục thủy tinh thể (Phaco), mộng thịt, quặm mi, tăng nhãn áp và tật khúc xạ.',
+      tag: 'Chuyên khoa lẻ',
+      icon: 'Smile',
+      procedures: [
+        'Phẫu thuật đục thủy tinh thể Phaco',
+        'Cắt mộng thịt ghép kết mạc tự thân',
+        'Đo nhãn áp & soi đáy mắt chuyên sâu'
+      ]
+    },
+    {
+      slug: 'khoa-tai-mui-hong',
+      code: 'TMH',
+      name: 'Khoa Tai - Mũi - Họng',
+      leadDoctorName: 'Khoa Chuyên Khoa Tai - Mũi - Họng',
+      description: 'Nội soi chẩn đoán Tai - Mũi - Họng ống mềm, phẫu thuật nội soi mũi xoang (FESS), cắt Amidan công nghệ Coblator.',
+      tag: 'Chuyên khoa lẻ',
+      icon: 'Stethoscope',
+      procedures: [
+        'Nội soi Tai - Mũi - Họng ống mềm',
+        'Phẫu thuật nội soi mũi xoang (FESS)',
+        'Cắt Amidan công nghệ Coblator ít đau'
+      ]
+    },
+    {
+      slug: 'khoa-rang-ham-mat',
+      code: 'RHM',
+      name: 'Khoa Răng - Hàm - Mặt',
+      leadDoctorName: 'Khoa Chuyên Khoa Răng - Hàm - Mặt',
+      description: 'Điều trị chấn thương hàm mặt, tiểu phẫu nhổ răng khôn mọc lệch/ngầm, điều trị nội nha và phục hình răng.',
+      tag: 'Chuyên khoa lẻ',
+      icon: 'Smile',
+      procedures: [
+        'Phẫu thuật chấn thương hàm mặt',
+        'Tiểu phẫu nhổ răng khôn mọc ngầm',
+        'Điều trị tủy răng & viêm nha chu'
+      ]
     }
   ];
 
@@ -189,7 +260,12 @@ async function main() {
     { roomCode: 'P201', name: 'Phòng Khám Phụ Sản An Đông 01', building: 'Khu Khám Bệnh A', floor: 2, specialtySlug: 'phu-san-an-dong', description: 'Khám thai, siêu âm Doppler màu 4D' },
     { roomCode: 'P202', name: 'Phòng Điều Trị YHCT & PHCN (A5)', building: 'Khu Khám Bệnh A', floor: 2, specialtySlug: 'y-hoc-co-truyen', description: 'Châm cứu, cấy chỉ, kéo giãn cột sống' },
     { roomCode: 'P203', name: 'Đơn Nguyên Lọc Máu Fresenius (A14)', building: 'Khu Kỹ Thuật Cao', floor: 2, specialtySlug: 'than-nhan-tao', description: 'Chạy thận nhân tạo chu kỳ chuẩn Đức' },
-    { roomCode: 'P204', name: 'Phòng Tư Vấn Tạo Hình & Vi Phẫu', building: 'Khu Kỹ Thuật Cao', floor: 2, specialtySlug: 'tao-hinh-tham-my', description: 'Tư vấn tái tạo sẹo di chứng và thẩm mỹ y khoa' }
+    { roomCode: 'P204', name: 'Phòng Tư Vấn Tạo Hình & Vi Phẫu', building: 'Khu Kỹ Thuật Cao', floor: 2, specialtySlug: 'tao-hinh-tham-my', description: 'Tư vấn tái tạo sẹo di chứng và thẩm mỹ y khoa' },
+    { roomCode: 'P105', name: 'Phòng Khám Nội Tiêu Hóa - Bệnh Máu (A2)', building: 'Khu Khám Bệnh A', floor: 1, specialtySlug: 'noi-tieu-hoa-benh-mau', description: 'Khám tiêu hóa, gan mật, bệnh máu' },
+    { roomCode: 'P106', name: 'Phòng Khám Truyền Nhiễm - Da Liễu (A4)', building: 'Khu Khám Bệnh A', floor: 1, specialtySlug: 'noi-truyen-nhiem-da-lieu', description: 'Khám truyền nhiễm, da liễu' },
+    { roomCode: 'P205', name: 'Phòng Khám Mắt', building: 'Khu Khám Bệnh A', floor: 2, specialtySlug: 'khoa-mat', description: 'Khám nhãn khoa, đo nhãn áp, soi đáy mắt' },
+    { roomCode: 'P206', name: 'Phòng Khám Tai - Mũi - Họng', building: 'Khu Khám Bệnh A', floor: 2, specialtySlug: 'khoa-tai-mui-hong', description: 'Nội soi Tai - Mũi - Họng ống mềm' },
+    { roomCode: 'P207', name: 'Phòng Khám Răng - Hàm - Mặt', building: 'Khu Khám Bệnh A', floor: 2, specialtySlug: 'khoa-rang-ham-mat', description: 'Khám nha khoa, tiểu phẫu răng hàm mặt' }
   ];
 
   const roomMap = new Map<string, string>();
@@ -207,10 +283,74 @@ async function main() {
   // 4. Seed Doctors
   const doctorsData = [
     {
+      code: 'BS-QY7A-009',
+      fullName: 'Thượng tá, BS. CKII. Đỗ Ngọc Thành',
+      militaryRank: 'Thượng tá',
+      title: 'Giám Đốc Bệnh Viện Quân Y 7A',
+      degree: 'Bác Sĩ Chuyên Khoa Cấp II',
+      specialtySlug: 'ngoai-tong-hop',
+      expYears: 27,
+      workHistory: 'Giám đốc Bệnh viện Quân y 7A, trực tiếp chỉ đạo điều hành chuyên môn toàn viện, phát triển kỹ thuật cao và công tác khám chữa bệnh BHYT.',
+      avatarUrl: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=600',
+      consultationFee: 250000,
+      feeNote: 'Khám chuyên gia / Hội chẩn viện',
+      dutyStatus: DutyStatus.CONSULTING,
+      rating: 4.99,
+      reviewCount: 410
+    },
+    {
+      code: 'BS-QY7A-010',
+      fullName: 'Đại tá, BS. CKII. Trần Hồng Tâm',
+      militaryRank: 'Đại tá',
+      title: 'Phó Giám Đốc Bệnh Viện Quân Y 7A',
+      degree: 'Bác Sĩ Chuyên Khoa Cấp II',
+      specialtySlug: 'chan-thuong-chinh-hinh',
+      expYears: 29,
+      workHistory: 'Phó Giám đốc Bệnh viện Quân y 7A, phụ trách khối Ngoại khoa và hội chẩn các ca phẫu thuật phức tạp tuyến cuối Quân khu 7.',
+      avatarUrl: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=600',
+      consultationFee: 200000,
+      feeNote: 'Khám chuyên gia / BHYT Quân y',
+      dutyStatus: DutyStatus.CONSULTING,
+      rating: 4.98,
+      reviewCount: 380
+    },
+    {
+      code: 'BS-QY7A-011',
+      fullName: 'Thượng tá, BS. CKII. Bùi Thanh Hoàng',
+      militaryRank: 'Thượng tá',
+      title: 'Phó Giám Đốc Bệnh Viện Quân Y 7A',
+      degree: 'Bác Sĩ Chuyên Khoa Cấp II',
+      specialtySlug: 'tim-than-khop',
+      expYears: 25,
+      workHistory: 'Phó Giám đốc Bệnh viện Quân y 7A, phụ trách khối Nội khoa và nâng cao chất lượng điều trị nội trú.',
+      avatarUrl: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=600',
+      consultationFee: 200000,
+      feeNote: 'Khám chuyên gia / BHYT Quân y',
+      dutyStatus: DutyStatus.CONSULTING,
+      rating: 4.97,
+      reviewCount: 340
+    },
+    {
+      code: 'BS-QY7A-012',
+      fullName: 'Trung tá, BS. CKII. Nguyễn Minh Tâm',
+      militaryRank: 'Trung tá',
+      title: 'Phó Giám Đốc Bệnh Viện Quân Y 7A',
+      degree: 'Bác Sĩ Chuyên Khoa Cấp II',
+      specialtySlug: 'hoi-suc-cap-cuu',
+      expYears: 23,
+      workHistory: 'Phó Giám đốc Bệnh viện Quân y 7A, phụ trách công tác Hồi sức cấp cứu, Cận lâm sàng và Khu Kỹ thuật cao.',
+      avatarUrl: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=600',
+      consultationFee: 200000,
+      feeNote: 'Khám chuyên gia / BHYT Quân y',
+      dutyStatus: DutyStatus.ON_DUTY,
+      rating: 4.96,
+      reviewCount: 315
+    },
+    {
       code: 'BS-QY7A-001',
       fullName: 'Đại tá, PGS. TS. BS. Lê Quang Trí',
       militaryRank: 'Đại tá',
-      title: 'Giám Đốc Bệnh Viện Quân Y 7A',
+      title: 'Chuyên Gia Cao Cấp - Nguyên Giám Đốc Bệnh Viện',
       degree: 'Phó Giáo Sư - Tiến Sĩ Y Học Ngoại Khoa',
       specialtySlug: 'chan-thuong-chinh-hinh',
       expYears: 32,

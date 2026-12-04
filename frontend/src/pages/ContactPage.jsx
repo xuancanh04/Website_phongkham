@@ -73,6 +73,19 @@ export default function ContactPage() {
             </div>
           </div>
         </div>
+
+        {/* Cơ sở Phụ Sản An Đông (bvquany7a.vn/lien-he) */}
+        <div className="portal-bhyt-notice-box" style={{ marginTop: '24px' }}>
+          <MapPin size={28} className="text-military" style={{ flexShrink: 0 }} />
+          <div>
+            <h3>{CLINIC_INFO.phuSanAnDong.name}</h3>
+            <p>
+              <strong>Địa chỉ:</strong> {CLINIC_INFO.phuSanAnDong.address} &nbsp;|&nbsp;
+              <strong>Điện thoại:</strong> {CLINIC_INFO.phuSanAnDong.phones.join(' - ')} &nbsp;|&nbsp;
+              <strong>Email:</strong> {CLINIC_INFO.phuSanAnDong.email}
+            </p>
+          </div>
+        </div>
       </div>
 
       {/* 3. CONTACT SECTION FORM & MAP */}

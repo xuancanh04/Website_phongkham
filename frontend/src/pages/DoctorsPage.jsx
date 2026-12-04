@@ -142,9 +142,9 @@ export default function DoctorsPage({ onSelectDoctor }) {
                   <span className="hosp-doc-exp">
                     {doctor.expYears} năm kinh nghiệm
                   </span>
-                  {doctor.name.includes('Lê Quang Trí') && (
+                  {(doctor.title.includes('Giám Đốc') || doctor.title.includes('Phó Giám Đốc')) && !doctor.title.includes('Nguyên') && (
                     <span className="hosp-doc-badge-director">
-                      <ShieldCheck size={12} /> Giám Đốc Viện
+                      <ShieldCheck size={12} /> {doctor.title.includes('Phó') ? 'Phó Giám Đốc' : 'Giám Đốc Viện'}
                     </span>
                   )}
                 </div>
@@ -284,7 +284,7 @@ export default function DoctorsPage({ onSelectDoctor }) {
             <h4>LỊCH KHÁM CHUYÊN GIA & HỘI CHẨN ĐA CHUYÊN KHOA</h4>
             <p>
               Đối với các ca bệnh cột sống phức tạp, suy thận mạn giai đoạn cuối, đái tháo đường biến chứng, 
-              Bệnh viện Quân Y 7A tổ chức hội chẩn chuyên sâu do Đại tá, PGS.TS.BS Lê Quang Trí cùng các Trưởng khoa đầu ngành trực tiếp chủ trì.
+              Bệnh viện Quân Y 7A tổ chức hội chẩn chuyên sâu do Ban Giám Đốc (Thượng tá, BS.CKII Đỗ Ngọc Thành - Giám đốc) cùng các chuyên gia đầu ngành trực tiếp chủ trì.
             </p>
           </div>
           <Link to="/dat-lich" className="btn-portal-booking" style={{ whiteSpace: 'nowrap' }}>
