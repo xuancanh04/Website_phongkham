@@ -83,9 +83,9 @@ export default function Header({ onOpenLookup, onOpenSearch }) {
           </Link>
 
           {/* Right Direct Medical Helplines & Accessibility */}
-          <div className="portal-helplines">
-            {/* Elderly / Accessibility Font Size Controls */}
-            <div className="portal-accessibility-widget" role="group" aria-label="Hỗ trợ thị lực cho người cao tuổi">
+          <div className="portal-right-stack">
+            {/* Row 1: Accessibility, Account, Notifications & Admin */}
+            <div className="portal-accessibility-widget" role="group" aria-label="Tiện ích cổng thông tin">
               <Type size={14} className="access-icon" />
               <span className="access-label">Chữ:</span>
               <button 
@@ -115,14 +115,6 @@ export default function Header({ onOpenLookup, onOpenSearch }) {
               >
                 A+
               </button>
-              <Link
-                to="/admin"
-                className="btn-topbar-admin"
-                title="Đăng nhập Cổng Quản Trị Nội Bộ Bệnh Viện Quân Y 7A"
-              >
-                <ShieldCheck size={13} />
-                <span>Quản trị</span>
-              </Link>
               <Link
                 to="/tai-khoan"
                 className="btn-topbar-patient"
@@ -173,33 +165,42 @@ export default function Header({ onOpenLookup, onOpenSearch }) {
                   )}
                 </div>
               )}
+              <Link
+                to="/admin"
+                className="btn-topbar-admin"
+                title="Đăng nhập Cổng Quản Trị Nội Bộ Bệnh Viện Quân Y 7A"
+              >
+                <ShieldCheck size={13} />
+                <span>Quản trị</span>
+              </Link>
             </div>
 
-            <div className="helpline-divider"></div>
-
-            <div className="helpline-card emergency-helpline">
-              <div className="helpline-icon pulse-red">
-                <Phone size={18} />
+            {/* Row 2: Direct Medical Helplines */}
+            <div className="portal-helplines">
+              <div className="helpline-card emergency-helpline">
+                <div className="helpline-icon pulse-red">
+                  <Phone size={18} />
+                </div>
+                <div>
+                  <span className="helpline-label">TRỰC BAN CẤP CỨU 24/7</span>
+                  <a href={`tel:${CLINIC_INFO.emergencyPhone}`} className="helpline-num text-danger">
+                    {CLINIC_INFO.emergencyPhone}
+                  </a>
+                </div>
               </div>
-              <div>
-                <span className="helpline-label">TRỰC BAN CẤP CỨU 24/7</span>
-                <a href={`tel:${CLINIC_INFO.emergencyPhone}`} className="helpline-num text-danger">
-                  {CLINIC_INFO.emergencyPhone}
-                </a>
-              </div>
-            </div>
 
-            <div className="helpline-divider"></div>
+              <div className="helpline-divider"></div>
 
-            <div className="helpline-card">
-              <div className="helpline-icon bg-navy-soft">
-                <Clock size={18} />
-              </div>
-              <div>
-                <span className="helpline-label">TỔNG ĐÀI ĐẶT KHÁM & BHYT</span>
-                <a href={`tel:${CLINIC_INFO.hotline}`} className="helpline-num text-navy">
-                  {CLINIC_INFO.hotline}
-                </a>
+              <div className="helpline-card">
+                <div className="helpline-icon bg-navy-soft">
+                  <Clock size={18} />
+                </div>
+                <div>
+                  <span className="helpline-label">TỔNG ĐÀI ĐẶT KHÁM & BHYT</span>
+                  <a href={`tel:${CLINIC_INFO.hotline}`} className="helpline-num text-navy">
+                    {CLINIC_INFO.hotline}
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -293,7 +294,10 @@ export default function Header({ onOpenLookup, onOpenSearch }) {
             <Link to="/bang-gia" onClick={() => setMobileMenuOpen(false)}>Bảng giá & BHYT</Link>
             <Link to="/tin-tuc" onClick={() => setMobileMenuOpen(false)}>Tin tức & Hoạt động</Link>
             <Link to="/lien-he" onClick={() => setMobileMenuOpen(false)}>Liên hệ & Bản đồ viện</Link>
-            <Link to="/admin" onClick={() => setMobileMenuOpen(false)} style={{ color: '#38bdf8', fontWeight: 700 }}>
+            <Link to="/tai-khoan" onClick={() => setMobileMenuOpen(false)} style={{ color: 'var(--portal-teal)', fontWeight: 800 }}>
+              Tài khoản Bệnh nhân & Lịch hẹn
+            </Link>
+            <Link to="/admin" onClick={() => setMobileMenuOpen(false)} style={{ color: 'var(--portal-navy)', fontWeight: 800 }}>
               Cổng Quản Trị Nội Bộ (Admin)
             </Link>
             <div className="mobile-action-group">

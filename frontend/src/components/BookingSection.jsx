@@ -364,7 +364,7 @@ export default function BookingSection({ bookingDraft, onBookingSuccess }) {
                   </div>
                 )}
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                <div className="booking-form-fields-grid">
                   {/* Full Name */}
                   <div>
                     <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: 'var(--hospital-navy)', marginBottom: '5px' }}>
