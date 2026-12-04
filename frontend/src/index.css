@@ -67,7 +67,7 @@
 
 html {
   scroll-behavior: smooth;
-  font-size: calc(15px * var(--font-scale, 1));
+  font-size: 15px;
 }
 
 *:focus-visible {
