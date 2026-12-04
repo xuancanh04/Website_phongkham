@@ -177,6 +177,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   height: 48px;
 }
 
@@ -186,8 +187,9 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  gap: 6px;
+  gap: 2px;
   height: 100%;
+  min-width: 0;
 }
 
 .portal-menu-item {
@@ -200,14 +202,14 @@
   display: flex;
   align-items: center;
   height: 100%;
-  padding: 0 16px;
-  font-size: 0.86rem;
+  padding: 0 11px;
+  font-size: 0.81rem;
   font-weight: 700;
   color: #e2e8f0;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.015em;
   white-space: nowrap;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
   border-bottom: 3px solid transparent;
 }
 
@@ -222,6 +224,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .btn-portal-lookup {
@@ -229,15 +232,17 @@
   align-items: center;
   gap: 6px;
   height: 33px;
-  padding: 0 12px;
+  padding: 0 11px;
   background-color: rgba(255, 255, 255, 0.12);
   color: #ffffff;
   font-size: 0.78rem;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
   border-radius: var(--radius-xs);
   border: 1px solid rgba(255, 255, 255, 0.2);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease;
 }
 
 .btn-portal-lookup:hover {
@@ -249,16 +254,18 @@
   align-items: center;
   gap: 6px;
   height: 33px;
-  padding: 0 14px;
+  padding: 0 13px;
   background-color: var(--portal-red);
   color: #ffffff;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
   border-radius: var(--radius-xs);
   border: 1px solid #dc2626;
   cursor: pointer;
   box-shadow: 0 2px 6px rgba(197, 22, 36, 0.35);
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.2s ease;
   letter-spacing: 0.02em;
 }
 
@@ -2492,15 +2499,18 @@ textarea.hosp-input {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  height: 33px;
   background-color: rgba(255, 255, 255, 0.12);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.22);
-  padding: 6px 12px;
+  padding: 0 10px;
   border-radius: 6px;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .btn-portal-lookup-search:hover {
@@ -2516,6 +2526,7 @@ textarea.hosp-input {
   font-size: 0.65rem;
   font-family: inherit;
   color: #e2e8f0;
+  white-space: nowrap;
 }
 
 /* 3. Omni-Search Modal */
