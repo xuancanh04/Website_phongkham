@@ -114,7 +114,7 @@ export default function OmniSearchModal({ isOpen, onClose }) {
           <div className="omni-quick-tags">
             <span className="omni-tags-title">Gợi ý tìm kiếm phổ biến:</span>
             <div className="omni-tag-chips">
-              {['Khám cột sống', 'Bác sĩ Lê Quang Trí', 'Khoa Phụ sản An Đông', 'Chụp MRI 1.5T', 'Lọc máu Thận', 'Tạo hình thẩm mỹ', 'BHYT thông tuyến'].map(tag => (
+              {['Đỗ Ngọc Thành', 'Khám cột sống', 'Khoa Phụ sản An Đông', 'Chụp MRI 1.5T', 'Lọc máu Thận', 'Tạo hình thẩm mỹ', 'BHYT thông tuyến'].map(tag => (
                 <button 
                   key={tag}
                   type="button" 

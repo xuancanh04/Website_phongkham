@@ -36,9 +36,24 @@ export default function SpecialtiesPage({ onSelectSpecialty }) {
   const categorized = useMemo(() => {
     return SPECIALTIES.map(spec => {
       let block = 'Khối Cận lâm sàng & Y học cổ truyền';
-      if (spec.id === 'chan-thuong-chinh-hinh' || spec.id === 'ngoai-tong-hop' || spec.id === 'phu-san-an-dong' || spec.id === 'tao-hinh-tham-my') {
+      if (
+        spec.id === 'chan-thuong-chinh-hinh' ||
+        spec.id === 'ngoai-tong-hop' ||
+        spec.id === 'phu-san-an-dong' ||
+        spec.id === 'tao-hinh-tham-my' ||
+        spec.id === 'khoa-mat' ||
+        spec.id === 'khoa-tai-mui-hong' ||
+        spec.id === 'khoa-rang-ham-mat'
+      ) {
         block = 'Khối Ngoại khoa & Phẫu thuật';
-      } else if (spec.id === 'tim-than-khop' || spec.id === 'than-nhan-tao' || spec.id === 'hoi-suc-cap-cuu' || spec.id === 'noi-than-kinh') {
+      } else if (
+        spec.id === 'tim-than-khop' ||
+        spec.id === 'than-nhan-tao' ||
+        spec.id === 'hoi-suc-cap-cuu' ||
+        spec.id === 'noi-than-kinh' ||
+        spec.id === 'noi-tieu-hoa-benh-mau' ||
+        spec.id === 'noi-truyen-nhiem-da-lieu'
+      ) {
         block = 'Khối Nội khoa & Hồi sức cấp cứu';
       }
       return { ...spec, block };
