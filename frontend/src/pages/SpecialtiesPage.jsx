@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   Stethoscope, 
@@ -14,7 +14,8 @@ import {
   Search,
   X
 } from 'lucide-react';
-import { getSpecialties } from '../utils/hospitalStore';
+import { getSpecialties, saveSpecialties } from '../utils/hospitalStore';
+import { apiRequest } from '../services/api';
 
 const ICON_MAP = {
   Bone: Bone,
@@ -27,10 +28,32 @@ const ICON_MAP = {
 };
 
 export default function SpecialtiesPage({ onSelectSpecialty }) {
-  const SPECIALTIES = useMemo(() => getSpecialties(), []);
+  const [SPECIALTIES, setSpecialties] = useState(() => getSpecialties());
   const [activeGroup, setActiveGroup] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const navigate = useNavigate();
+
+  // Đồng bộ danh mục chuyên khoa từ Backend API nếu đang chạy
+  useEffect(() => {
+    apiRequest('/specialties').then((res) => {
+      if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
+        const mapped = res.data.map((s) => ({
+          id: s.slug || s.id,
+          apiId: s.id,
+          name: s.name,
+          lead: s.leadDoctorName || 'Đang cập nhật',
+          desc: s.description,
+          icon: s.icon || 'Stethoscope',
+          tag: s.tag || 'Chuyên khoa lâm sàng',
+          doctorCount: s._count?.doctors ?? 6,
+          patientsAnnual: '15.000+',
+          procedures: s.procedures || []
+        }));
+        setSpecialties(mapped);
+        saveSpecialties(mapped);
+      }
+    });
+  }, []);
 
   // Categorize specialties into military hospital blocks
   const categorized = useMemo(() => {

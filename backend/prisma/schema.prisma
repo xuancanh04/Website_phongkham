@@ -36,6 +36,29 @@ enum RoomStatus {
   CLOSED
 }
 
+enum AppointmentStatus {
+  PENDING     // Cho duyet
+  CONFIRMED   // Da xac nhan
+  CHECKED_IN  // Da check-in QR tai quay
+  IN_PROGRESS // Dang kham
+  COMPLETED   // Hoan thanh
+  CANCELLED   // Da huy
+}
+
+enum InsuranceType {
+  BHYT
+  SERVICE
+}
+
+enum NotificationType {
+  BOOKING_CREATED
+  REMINDER_24H
+  REMINDER_2H
+  MANUAL_REMINDER
+  STATUS_CHANGED
+  CHECK_IN
+}
+
 // ============================================================================
 // T02.01 - USERS & AUTHENTICATION (RBAC: PATIENT / ADMIN)
 // ============================================================================
@@ -55,6 +78,9 @@ model User {
   isActive     Boolean   @default(true) @map("is_active")
   createdAt    DateTime  @default(now()) @map("created_at")
   updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  appointments  Appointment[]
+  notifications Notification[]
 
   @@index([role])
   @@map("users")
@@ -78,8 +104,9 @@ model Specialty {
   createdAt      DateTime     @default(now()) @map("created_at")
   updatedAt      DateTime     @updatedAt @map("updated_at")
 
-  rooms   ClinicRoom[]
-  doctors Doctor[]
+  rooms        ClinicRoom[]
+  doctors      Doctor[]
+  appointments Appointment[]
 
   @@map("specialties")
 }
@@ -96,8 +123,9 @@ model ClinicRoom {
   createdAt   DateTime   @default(now()) @map("created_at")
   updatedAt   DateTime   @updatedAt @map("updated_at")
 
-  specialty Specialty        @relation(fields: [specialtyId], references: [id], onDelete: Restrict)
-  schedules DoctorSchedule[]
+  specialty    Specialty        @relation(fields: [specialtyId], references: [id], onDelete: Restrict)
+  schedules    DoctorSchedule[]
+  appointments Appointment[]
 
   @@index([specialtyId])
   @@index([floor])
@@ -128,8 +156,9 @@ model Doctor {
   createdAt     DateTime   @default(now()) @map("created_at")
   updatedAt     DateTime   @updatedAt @map("updated_at")
 
-  specialty Specialty        @relation(fields: [specialtyId], references: [id], onDelete: Restrict)
-  schedules DoctorSchedule[]
+  specialty    Specialty        @relation(fields: [specialtyId], references: [id], onDelete: Restrict)
+  schedules    DoctorSchedule[]
+  appointments Appointment[]
 
   @@index([specialtyId])
   @@index([dutyStatus])
@@ -159,3 +188,70 @@ model DoctorSchedule {
   @@index([roomId])
   @@map("doctor_schedules")
 }
+
+// ============================================================================
+// T03.01 - T03.04 - APPOINTMENTS, CONCURRENCY SLOT LOCK & QR CHECK-IN
+// ============================================================================
+
+model Appointment {
+  id              String            @id @default(uuid())
+  bookingCode     String            @unique @map("booking_code") // VD: QY7A-842105
+  patientId       String?           @map("patient_id")
+  patientName     String            @map("patient_name")
+  patientPhone    String            @map("patient_phone")
+  patientEmail    String?           @map("patient_email")
+  patientGender   Gender            @default(MALE) @map("patient_gender")
+  birthYear       Int?              @map("birth_year")
+  specialtyId     String            @map("specialty_id")
+  doctorId        String            @map("doctor_id")
+  roomId          String?           @map("room_id")
+  appointmentDate String            @map("appointment_date") // YYYY-MM-DD
+  timeSlot        String            @map("time_slot")        // VD: 07:30 - 08:00
+  insuranceType   InsuranceType     @default(BHYT) @map("insurance_type")
+  symptoms        String?
+  status          AppointmentStatus @default(CONFIRMED)
+  qrToken         String            @unique @map("qr_token")
+  qrCodeDataUrl   String?           @map("qr_code_data_url")
+  checkedInAt     DateTime?         @map("checked_in_at")
+  reminded24hAt   DateTime?         @map("reminded_24h_at")
+  reminded2hAt    DateTime?         @map("reminded_2h_at")
+  cancelReason    String?           @map("cancel_reason")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+
+  patient       User?          @relation(fields: [patientId], references: [id], onDelete: SetNull)
+  specialty     Specialty      @relation(fields: [specialtyId], references: [id], onDelete: Restrict)
+  doctor        Doctor         @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  room          ClinicRoom?    @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  notifications Notification[]
+
+  @@index([doctorId, appointmentDate, timeSlot])
+  @@index([patientId])
+  @@index([patientPhone])
+  @@index([status, appointmentDate])
+  @@map("appointments")
+}
+
+// ============================================================================
+// T06.01 - T06.04 - REMINDERS & IN-APP NOTIFICATIONS
+// ============================================================================
+
+model Notification {
+  id            String           @id @default(uuid())
+  userId        String           @map("user_id")
+  appointmentId String?          @map("appointment_id")
+  type          NotificationType
+  title         String
+  message       String
+  isRead        Boolean          @default(false) @map("is_read")
+  emailSent     Boolean          @default(false) @map("email_sent")
+  createdAt     DateTime         @default(now()) @map("created_at")
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  appointment Appointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+
+  @@index([userId, isRead])
+  @@index([createdAt])
+  @@map("notifications")
+}
+

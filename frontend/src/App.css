@@ -4492,5 +4492,298 @@ textarea.hosp-input {
   }
 }
 
+/* ==========================================================================
+   TUẦN 4 & 6: PATIENT ACCOUNT, QR TICKET & NOTIFICATION BELL
+   ========================================================================== */
+.btn-topbar-patient {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background-color: var(--portal-teal);
+  color: #ffffff !important;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+.btn-topbar-patient:hover {
+  opacity: 0.9;
+}
+
+.notif-bell-wrap {
+  position: relative;
+  margin-left: 4px;
+}
+
+.btn-notif-bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 26px;
+  border-radius: 4px;
+  border: 1px solid var(--border-slate);
+  background: #ffffff;
+  color: var(--portal-navy-deep);
+  cursor: pointer;
+}
+
+.notif-badge-dot {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: var(--portal-red);
+  color: #ffffff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 99px;
+  line-height: 1.2;
+}
+
+.notif-dropdown {
+  position: absolute;
+  top: 34px;
+  right: 0;
+  width: 340px;
+  background: #ffffff;
+  border: 1px solid var(--border-slate);
+  border-radius: 10px;
+  box-shadow: 0 16px 36px rgba(10, 35, 66, 0.18);
+  z-index: 2000;
+  overflow: hidden;
+}
+
+.notif-dropdown-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 14px;
+  background: #f8fafc;
+  border-bottom: 1px solid var(--border-slate);
+  font-size: 0.82rem;
+}
+
+.notif-dropdown-head button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: var(--portal-navy);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notif-dropdown-body {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.notif-empty {
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.notif-item {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border-light);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.notif-item:hover {
+  background: #f8fafc;
+}
+
+.notif-item.unread {
+  background: #eff6ff;
+  border-left: 3px solid var(--portal-navy);
+}
+
+.notif-item strong {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--portal-navy-deep);
+}
+
+.notif-item p {
+  font-size: 0.77rem;
+  color: var(--text-body);
+  margin: 3px 0;
+  line-height: 1.45;
+}
+
+.notif-item span {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.patient-auth-card {
+  max-width: 520px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid var(--border-slate);
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: var(--portal-shadow-md);
+}
+
+.patient-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 20px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 8px;
+}
+
+.patient-auth-tabs button {
+  padding: 9px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.patient-auth-tabs button.active {
+  background: #ffffff;
+  color: var(--portal-navy-deep);
+  box-shadow: var(--portal-shadow-sm);
+}
+
+.patient-profile-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: #ffffff;
+  border: 1px solid var(--border-slate);
+  border-left: 4px solid var(--portal-navy);
+  border-radius: 10px;
+  padding: 18px 22px;
+}
+
+.patient-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.patient-avatar-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--portal-navy-light);
+  color: var(--portal-navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.patient-banner-left h2 {
+  font-size: 1.15rem;
+  margin: 0 0 4px 0;
+}
+
+.patient-banner-left p {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.patient-banner-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.patient-appts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.patient-appt-card {
+  background: #ffffff;
+  border: 1px solid var(--border-slate);
+  border-radius: 10px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.patient-appt-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.patient-appt-card h4 {
+  font-size: 0.96rem;
+  margin: 4px 0 0 0;
+}
+
+.patient-appt-doc {
+  font-size: 0.82rem;
+  color: var(--portal-teal);
+  font-weight: 700;
+  margin: 0;
+}
+
+.patient-appt-meta {
+  font-size: 0.8rem;
+  color: var(--text-body);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 4px 0;
+}
+
+.patient-appt-meta div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.patient-appt-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-light);
+}
+
+@media (max-width: 992px) {
+  .patient-appts-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .patient-appts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
 
 

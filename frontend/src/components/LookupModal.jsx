@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Search, X, Trash2, AlertCircle } from 'lucide-react';
+import { apiRequest, STATUS_LABELS } from '../services/api';
 
 export default function LookupModal({ isOpen, onClose }) {
   const [searchTerm, setSearchTerm] = useState('');
@@ -8,9 +9,29 @@ export default function LookupModal({ isOpen, onClose }) {
 
   if (!isOpen) return null;
 
-  const handleSearch = (e) => {
+  const handleSearch = async (e) => {
     e.preventDefault();
     if (!searchTerm.trim()) return;
+
+    const apiRes = await apiRequest(`/appointments/lookup?query=${encodeURIComponent(searchTerm.trim())}`);
+    if (apiRes.ok && Array.isArray(apiRes.data)) {
+      const mapped = apiRes.data.map((b) => ({
+        id: b.id,
+        bookingCode: b.bookingCode,
+        fullName: b.patientName,
+        phone: b.patientPhone,
+        specialtyName: b.specialty?.name || '',
+        doctorName: b.doctor?.fullName || '',
+        appointmentDate: b.appointmentDate,
+        timeSlot: b.timeSlot,
+        qrCodeDataUrl: b.qrCodeDataUrl,
+        status: STATUS_LABELS[b.status] || b.status,
+        rawStatus: b.status
+      }));
+      setResults(mapped);
+      setSearched(true);
+      return;
+    }
 
     try {
       const allBookings = JSON.parse(localStorage.getItem('qy7a_appointments') || localStorage.getItem('medicare_appointments') || '[]');
@@ -31,8 +52,19 @@ export default function LookupModal({ isOpen, onClose }) {
     }
   };
 
-  const handleCancelBooking = (code) => {
+  const handleCancelBooking = async (booking) => {
+    const code = booking.bookingCode;
     if (window.confirm(`Bạn có chắc chắn muốn hủy phiếu khám mã ${code}?`)) {
+      if (booking.id) {
+        const res = await apiRequest(`/appointments/${booking.id}/cancel`, {
+          method: 'PATCH',
+          body: { reason: 'Hủy qua tra cứu phiếu khám' }
+        });
+        if (res.ok) {
+          setResults(prev => prev.map(b => b.bookingCode === code ? { ...b, status: 'Đã hủy' } : b));
+          return;
+        }
+      }
       try {
         const allBookings = JSON.parse(localStorage.getItem('qy7a_appointments') || localStorage.getItem('medicare_appointments') || '[]');
         const updated = allBookings.map(b => {
@@ -144,11 +176,17 @@ export default function LookupModal({ isOpen, onClose }) {
                         <strong>Thời gian:</strong> {booking.appointmentDate} lúc {booking.timeSlot}
                       </div>
 
+                      {booking.qrCodeDataUrl && (
+                        <div style={{ textAlign: 'center', marginTop: '6px' }}>
+                          <img src={booking.qrCodeDataUrl} alt={`QR ${booking.bookingCode}`} style={{ width: '110px', height: '110px', borderRadius: '6px', border: '1px solid #cbd9ea' }} />
+                        </div>
+                      )}
+
                       {booking.status === 'Đã xác nhận' && (
                         <div style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px solid var(--border-color)', textAlign: 'right' }}>
                           <button 
                             type="button" 
-                            onClick={() => handleCancelBooking(booking.bookingCode)}
+                            onClick={() => handleCancelBooking(booking)}
                             style={{
                               background: 'none',
                               border: 'none',

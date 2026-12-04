@@ -27,6 +27,19 @@ export function authenticate(req: Request, res: Response, next: NextFunction) {
   }
 }
 
+export function optionalAuthenticate(req: Request, _res: Response, next: NextFunction) {
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice(7).trim();
+    try {
+      req.user = verifyAccessToken(token);
+    } catch {
+      // Ignore invalid token on public/optional endpoints
+    }
+  }
+  return next();
+}
+
 export function authorizeRoles(...allowedRoles: Role[]) {
   return (req: Request, res: Response, next: NextFunction) => {
     if (!req.user) {
