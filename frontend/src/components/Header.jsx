@@ -1,12 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Phone, Clock, Calendar, Search, Menu, X, Bell, FileText, Type, ShieldCheck, User, CheckCheck } from 'lucide-react';
+import { Phone, Clock, Calendar, Search, Menu, X, Bell, FileText, ShieldCheck, User, CheckCheck } from 'lucide-react';
 import { CLINIC_INFO } from '../data/clinicData';
 import { apiRequest, getStoredToken, getStoredUser } from '../services/api';
 
 export default function Header({ onOpenLookup, onOpenSearch }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [fontScale, setFontScale] = useState('1');
   const [patientUser, setPatientUser] = useState(() => getStoredUser('PATIENT'));
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -46,14 +45,6 @@ export default function Header({ onOpenLookup, onOpenSearch }) {
     loadNotifications();
   };
 
-  useEffect(() => {
-    document.documentElement.style.setProperty('--font-scale', fontScale);
-  }, [fontScale]);
-
-  const handleFontChange = (scale) => {
-    setFontScale(scale);
-  };
-
   return (
     <header className="hosp-portal-header">
       {/* 1. TOP INSTITUTIONAL IDENTITY BAR */}
@@ -82,39 +73,10 @@ export default function Header({ onOpenLookup, onOpenSearch }) {
             </div>
           </Link>
 
-          {/* Right Direct Medical Helplines & Accessibility */}
+          {/* Right Direct Medical Helplines & Account Utilities */}
           <div className="portal-right-stack">
-            {/* Row 1: Accessibility, Account, Notifications & Admin */}
-            <div className="portal-accessibility-widget" role="group" aria-label="Tiện ích cổng thông tin">
-              <Type size={14} className="access-icon" />
-              <span className="access-label">Chữ:</span>
-              <button 
-                type="button" 
-                className={`btn-access-font ${fontScale === '0.92' ? 'active' : ''}`}
-                onClick={() => handleFontChange('0.92')}
-                title="Cỡ chữ nhỏ"
-                aria-label="Thu nhỏ cỡ chữ"
-              >
-                A-
-              </button>
-              <button 
-                type="button" 
-                className={`btn-access-font ${fontScale === '1' ? 'active' : ''}`}
-                onClick={() => handleFontChange('1')}
-                title="Cỡ chữ tiêu chuẩn"
-                aria-label="Cỡ chữ tiêu chuẩn"
-              >
-                A
-              </button>
-              <button 
-                type="button" 
-                className={`btn-access-font ${fontScale === '1.14' ? 'active' : ''}`}
-                onClick={() => handleFontChange('1.14')}
-                title="Cỡ chữ phóng to cho người lớn tuổi"
-                aria-label="Phóng to cỡ chữ"
-              >
-                A+
-              </button>
+            {/* Row 1: Account, Notifications & Admin */}
+            <div className="portal-accessibility-widget" role="group" aria-label="Tiện ích tài khoản">
               <Link
                 to="/tai-khoan"
                 className="btn-topbar-patient"
