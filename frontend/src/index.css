@@ -7,13 +7,13 @@
 
 :root {
   /* --------------------------------------------------------------------------
-     1. MILITARY MEDICAL & INSTITUTIONAL BRAND TOKENS (BỆNH VIỆN QUÂN Y 7A)
+     1. MILITARY MEDICAL FRESH GREEN PALETTE (XANH TƯƠI QUÂN Y 7A)
      -------------------------------------------------------------------------- */
-  --portal-navy-dark: #063b30;      /* Xanh Quân Y đậm (Footer / Sidebar) */
-  --portal-navy-deep: #0b4f41;      /* Xanh Quân Y chủ đạo (Navbar / Heading) */
-  --portal-navy: #0f6b58;           /* Xanh Y khoa hiện đại (Button / Accent) */
-  --portal-navy-light: #ecfdf5;     /* Xanh ngọc nhạt nền thẻ & badge */
-  --portal-navy-border: #a7f3d0;    /* Viền xanh y khoa dịu mắt */
+  --portal-navy-dark: #14532d;      /* Xanh lá đậm (Footer / Sidebar) */
+  --portal-navy-deep: #15803d;      /* Xanh lá tươi chủ đạo (Navbar / Heading) */
+  --portal-navy: #16a34a;           /* Xanh lá tươi sáng (Button / Accent / Hover) */
+  --portal-navy-light: #f0fdf4;     /* Xanh lá nhạt nền thẻ & badge */
+  --portal-navy-border: #bbf7d0;    /* Viền xanh lá dịu mắt */
 
   /* Sắc đỏ Chữ thập đỏ Quân y & Cấp cứu */
   --portal-red: #dc2626;            /* Đỏ chữ thập y tế */
@@ -22,14 +22,14 @@
   --portal-red-border: #fecaca;
 
   /* Sắc vàng Huy chương tinh tế */
-  --portal-gold: #d97706;           /* Vàng hổ phách nhẹ nhàng */
-  --portal-gold-light: #fffbeb;
-  --portal-gold-border: #fde68a;
+  --portal-gold: #eab308;           /* Vàng tươi điểm nhấn viền */
+  --portal-gold-light: #fefce8;
+  --portal-gold-border: #fef08a;
 
-  /* Sắc xanh Tin cậy bổ trợ (Clinical Cyan-Teal) */
-  --portal-teal: #0e7490;           /* Xanh dương ngọc y khoa */
-  --portal-teal-light: #ecfeff;
-  --portal-teal-border: #a5f3fc;
+  /* Sắc xanh Ngọc bổ trợ (Fresh Teal) */
+  --portal-teal: #0d9488;           /* Xanh ngọc tươi y khoa */
+  --portal-teal-light: #f0fdfa;
+  --portal-teal-border: #99f6e4;
 
   /* --------------------------------------------------------------------------
      2. NEUTRAL SURFACES & TYPOGRAPHY
@@ -39,15 +39,15 @@
   --text-muted: #64748b;            /* Xám chú thích */
   --text-light: #94a3b8;
 
-  --bg-canvas: #f6f9f8;             /* Nền trắng ánh xanh y khoa dịu mắt */
+  --bg-canvas: #f7fbf8;             /* Nền trắng ánh xanh lá cực nhẹ */
   --bg-card: #ffffff;               /* Nền thẻ trắng tinh */
-  --border-slate: #dce6e3;          /* Viền ngăn cách nhẹ nhàng */
-  --border-light: #eef3f1;
+  --border-slate: #d9eadf;          /* Viền ngăn cách xanh xám dịu */
+  --border-light: #edf5ef;
 
   /* Shadows: Mềm mại, hiện đại */
-  --portal-shadow-sm: 0 1px 3px rgba(6, 59, 48, 0.05);
-  --portal-shadow-md: 0 4px 14px rgba(6, 59, 48, 0.08);
-  --portal-shadow-lg: 0 12px 28px -4px rgba(6, 59, 48, 0.12);
+  --portal-shadow-sm: 0 1px 3px rgba(21, 128, 61, 0.06);
+  --portal-shadow-md: 0 4px 14px rgba(21, 128, 61, 0.09);
+  --portal-shadow-lg: 0 12px 28px -4px rgba(21, 128, 61, 0.14);
 
   /* Bo góc chuẩn mực (không bo tròn dạng kẹo/fanpage) */
   --radius-xs: 4px;
