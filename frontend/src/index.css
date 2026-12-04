@@ -7,27 +7,27 @@
 
 :root {
   /* --------------------------------------------------------------------------
-     1. MILITARY MEDICAL FRESH GREEN PALETTE (XANH TƯƠI QUÂN Y 7A)
+     1. BALANCED MEDICAL GREEN PALETTE (XANH Y KHOA DỊU MẮT - DỄ NHÌN)
      -------------------------------------------------------------------------- */
-  --portal-navy-dark: #14532d;      /* Xanh lá đậm (Footer / Sidebar) */
-  --portal-navy-deep: #15803d;      /* Xanh lá tươi chủ đạo (Navbar / Heading) */
-  --portal-navy: #16a34a;           /* Xanh lá tươi sáng (Button / Accent / Hover) */
-  --portal-navy-light: #f0fdf4;     /* Xanh lá nhạt nền thẻ & badge */
-  --portal-navy-border: #bbf7d0;    /* Viền xanh lá dịu mắt */
+  --portal-navy-dark: #0f3d2e;      /* Xanh rêu đậm dịu (Footer / Sidebar) */
+  --portal-navy-deep: #115e46;      /* Xanh lục bảo chuẩn (Navbar / Tiêu đề - tương phản cao) */
+  --portal-navy: #157f5d;           /* Xanh y khoa tươi dịu (Nút bấm / Accent / Hover) */
+  --portal-navy-light: #eefaf4;     /* Xanh bạc hà nhạt nền thẻ & badge */
+  --portal-navy-border: #b7e4cf;    /* Viền xanh dịu mắt */
 
-  /* Sắc đỏ Chữ thập đỏ Quân y & Cấp cứu */
-  --portal-red: #dc2626;            /* Đỏ chữ thập y tế */
-  --portal-red-dark: #b91c1c;       /* Đỏ đậm hover */
-  --portal-red-light: #fef2f2;      /* Đỏ nhạt cấp cứu */
+  /* Sắc đỏ Chữ thập đỏ Quân y & Cấp cứu (Tiết chế dịu mắt) */
+  --portal-red: #dc2626;
+  --portal-red-dark: #b91c1c;
+  --portal-red-light: #fef2f2;
   --portal-red-border: #fecaca;
 
-  /* Sắc vàng Huy chương tinh tế */
-  --portal-gold: #eab308;           /* Vàng tươi điểm nhấn viền */
-  --portal-gold-light: #fefce8;
-  --portal-gold-border: #fef08a;
+  /* Sắc vàng Huy chương nhẹ nhàng */
+  --portal-gold: #d97706;
+  --portal-gold-light: #fffbeb;
+  --portal-gold-border: #fde68a;
 
-  /* Sắc xanh Ngọc bổ trợ (Fresh Teal) */
-  --portal-teal: #0d9488;           /* Xanh ngọc tươi y khoa */
+  /* Sắc xanh Teal y khoa bổ trợ */
+  --portal-teal: #0f766e;
   --portal-teal-light: #f0fdfa;
   --portal-teal-border: #99f6e4;
 
@@ -39,15 +39,15 @@
   --text-muted: #64748b;            /* Xám chú thích */
   --text-light: #94a3b8;
 
-  --bg-canvas: #f7fbf8;             /* Nền trắng ánh xanh lá cực nhẹ */
+  --bg-canvas: #f6faf8;             /* Nền trắng ánh xanh dịu mắt */
   --bg-card: #ffffff;               /* Nền thẻ trắng tinh */
-  --border-slate: #d9eadf;          /* Viền ngăn cách xanh xám dịu */
-  --border-light: #edf5ef;
+  --border-slate: #d8e6df;          /* Viền ngăn cách mềm */
+  --border-light: #ecf3ef;
 
   /* Shadows: Mềm mại, hiện đại */
-  --portal-shadow-sm: 0 1px 3px rgba(21, 128, 61, 0.06);
-  --portal-shadow-md: 0 4px 14px rgba(21, 128, 61, 0.09);
-  --portal-shadow-lg: 0 12px 28px -4px rgba(21, 128, 61, 0.14);
+  --portal-shadow-sm: 0 1px 3px rgba(15, 61, 46, 0.05);
+  --portal-shadow-md: 0 4px 14px rgba(15, 61, 46, 0.07);
+  --portal-shadow-lg: 0 12px 28px -4px rgba(15, 61, 46, 0.11);
 
   /* Bo góc chuẩn mực (không bo tròn dạng kẹo/fanpage) */
   --radius-xs: 4px;
