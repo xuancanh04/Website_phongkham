@@ -9,6 +9,8 @@ import specialtyRoutes from './modules/specialties/specialties.routes';
 import clinicRoutes from './modules/clinics/clinics.routes';
 import doctorRoutes from './modules/doctors/doctors.routes';
 import scheduleRoutes from './modules/schedules/schedules.routes';
+import appointmentRoutes from './modules/appointments/appointments.routes';
+import notificationRoutes from './modules/notifications/notifications.routes';
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
 import { sendSuccess } from './utils/response';
 
@@ -42,12 +44,14 @@ app.get('/api/v1/health', async (_req, res) => {
   });
 });
 
-// Week 2 Core API Routes (T02.01 -> T02.03)
+// Week 2 & Week 3 & Week 6 Core API Routes
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/specialties', specialtyRoutes);
 app.use('/api/v1/clinics', clinicRoutes);
 app.use('/api/v1/doctors', doctorRoutes);
 app.use('/api/v1/schedules', scheduleRoutes);
+app.use('/api/v1/appointments', appointmentRoutes);
+app.use('/api/v1/notifications', notificationRoutes);
 
 // 404 & Centralized Error Handlers
 app.use(notFoundHandler);

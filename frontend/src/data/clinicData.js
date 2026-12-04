@@ -2,14 +2,28 @@ export const CLINIC_INFO = {
   name: "Bệnh Viện Quân Y 7A - Quân Khu 7",
   shortName: "Bệnh Viện Quân Y 7A",
   unitTitle: "Cục Hậu Cần Quân Khu 7 - Bộ Quốc Phòng",
+  foundedDate: "20/05/1976",
   slogan: "Sự an toàn của người bệnh là ưu tiên hàng đầu của chúng tôi",
   motto: "Hiện đại - Chuyên sâu - Thân thiện",
-  hotline: "028 3836 6789",
+  hotline: "028 38366789",
   emergencyPhone: "028 3923 7801",
   email: "toctxh7a@gmail.com",
   address: "Số 466 Nguyễn Trãi, Phường 8, Quận 5, TP. Hồ Chí Minh",
   shortAddress: "466 Nguyễn Trãi, Q.5, TP.HCM",
-  website: "https://www.bvquany7a.com",
+  website: "https://www.bvquany7a.vn",
+  coordinates: { lat: 10.755180, lng: 106.671028 },
+  phuSanAnDong: {
+    name: "Cơ Sở Phụ Sản An Đông (Bệnh Viện Quân Y 7A)",
+    address: "Số 83 An Dương Vương, Phường 8, Quận 5, TP. Hồ Chí Minh",
+    phones: ["028 38337183", "028 38335501"],
+    email: "phusanandong.bv7a@gmail.com"
+  },
+  boardOfDirectors: [
+    { role: "Giám đốc", name: "Thượng tá, BS.CKII Đỗ Ngọc Thành" },
+    { role: "Phó Giám đốc", name: "Đại tá, BS.CKII Trần Hồng Tâm" },
+    { role: "Phó Giám đốc", name: "Thượng tá, BS.CKII Bùi Thanh Hoàng" },
+    { role: "Phó Giám đốc", name: "Trung tá, BS.CKII Nguyễn Minh Tâm" }
+  ],
   operatingHours: {
     weekdays: "Thứ 2 - Thứ 6: 07:00 - 11:30 | 13:00 - 16:30",
     saturday: "Thứ 7: 07:00 - 12:00 (Khám theo yêu cầu & BHYT)",
@@ -158,19 +172,134 @@ export const SPECIALTIES = [
     doctorCount: 5,
     patientsAnnual: "8.500+",
     procedures: ["Phẫu thuật vi phẫu tạo hình sẹo di chứng", "Tạo hình thành bụng & chỉnh hình thẩm mỹ", "Điều trị sẹo lồi, sẹo xấu bằng laser công nghệ cao", "Phẫu thuật thẩm mỹ mí mắt, nâng mũi an toàn"]
+  },
+  {
+    id: "noi-tieu-hoa-benh-mau",
+    name: "Khoa Nội Tiêu Hóa - Bệnh Máu (A2)",
+    lead: "Khoa Lâm Sàng Nội A2",
+    desc: "Chẩn đoán và điều trị chuyên sâu các bệnh lý dạ dày, đại tràng, gan mật, xuất huyết tiêu hóa, xơ gan và các bệnh lý huyết học lâm sàng.",
+    icon: "Stethoscope",
+    tag: "Khối Nội khoa",
+    doctorCount: 7,
+    patientsAnnual: "14.500+",
+    procedures: ["Nội soi chẩn đoán dạ dày - đại tràng", "Điều trị viêm gan virus & xơ gan", "Điều trị xuất huyết tiêu hóa cấp", "Tầm soát thiếu máu & rối loạn đông máu"]
+  },
+  {
+    id: "noi-truyen-nhiem-da-lieu",
+    name: "Khoa Nội Truyền Nhiễm - Da Liễu (A4)",
+    lead: "Khoa Lâm Sàng Nội A4",
+    desc: "Tiếp nhận khám và điều trị các bệnh lý truyền nhiễm, sốt xuất huyết, viêm gan siêu vi, thủy đậu, zona thần kinh và các bệnh da liễu mạn tính.",
+    icon: "Activity",
+    tag: "Khối Nội khoa",
+    doctorCount: 6,
+    patientsAnnual: "11.200+",
+    procedures: ["Điều trị sốt xuất huyết & bệnh truyền nhiễm", "Chăm sóc & điều trị Zona thần kinh", "Điều trị viêm da cơ địa, vảy nến, nấm da", "Tư vấn phòng ngừa lây nhiễm bệnh dịch"]
+  },
+  {
+    id: "khoa-mat",
+    name: "Khoa Mắt",
+    lead: "Khoa Chuyên Khoa Mắt",
+    desc: "Khám và phẫu thuật các bệnh lý nhãn khoa: đục thủy tinh thể (Phaco), mộng thịt, quặm mi, tăng nhãn áp (Glaucoma) và tật khúc xạ.",
+    icon: "Smile",
+    tag: "Chuyên khoa lẻ",
+    doctorCount: 5,
+    patientsAnnual: "13.000+",
+    procedures: ["Phẫu thuật đục thủy tinh thể Phaco", "Cắt mộng thịt ghép kết mạc tự thân", "Đo nhãn áp & soi đáy mắt chuyên sâu", "Điều trị viêm kết mạc, viêm loét giác mạc"]
+  },
+  {
+    id: "khoa-tai-mui-hong",
+    name: "Khoa Tai - Mũi - Họng",
+    lead: "Khoa Chuyên Khoa Tai - Mũi - Họng",
+    desc: "Nội soi chẩn đoán Tai - Mũi - Họng ống mềm, phẫu thuật nội soi mũi xoang (FESS), cắt Amidan, nạo VA và xử trí dị vật đường ăn/thở.",
+    icon: "Stethoscope",
+    tag: "Chuyên khoa lẻ",
+    doctorCount: 6,
+    patientsAnnual: "16.000+",
+    procedures: ["Nội soi Tai - Mũi - Họng ống mềm", "Phẫu thuật nội soi mũi xoang (FESS)", "Cắt Amidan công nghệ Coblator ít đau", "Đo thính lực & điều trị ù tai, chóng mặt"]
+  },
+  {
+    id: "khoa-rang-ham-mat",
+    name: "Khoa Răng - Hàm - Mặt",
+    lead: "Khoa Chuyên Khoa Răng - Hàm - Mặt",
+    desc: "Điều trị chấn thương hàm mặt, nhổ răng khôn mọc lệch/ngầm không đau, điều trị nha chu, nội nha và phục hình răng thẩm mỹ chuẩn Quân y.",
+    icon: "Smile",
+    tag: "Chuyên khoa lẻ",
+    doctorCount: 6,
+    patientsAnnual: "12.400+",
+    procedures: ["Phẫu thuật chấn thương hàm mặt", "Tiểu phẫu nhổ răng khôn mọc ngầm", "Điều trị tủy răng & viêm nha chu", "Cấy ghép Implant & phục hình sứ"]
   }
 ];
 
 export const DOCTORS = [
   {
+    id: "bs-do-ngoc-thanh",
+    name: "Thượng tá, BS. CKII. Đỗ Ngọc Thành",
+    specialtyId: "ngoai-tong-hop",
+    specialtyName: "Ban Giám Đốc Bệnh Viện Quân Y 7A",
+    title: "Giám Đốc Bệnh Viện Quân Y 7A",
+    degree: "Bác Sĩ Chuyên Khoa Cấp II",
+    expYears: 27,
+    workHistory: "Giám đốc Bệnh viện Quân y 7A, trực tiếp chỉ đạo điều hành chuyên môn toàn viện, phát triển kỹ thuật cao và công tác khám chữa bệnh BHYT cho bộ đội và nhân dân.",
+    avatar: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=600",
+    rating: 4.99,
+    reviewCount: 410,
+    schedule: "Thứ 2, Thứ 4 (Chỉ đạo chuyên môn & Hội chẩn viện)",
+    fee: "Theo quy định BHYT / Khám Quân y"
+  },
+  {
+    id: "bs-tran-hong-tam",
+    name: "Đại tá, BS. CKII. Trần Hồng Tâm",
+    specialtyId: "chan-thuong-chinh-hinh",
+    specialtyName: "Ban Giám Đốc Bệnh Viện Quân Y 7A",
+    title: "Phó Giám Đốc Bệnh Viện Quân Y 7A",
+    degree: "Bác Sĩ Chuyên Khoa Cấp II",
+    expYears: 29,
+    workHistory: "Phó Giám đốc Bệnh viện Quân y 7A, phụ trách khối Ngoại khoa, chỉ đạo chuyên môn và hội chẩn các ca phẫu thuật phức tạp tuyến cuối Quân khu 7.",
+    avatar: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=600",
+    rating: 4.98,
+    reviewCount: 380,
+    schedule: "Thứ 2 đến Thứ 6 (Hội chẩn khối Ngoại)",
+    fee: "Theo quy định BHYT / Khám Quân y"
+  },
+  {
+    id: "bs-bui-thanh-hoang",
+    name: "Thượng tá, BS. CKII. Bùi Thanh Hoàng",
+    specialtyId: "tim-than-khop",
+    specialtyName: "Ban Giám Đốc Bệnh Viện Quân Y 7A",
+    title: "Phó Giám Đốc Bệnh Viện Quân Y 7A",
+    degree: "Bác Sĩ Chuyên Khoa Cấp II",
+    expYears: 25,
+    workHistory: "Phó Giám đốc Bệnh viện Quân y 7A, phụ trách khối Nội khoa, nâng cao chất lượng điều trị nội trú và công tác tuyến Quân khu 7.",
+    avatar: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=600",
+    rating: 4.97,
+    reviewCount: 340,
+    schedule: "Thứ 2 đến Thứ 6 (Hội chẩn khối Nội)",
+    fee: "Theo quy định BHYT / Khám Quân y"
+  },
+  {
+    id: "bs-nguyen-minh-tam",
+    name: "Trung tá, BS. CKII. Nguyễn Minh Tâm",
+    specialtyId: "hoi-suc-cap-cuu",
+    specialtyName: "Ban Giám Đốc Bệnh Viện Quân Y 7A",
+    title: "Phó Giám Đốc Bệnh Viện Quân Y 7A",
+    degree: "Bác Sĩ Chuyên Khoa Cấp II",
+    expYears: 23,
+    workHistory: "Phó Giám đốc Bệnh viện Quân y 7A, phụ trách công tác Hồi sức cấp cứu, Cận lâm sàng và Khu Chẩn đoán - Điều trị Kỹ thuật cao.",
+    avatar: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=600",
+    rating: 4.96,
+    reviewCount: 315,
+    schedule: "Thứ 2 đến Thứ 6 (Điều hành Cận lâm sàng & Cấp cứu)",
+    fee: "Theo quy định BHYT / Khám Quân y"
+  },
+  {
     id: "bs-le-quang-tri",
     name: "Đại tá, PGS. TS. BS. Lê Quang Trí",
     specialtyId: "chan-thuong-chinh-hinh",
     specialtyName: "Khoa Chấn Thương Chỉnh Hình (B1)",
-    title: "Giám Đốc Bệnh Viện Quân Y 7A",
+    title: "Chuyên Gia Cao Cấp - Nguyên Giám Đốc Bệnh Viện",
     degree: "Phó Giáo Sư - Tiến Sĩ Y Học Ngoại Khoa",
     expYears: 32,
-    workHistory: "Chuyên gia đầu ngành về phẫu thuật cột sống, bơm xi măng sinh học tạo hình đốt sống và chấn thương chỉnh hình Quân đội.",
+    workHistory: "Thầy thuốc Nhân dân, chuyên gia đầu ngành về phẫu thuật cột sống, bơm xi măng sinh học tạo hình đốt sống và chấn thương chỉnh hình Quân đội.",
     avatar: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=600",
     rating: 4.99,
     reviewCount: 540,
@@ -472,6 +601,39 @@ export const HEALTH_ARTICLES = [
     summary: "Mọi công dân có thẻ BHYT trên phạm vi toàn quốc khi đến khám ngoại trú, điều trị nội trú tại BV Quân y 7A đều được thanh toán đúng mức hưởng 100% theo quy định, thủ tục tiếp nhận số hóa nhanh gọn.",
     author: "Ban Kế Hoạch Tổng Hợp",
     img: "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&q=80&w=800",
+    isFeatured: false
+  },
+  {
+    id: "art-4",
+    title: "Triển khai hệ thống chạy thận nhân tạo Fresenius thế hệ mới tại Khoa A14",
+    category: "Thành Tựu Y Học Quân Y",
+    publishDate: "10/11/2026",
+    readTime: "Tin chuyên môn",
+    summary: "Khoa Lọc máu (A14) Bệnh viện Quân y 7A vận hành đồng bộ dàn máy lọc máu nhân tạo chuẩn Đức cùng hệ thống xử lý nước RO siêu tinh khiết, đảm bảo an toàn tối đa cho bệnh nhân suy thận mạn.",
+    author: "Khoa Thận Nhân Tạo (A14)",
+    img: "https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=800",
+    isFeatured: false
+  },
+  {
+    id: "art-5",
+    title: "Hướng dẫn chuẩn bị trước khi chụp Cộng hưởng từ MRI 1.5 Tesla & Xét nghiệm máu",
+    category: "Cẩm Nang Sức Khỏe",
+    publishDate: "05/11/2026",
+    readTime: "Cẩm nang người bệnh",
+    summary: "Người bệnh cần nhịn ăn 8 tiếng trước khi xét nghiệm đường huyết, mỡ máu; tháo bỏ trang sức kim loại và thông báo cho kỹ thuật viên nếu có đặt máy tạo nhịp tim hoặc nẹp vít kim loại.",
+    author: "Khoa Chẩn Đoán Hình Ảnh",
+    img: "https://images.unsplash.com/photo-1530497610245-94d3c16cda28?auto=format&fit=crop&q=80&w=800",
+    isFeatured: false
+  },
+  {
+    id: "art-6",
+    title: "Phòng ngừa đột quỵ não và nhận biết sớm dấu hiệu giờ vàng (F.A.S.T)",
+    category: "Cẩm Nang Sức Khỏe",
+    publishDate: "01/11/2026",
+    readTime: "Cẩm nang y khoa",
+    summary: "Kiểm soát huyết áp định kỳ, nhận biết méo miệng, yếu liệt tay chân, nói khó và đưa ngay đến Khoa Cấp cứu Bệnh viện Quân y 7A (028 3923 7801) trong khung giờ vàng 3–4,5 giờ đầu.",
+    author: "Khoa Nội Thần Kinh (A3)",
+    img: "https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&q=80&w=800",
     isFeatured: false
   }
 ];

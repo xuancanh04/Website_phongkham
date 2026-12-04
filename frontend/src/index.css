@@ -7,47 +7,47 @@
 
 :root {
   /* --------------------------------------------------------------------------
-     1. MILITARY & INSTITUTIONAL BRAND TOKENS
+     1. AUTHENTIC MILITARY HOSPITAL GREEN & NEUTRAL SLATE PALETTE
      -------------------------------------------------------------------------- */
-  --portal-navy-dark: #07192f;      /* Xanh đậm kỳ đài Quân đội */
-  --portal-navy-deep: #0a2342;      /* Xanh Navy chỉ huy Quân khu 7 */
-  --portal-navy: #0d3663;           /* Xanh Navy chủ đạo */
-  --portal-navy-light: #eaf1f8;     /* Xanh nhạt nền thẻ hành chính */
-  --portal-navy-border: #cbd9ea;
+  --portal-navy-dark: #13422b;      /* Xanh Quân y trầm (Footer / Sidebar) */
+  --portal-navy-deep: #165b3b;      /* Xanh Quân y chuẩn mực (Navbar / Tiêu đề) */
+  --portal-navy: #1d7049;           /* Xanh y khoa tự nhiên (Nút bấm / Link) */
+  --portal-navy-light: #f1f6f3;     /* Nền phụ trung tính ánh xanh rất nhẹ */
+  --portal-navy-border: #cbd5e1;    /* Viền xám chuẩn mực */
 
-  /* Sắc đỏ Quân kỳ & Chữ thập đỏ Quân y */
-  --portal-red: #c51624;            /* Đỏ cờ / Chữ thập đỏ */
-  --portal-red-dark: #991b1b;       /* Đỏ thẫm viền */
-  --portal-red-light: #fef2f2;      /* Đỏ nhạt cấp cứu */
+  /* Sắc đỏ Chữ thập đỏ & Cấp cứu (tiết chế, đúng ngữ cảnh y tế) */
+  --portal-red: #c81e1e;
+  --portal-red-dark: #9b1c1c;
+  --portal-red-light: #fef2f2;
   --portal-red-border: #fecaca;
 
-  /* Sắc vàng Huân chương & Ngôi sao Quân đội */
-  --portal-gold: #c28b2e;           /* Vàng đồng huy chương */
-  --portal-gold-light: #fef9ee;
-  --portal-gold-border: #f5dfb2;
+  /* Sắc vàng Huy chương Quân đội */
+  --portal-gold: #b45309;
+  --portal-gold-light: #fffbeb;
+  --portal-gold-border: #fde68a;
 
-  /* Sắc xanh Phẫu thuật & Quân y (Surgical Emerald) */
-  --portal-teal: #086958;           /* Xanh áo mổ phẫu thuật */
-  --portal-teal-light: #f0fdf4;
-  --portal-teal-border: #bbf7d0;
+  /* Sắc xanh phụ trợ đồng bộ tự nhiên */
+  --portal-teal: #1d7049;
+  --portal-teal-light: #f1f6f3;
+  --portal-teal-border: #d1ddd6;
 
   /* --------------------------------------------------------------------------
-     2. NEUTRAL SURFACES & TYPOGRAPHY
+     2. NEUTRAL SURFACES & TYPOGRAPHY (KHÔNG ÁM MÀU NỀN)
      -------------------------------------------------------------------------- */
-  --text-dark: #0f172a;             /* Đen mực in công văn */
+  --text-dark: #0f172a;             /* Đen mực sắc nét */
   --text-body: #334155;             /* Xám than văn bản */
   --text-muted: #64748b;            /* Xám chú thích */
   --text-light: #94a3b8;
 
-  --bg-canvas: #f4f6fa;             /* Nền cổng thông tin trang nhã */
-  --bg-card: #ffffff;               /* Nền thẻ trắng tinh */
-  --border-slate: #dbe2ec;          /* Viền ngăn cách chuyên nghiệp */
-  --border-light: #eef2f6;
+  --bg-canvas: #f8fafc;             /* Nền trắng xám trung tính chuẩn bệnh viện */
+  --bg-card: #ffffff;               /* Thẻ trắng tinh */
+  --border-slate: #e2e8f0;          /* Viền trung tính */
+  --border-light: #f1f5f9;
 
-  /* Shadows: Chuẩn hành chính, không dùng neon rực rỡ */
-  --portal-shadow-sm: 0 1px 3px rgba(10, 35, 66, 0.05);
-  --portal-shadow-md: 0 4px 12px rgba(10, 35, 66, 0.07);
-  --portal-shadow-lg: 0 10px 25px -4px rgba(10, 35, 66, 0.1);
+  /* Shadows trung tính gọn gàng */
+  --portal-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --portal-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+  --portal-shadow-lg: 0 10px 24px -4px rgba(15, 23, 42, 0.1);
 
   /* Bo góc chuẩn mực (không bo tròn dạng kẹo/fanpage) */
   --radius-xs: 4px;
@@ -67,7 +67,7 @@
 
 html {
   scroll-behavior: smooth;
-  font-size: calc(15px * var(--font-scale, 1));
+  font-size: 15px;
 }
 
 *:focus-visible {
@@ -86,6 +86,7 @@ html {
 
 body {
   font-family: var(--font-portal);
+  font-variant-numeric: tabular-nums;
   color: var(--text-dark);
   background-color: var(--bg-canvas);
   line-height: 1.6;

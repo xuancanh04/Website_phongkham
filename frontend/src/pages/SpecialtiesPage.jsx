@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   Stethoscope, 
@@ -14,7 +14,11 @@ import {
   Search,
   X
 } from 'lucide-react';
-import { getSpecialties } from '../utils/hospitalStore';
+import { getSpecialties, saveSpecialties } from '../utils/hospitalStore';
+import { apiRequest } from '../services/api';
+import Pagination from '../components/Pagination';
+
+const PAGE_SIZE = 6;
 
 const ICON_MAP = {
   Bone: Bone,
@@ -27,18 +31,56 @@ const ICON_MAP = {
 };
 
 export default function SpecialtiesPage({ onSelectSpecialty }) {
-  const SPECIALTIES = useMemo(() => getSpecialties(), []);
+  const [SPECIALTIES, setSpecialties] = useState(() => getSpecialties());
   const [activeGroup, setActiveGroup] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
   const navigate = useNavigate();
+
+  // Đồng bộ danh mục chuyên khoa từ Backend API nếu đang chạy
+  useEffect(() => {
+    apiRequest('/specialties').then((res) => {
+      if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
+        const mapped = res.data.map((s) => ({
+          id: s.slug || s.id,
+          apiId: s.id,
+          name: s.name,
+          lead: s.leadDoctorName || 'Đang cập nhật',
+          desc: s.description,
+          icon: s.icon || 'Stethoscope',
+          tag: s.tag || 'Chuyên khoa lâm sàng',
+          doctorCount: s._count?.doctors ?? 6,
+          patientsAnnual: '15.000+',
+          procedures: s.procedures || []
+        }));
+        setSpecialties(mapped);
+        saveSpecialties(mapped);
+      }
+    });
+  }, []);
 
   // Categorize specialties into military hospital blocks
   const categorized = useMemo(() => {
     return SPECIALTIES.map(spec => {
       let block = 'Khối Cận lâm sàng & Y học cổ truyền';
-      if (spec.id === 'chan-thuong-chinh-hinh' || spec.id === 'ngoai-tong-hop' || spec.id === 'phu-san-an-dong' || spec.id === 'tao-hinh-tham-my') {
+      if (
+        spec.id === 'chan-thuong-chinh-hinh' ||
+        spec.id === 'ngoai-tong-hop' ||
+        spec.id === 'phu-san-an-dong' ||
+        spec.id === 'tao-hinh-tham-my' ||
+        spec.id === 'khoa-mat' ||
+        spec.id === 'khoa-tai-mui-hong' ||
+        spec.id === 'khoa-rang-ham-mat'
+      ) {
         block = 'Khối Ngoại khoa & Phẫu thuật';
-      } else if (spec.id === 'tim-than-khop' || spec.id === 'than-nhan-tao' || spec.id === 'hoi-suc-cap-cuu' || spec.id === 'noi-than-kinh') {
+      } else if (
+        spec.id === 'tim-than-khop' ||
+        spec.id === 'than-nhan-tao' ||
+        spec.id === 'hoi-suc-cap-cuu' ||
+        spec.id === 'noi-than-kinh' ||
+        spec.id === 'noi-tieu-hoa-benh-mau' ||
+        spec.id === 'noi-truyen-nhiem-da-lieu'
+      ) {
         block = 'Khối Nội khoa & Hồi sức cấp cứu';
       }
       return { ...spec, block };
@@ -58,6 +100,20 @@ export default function SpecialtiesPage({ onSelectSpecialty }) {
       return matchGroup && matchSearch;
     });
   }, [categorized, activeGroup, searchTerm]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeGroup, searchTerm]);
+
+  const paginated = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, currentPage]);
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 240, behavior: 'smooth' });
+  };
 
   const handleBookSpec = (spec) => {
     if (onSelectSpecialty) {
@@ -165,50 +221,60 @@ export default function SpecialtiesPage({ onSelectSpecialty }) {
             </button>
           </div>
         ) : (
-          <div className="hosp-specialties-grid">
-            {filtered.map((spec) => {
-              const IconComponent = ICON_MAP[spec.icon] || Stethoscope;
-              return (
-                <div key={spec.id} className="hosp-spec-card">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-                    <div className="hosp-spec-icon">
-                      <IconComponent size={24} />
+          <>
+            <div className="hosp-specialties-grid">
+              {paginated.map((spec) => {
+                const IconComponent = ICON_MAP[spec.icon] || Stethoscope;
+                return (
+                  <div key={spec.id} className="hosp-spec-card">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
+                      <div className="hosp-spec-icon">
+                        <IconComponent size={24} />
+                      </div>
+                      <span className="hosp-spec-badge">{spec.tag}</span>
                     </div>
-                    <span className="hosp-spec-badge">{spec.tag}</span>
-                  </div>
 
-                  <h3>{spec.name}</h3>
-                  <div className="hosp-spec-lead">Trưởng khoa: {spec.lead}</div>
-                  <p className="hosp-spec-desc">{spec.desc}</p>
+                    <h3>{spec.name}</h3>
+                    <div className="hosp-spec-lead">Trưởng khoa: {spec.lead}</div>
+                    <p className="hosp-spec-desc">{spec.desc}</p>
 
-                  <div style={{ marginBottom: '14px' }}>
-                    <span style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--portal-navy)', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
-                      Kỹ thuật chuyên sâu:
-                    </span>
-                    <div className="hosp-proc-tags">
-                      {spec.procedures.map((proc, i) => (
-                        <span key={i} className="hosp-proc-pill">{proc}</span>
-                      ))}
+                    <div style={{ marginBottom: '14px' }}>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--portal-navy)', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                        Kỹ thuật chuyên sâu:
+                      </span>
+                      <div className="hosp-proc-tags">
+                        {spec.procedures.map((proc, i) => (
+                          <span key={i} className="hosp-proc-pill">{proc}</span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="hosp-spec-footer">
+                      <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 700 }}>
+                        {spec.doctorCount} Bác sĩ biên chế
+                      </span>
+                      <button 
+                        type="button" 
+                        onClick={() => handleBookSpec(spec)}
+                        className="btn-portal-book-spec"
+                      >
+                        <Calendar size={13} />
+                        <span>Đặt khám khoa này</span>
+                      </button>
                     </div>
                   </div>
+                );
+              })}
+            </div>
 
-                  <div className="hosp-spec-footer">
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 700 }}>
-                      {spec.doctorCount} Bác sĩ biên chế
-                    </span>
-                    <button 
-                      type="button" 
-                      onClick={() => handleBookSpec(spec)}
-                      className="btn-portal-book-spec"
-                    >
-                      <Calendar size={13} />
-                      <span>Đặt khám khoa này</span>
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+            <Pagination
+              currentPage={currentPage}
+              totalItems={filtered.length}
+              pageSize={PAGE_SIZE}
+              onPageChange={handlePageChange}
+              itemLabel="chuyên khoa"
+            />
+          </>
         )}
 
         {/* 5. CALLOUT BOX */}

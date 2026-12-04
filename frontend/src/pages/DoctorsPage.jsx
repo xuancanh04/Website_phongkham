@@ -1,13 +1,46 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Clock, Calendar, ChevronRight, Award, Search, X, CheckCircle, ShieldCheck, Stethoscope } from 'lucide-react';
-import { getDoctors, getSpecialties } from '../utils/hospitalStore';
+import { getDoctors, getSpecialties, saveDoctors } from '../utils/hospitalStore';
+import { apiRequest } from '../services/api';
+import Pagination from '../components/Pagination';
+
+const PAGE_SIZE = 6;
 
 export default function DoctorsPage({ onSelectDoctor }) {
-  const DOCTORS = useMemo(() => getDoctors(), []);
+  const [DOCTORS, setDoctors] = useState(() => getDoctors());
   const SPECIALTIES = useMemo(() => getSpecialties(), []);
+
+  useEffect(() => {
+    apiRequest('/doctors').then((res) => {
+      if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
+        const mapped = res.data.map((d) => ({
+          id: d.id,
+          code: d.code,
+          name: d.fullName,
+          specialtyId: d.specialty?.slug || d.specialtyId,
+          specialtyApiId: d.specialtyId,
+          specialtyName: d.specialty?.name || '',
+          title: d.title,
+          degree: d.degree,
+          expYears: d.expYears,
+          workHistory: d.workHistory,
+          avatar: d.avatarUrl || 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=600',
+          rating: d.rating,
+          reviewCount: d.reviewCount,
+          schedule: d.schedules?.length
+            ? d.schedules.map((s) => `${s.shiftName} (${s.startTime}-${s.endTime})`).slice(0, 2).join(' | ')
+            : 'Thứ 2 đến Thứ 6 (07:30 - 16:30)',
+          fee: d.feeNote || 'Theo quy định BHYT / Dịch vụ'
+        }));
+        setDoctors(mapped);
+        saveDoctors(mapped);
+      }
+    });
+  }, []);
   const [activeSpecialty, setActiveSpecialty] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
   const [selectedDoctorModal, setSelectedDoctorModal] = useState(null);
   const navigate = useNavigate();
 
@@ -34,6 +67,20 @@ export default function DoctorsPage({ onSelectDoctor }) {
       return matchSpecialty && matchSearch;
     });
   }, [DOCTORS, activeSpecialty, searchTerm]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeSpecialty, searchTerm]);
+
+  const paginatedDoctors = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return filteredDoctors.slice(start, start + PAGE_SIZE);
+  }, [filteredDoctors, currentPage]);
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 240, behavior: 'smooth' });
+  };
 
   const handleBookDoctor = (doc) => {
     if (onSelectDoctor) {
@@ -134,58 +181,68 @@ export default function DoctorsPage({ onSelectDoctor }) {
             </button>
           </div>
         ) : (
-          <div className="hosp-doctors-grid">
-            {filteredDoctors.map(doctor => (
-              <div key={doctor.id} className="hosp-doc-card">
-                <div className="hosp-doc-photo">
-                  <img src={doctor.avatar} alt={doctor.name} loading="lazy" />
-                  <span className="hosp-doc-exp">
-                    {doctor.expYears} năm kinh nghiệm
-                  </span>
-                  {doctor.name.includes('Lê Quang Trí') && (
-                    <span className="hosp-doc-badge-director">
-                      <ShieldCheck size={12} /> Giám Đốc Viện
+          <>
+            <div className="hosp-doctors-grid">
+              {paginatedDoctors.map(doctor => (
+                <div key={doctor.id} className="hosp-doc-card">
+                  <div className="hosp-doc-photo">
+                    <img src={doctor.avatar} alt={doctor.name} loading="lazy" />
+                    <span className="hosp-doc-exp">
+                      {doctor.expYears} năm kinh nghiệm
                     </span>
-                  )}
-                </div>
-
-                <div className="hosp-doc-body">
-                  <span className="hosp-doc-spec-name">{doctor.specialtyName}</span>
-                  <h3 className="hosp-doc-name">{doctor.name}</h3>
-                  <p className="hosp-doc-deg">{doctor.degree}</p>
-                  <p className="hosp-doc-history">{doctor.workHistory}</p>
-
-                  <div className="hosp-doc-sched">
-                    <div>
-                      <Clock size={13} color="var(--portal-navy)" style={{ verticalAlign: 'middle', marginRight: '4px' }} />
-                      <span>{doctor.schedule}</span>
-                    </div>
-                    <div>
-                      <strong>{doctor.fee}</strong>
-                    </div>
+                    {(doctor.title.includes('Giám Đốc') || doctor.title.includes('Phó Giám Đốc')) && !doctor.title.includes('Nguyên') && (
+                      <span className="hosp-doc-badge-director">
+                        <ShieldCheck size={12} /> {doctor.title.includes('Phó') ? 'Phó Giám Đốc' : 'Giám Đốc Viện'}
+                      </span>
+                    )}
                   </div>
 
-                  <div className="hosp-doc-actions">
-                    <button
-                      type="button"
-                      className="btn-portal-doc-detail"
-                      onClick={() => setSelectedDoctorModal(doctor)}
-                    >
-                      Hồ sơ & Lịch khám
-                    </button>
-                    <button 
-                      type="button" 
-                      className="btn-portal-book-doctor"
-                      onClick={() => handleBookDoctor(doctor)}
-                    >
-                      <Calendar size={14} />
-                      <span>Đăng ký khám</span>
-                    </button>
+                  <div className="hosp-doc-body">
+                    <span className="hosp-doc-spec-name">{doctor.specialtyName}</span>
+                    <h3 className="hosp-doc-name">{doctor.name}</h3>
+                    <p className="hosp-doc-deg">{doctor.degree}</p>
+                    <p className="hosp-doc-history">{doctor.workHistory}</p>
+
+                    <div className="hosp-doc-sched">
+                      <div>
+                        <Clock size={13} color="var(--portal-navy)" style={{ verticalAlign: 'middle', marginRight: '4px' }} />
+                        <span>{doctor.schedule}</span>
+                      </div>
+                      <div>
+                        <strong>{doctor.fee}</strong>
+                      </div>
+                    </div>
+
+                    <div className="hosp-doc-actions">
+                      <button
+                        type="button"
+                        className="btn-portal-doc-detail"
+                        onClick={() => setSelectedDoctorModal(doctor)}
+                      >
+                        Hồ sơ & Lịch khám
+                      </button>
+                      <button 
+                        type="button" 
+                        className="btn-portal-book-doctor"
+                        onClick={() => handleBookDoctor(doctor)}
+                      >
+                        <Calendar size={14} />
+                        <span>Đăng ký khám</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+
+            <Pagination
+              currentPage={currentPage}
+              totalItems={filteredDoctors.length}
+              pageSize={PAGE_SIZE}
+              onPageChange={handlePageChange}
+              itemLabel="thầy thuốc"
+            />
+          </>
         )}
 
         {/* 5. DOCTOR DETAIL MODAL */}
@@ -284,7 +341,7 @@ export default function DoctorsPage({ onSelectDoctor }) {
             <h4>LỊCH KHÁM CHUYÊN GIA & HỘI CHẨN ĐA CHUYÊN KHOA</h4>
             <p>
               Đối với các ca bệnh cột sống phức tạp, suy thận mạn giai đoạn cuối, đái tháo đường biến chứng, 
-              Bệnh viện Quân Y 7A tổ chức hội chẩn chuyên sâu do Đại tá, PGS.TS.BS Lê Quang Trí cùng các Trưởng khoa đầu ngành trực tiếp chủ trì.
+              Bệnh viện Quân Y 7A tổ chức hội chẩn chuyên sâu do Ban Giám Đốc (Thượng tá, BS.CKII Đỗ Ngọc Thành - Giám đốc) cùng các chuyên gia đầu ngành trực tiếp chủ trì.
             </p>
           </div>
           <Link to="/dat-lich" className="btn-portal-booking" style={{ whiteSpace: 'nowrap' }}>

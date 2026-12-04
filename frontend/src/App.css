@@ -177,6 +177,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   height: 48px;
 }
 
@@ -186,8 +187,9 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  gap: 6px;
+  gap: 2px;
   height: 100%;
+  min-width: 0;
 }
 
 .portal-menu-item {
@@ -200,14 +202,14 @@
   display: flex;
   align-items: center;
   height: 100%;
-  padding: 0 16px;
-  font-size: 0.86rem;
+  padding: 0 11px;
+  font-size: 0.81rem;
   font-weight: 700;
   color: #e2e8f0;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.015em;
   white-space: nowrap;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
   border-bottom: 3px solid transparent;
 }
 
@@ -222,6 +224,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .btn-portal-lookup {
@@ -229,15 +232,17 @@
   align-items: center;
   gap: 6px;
   height: 33px;
-  padding: 0 12px;
+  padding: 0 11px;
   background-color: rgba(255, 255, 255, 0.12);
   color: #ffffff;
   font-size: 0.78rem;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
   border-radius: var(--radius-xs);
   border: 1px solid rgba(255, 255, 255, 0.2);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease;
 }
 
 .btn-portal-lookup:hover {
@@ -249,16 +254,18 @@
   align-items: center;
   gap: 6px;
   height: 33px;
-  padding: 0 14px;
+  padding: 0 13px;
   background-color: var(--portal-red);
   color: #ffffff;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
   border-radius: var(--radius-xs);
   border: 1px solid #dc2626;
   cursor: pointer;
   box-shadow: 0 2px 6px rgba(197, 22, 36, 0.35);
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.2s ease;
   letter-spacing: 0.02em;
 }
 
@@ -304,8 +311,8 @@
    3. BREAKING INSTITUTIONAL ANNOUNCEMENT MARQUEE
    -------------------------------------------------------------------------- */
 .portal-marquee-bar {
-  background-color: #fffbeb;
-  border-bottom: 1px solid #fde68a;
+  background-color: #f8fafc;
+  border-bottom: 1px solid var(--border-slate);
   padding: 6px 0;
   font-size: 0.77rem;
   line-height: 1.4;
@@ -335,7 +342,7 @@
 .marquee-text-wrap {
   overflow: hidden;
   white-space: nowrap;
-  color: #78350f;
+  color: var(--text-body);
   font-weight: 500;
 }
 
@@ -2492,15 +2499,18 @@ textarea.hosp-input {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  height: 33px;
   background-color: rgba(255, 255, 255, 0.12);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.22);
-  padding: 6px 12px;
+  padding: 0 10px;
   border-radius: 6px;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .btn-portal-lookup-search:hover {
@@ -2516,6 +2526,7 @@ textarea.hosp-input {
   font-size: 0.65rem;
   font-family: inherit;
   color: #e2e8f0;
+  white-space: nowrap;
 }
 
 /* 3. Omni-Search Modal */
@@ -3130,11 +3141,11 @@ textarea.hosp-input {
 }
 
 .portal-calc-result-box {
-  background: linear-gradient(145deg, #0a2342 0%, #0d3663 100%);
+  background-color: var(--portal-navy-deep);
   color: #ffffff;
   border-radius: 12px;
   padding: 24px;
-  box-shadow: 0 10px 25px rgba(10, 35, 66, 0.2);
+  box-shadow: var(--portal-shadow-lg);
 }
 
 .calc-result-badge {
@@ -3254,7 +3265,7 @@ textarea.hosp-input {
 /* --- Login Screen --- */
 .admin-login-screen {
   min-height: 100vh;
-  background: linear-gradient(135deg, #07192f 0%, #0d3663 55%, #084c41 100%);
+  background-color: var(--portal-navy-dark);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3393,7 +3404,7 @@ textarea.hosp-input {
 
 .admin-sidebar {
   width: 268px;
-  background: linear-gradient(180deg, #07192f 0%, #0a2342 100%);
+  background-color: var(--portal-navy-dark);
   color: #e2e8f0;
   display: flex;
   flex-direction: column;
@@ -3499,7 +3510,7 @@ textarea.hosp-input {
 }
 
 .admin-nav-item.active {
-  background: linear-gradient(90deg, #0d3663 0%, #086958 100%);
+  background-color: var(--portal-navy);
   color: #ffffff;
   font-weight: 700;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
@@ -3784,7 +3795,7 @@ textarea.hosp-input {
 
 .admin-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--portal-navy) 0%, var(--portal-teal) 100%);
+  background-color: var(--portal-navy);
   border-radius: 99px;
   transition: width 0.35s ease;
 }
@@ -4412,7 +4423,7 @@ textarea.hosp-input {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: #0a2342;
+  background: var(--portal-navy-deep);
   color: #ffffff;
   padding: 12px 18px;
   border-radius: 10px;
@@ -4491,6 +4502,749 @@ textarea.hosp-input {
     display: none;
   }
 }
+
+/* ==========================================================================
+   TUẦN 4 & 6: PATIENT ACCOUNT, QR TICKET & NOTIFICATION BELL
+   ========================================================================== */
+.btn-topbar-patient {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background-color: var(--portal-teal);
+  color: #ffffff !important;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+.btn-topbar-patient:hover {
+  opacity: 0.9;
+}
+
+.notif-bell-wrap {
+  position: relative;
+  margin-left: 4px;
+}
+
+.btn-notif-bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 26px;
+  border-radius: 4px;
+  border: 1px solid var(--border-slate);
+  background: #ffffff;
+  color: var(--portal-navy-deep);
+  cursor: pointer;
+}
+
+.notif-badge-dot {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: var(--portal-red);
+  color: #ffffff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 99px;
+  line-height: 1.2;
+}
+
+.notif-dropdown {
+  position: absolute;
+  top: 34px;
+  right: 0;
+  width: 340px;
+  background: #ffffff;
+  border: 1px solid var(--border-slate);
+  border-radius: 10px;
+  box-shadow: 0 16px 36px rgba(10, 35, 66, 0.18);
+  z-index: 2000;
+  overflow: hidden;
+}
+
+.notif-dropdown-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 14px;
+  background: #f8fafc;
+  border-bottom: 1px solid var(--border-slate);
+  font-size: 0.82rem;
+}
+
+.notif-dropdown-head button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: var(--portal-navy);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notif-dropdown-body {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.notif-empty {
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.notif-item {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border-light);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.notif-item:hover {
+  background: #f8fafc;
+}
+
+.notif-item.unread {
+  background: #eff6ff;
+  border-left: 3px solid var(--portal-navy);
+}
+
+.notif-item strong {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--portal-navy-deep);
+}
+
+.notif-item p {
+  font-size: 0.77rem;
+  color: var(--text-body);
+  margin: 3px 0;
+  line-height: 1.45;
+}
+
+.notif-item span {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.patient-auth-card {
+  max-width: 520px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid var(--border-slate);
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: var(--portal-shadow-md);
+}
+
+.patient-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 20px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 8px;
+}
+
+.patient-auth-tabs button {
+  padding: 9px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.patient-auth-tabs button.active {
+  background: #ffffff;
+  color: var(--portal-navy-deep);
+  box-shadow: var(--portal-shadow-sm);
+}
+
+.patient-profile-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: #ffffff;
+  border: 1px solid var(--border-slate);
+  border-left: 4px solid var(--portal-navy);
+  border-radius: 10px;
+  padding: 18px 22px;
+}
+
+.patient-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.patient-avatar-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--portal-navy-light);
+  color: var(--portal-navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.patient-banner-left h2 {
+  font-size: 1.15rem;
+  margin: 0 0 4px 0;
+}
+
+.patient-banner-left p {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.patient-banner-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.patient-appts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.patient-appt-card {
+  background: #ffffff;
+  border: 1px solid var(--border-slate);
+  border-radius: 10px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.patient-appt-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.patient-appt-card h4 {
+  font-size: 0.96rem;
+  margin: 4px 0 0 0;
+}
+
+.patient-appt-doc {
+  font-size: 0.82rem;
+  color: var(--portal-teal);
+  font-weight: 700;
+  margin: 0;
+}
+
+.patient-appt-meta {
+  font-size: 0.8rem;
+  color: var(--text-body);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 4px 0;
+}
+
+.patient-appt-meta div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.patient-appt-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-light);
+}
+
+@media (max-width: 992px) {
+  .patient-appts-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .patient-appts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   LAYOUT & RESPONSIVE POLISH (ALL BREAKPOINTS: 1200px / 1024px / 768px / 480px)
+   ========================================================================== */
+
+.portal-right-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.booking-form-fields-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.notif-dropdown {
+  max-width: calc(100vw - 24px);
+}
+
+@media (max-width: 1120px) {
+  .portal-menu {
+    display: none;
+  }
+  .portal-mobile-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .portal-topbar-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .portal-right-stack {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-light);
+  }
+}
+
+@media (max-width: 1024px) {
+  .hosp-specialties-grid,
+  .hosp-doctors-grid,
+  .hosp-pricing-deck {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hosp-steps-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .portal-topbar {
+    padding: 10px 0;
+  }
+  .portal-official-logo-img {
+    height: 44px;
+  }
+  .portal-brand-divider {
+    display: none;
+  }
+  .portal-main-name {
+    font-size: 1.18rem;
+  }
+  .portal-sub-badges {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .portal-right-stack {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .portal-accessibility-widget {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .portal-helplines {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .helpline-divider {
+    display: none;
+  }
+  .portal-nav-inner {
+    height: 46px;
+  }
+  .search-text-desk,
+  .nav-kbd,
+  .btn-portal-lookup span {
+    display: none;
+  }
+  .btn-portal-lookup,
+  .btn-portal-lookup-search {
+    padding: 0 10px;
+  }
+  .page-header-title {
+    font-size: 1.55rem;
+  }
+  .portal-bhyt-notice-box {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px;
+  }
+  .portal-search-input-wrap {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .hosp-specialties-grid,
+  .hosp-doctors-grid,
+  .hosp-pricing-deck,
+  .hosp-steps-grid,
+  .hosp-contact-tiles,
+  .booking-form-fields-grid,
+  .hosp-proc-grid,
+  .portal-searchbar-grid,
+  .portal-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+  .hosp-form-pane {
+    padding: 18px;
+  }
+  .doc-modal-hero {
+    flex-direction: column;
+    text-align: center;
+  }
+  .doc-modal-meta {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .notif-dropdown {
+    right: -40px;
+    width: 300px;
+  }
+  .mobile-action-group {
+    flex-wrap: wrap;
+  }
+}
+
+/* ==========================================================================
+   MODERN UI POLISH & EXPLICIT PAGINATION BAR
+   ========================================================================== */
+
+.portal-page-header {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--border-slate);
+}
+
+.hosp-spec-card,
+.hosp-doc-card,
+.hosp-plan-card,
+.portal-news-card-page,
+.quick-service-card,
+.portal-adv-card {
+  border-radius: 12px;
+  border: 1px solid rgba(203, 217, 234, 0.85);
+  box-shadow: 0 4px 18px -4px rgba(10, 35, 66, 0.06);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.24s ease;
+}
+
+.hosp-spec-card:hover,
+.hosp-doc-card:hover,
+.portal-news-card-page:hover,
+.quick-service-card:hover,
+.portal-adv-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px -6px rgba(10, 35, 66, 0.12);
+  border-color: var(--portal-navy-border);
+}
+
+.portal-filter-btn {
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-weight: 700;
+  transition: all 0.18s ease;
+}
+
+.portal-filter-btn.active {
+  box-shadow: 0 4px 12px rgba(10, 35, 66, 0.18);
+}
+
+/* Pagination Bar */
+.portal-pagination-bar {
+  margin-top: 32px;
+  padding: 16px 20px;
+  background: #ffffff;
+  border: 1px solid var(--border-slate);
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(10, 35, 66, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.portal-pagination-info {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.portal-pagination-info strong {
+  color: var(--portal-navy-deep);
+}
+
+.portal-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.page-numbers-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.page-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-slate);
+  background: #ffffff;
+  color: var(--portal-navy-deep);
+  font-size: 0.84rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.page-btn:hover:not(:disabled) {
+  background: var(--portal-navy-light);
+  border-color: var(--portal-navy);
+  color: var(--portal-navy);
+}
+
+.page-btn.active {
+  background: var(--portal-navy-deep);
+  border-color: var(--portal-navy-deep);
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(10, 35, 66, 0.22);
+}
+
+.page-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.page-ellipsis {
+  padding: 0 6px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .portal-pagination-bar {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 14px;
+  }
+  .page-btn-nav span {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   GEMINI FRONTEND DESIGN - EDITORIAL HERO STAGE & WORKBENCH
+   ========================================================================== */
+
+.editorial-hero-wrap {
+  background-color: var(--bg-canvas);
+  padding-bottom: 56px;
+  border-bottom: 1px solid var(--border-slate);
+}
+
+.editorial-hero-stage {
+  position: relative;
+  background-color: var(--portal-navy-dark);
+  background-image: linear-gradient(
+      180deg,
+      rgba(19, 66, 43, 0.84) 0%,
+      rgba(22, 91, 59, 0.9) 100%
+    ),
+    url('https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&q=80&w=1600');
+  background-size: cover;
+  background-position: center 30%;
+  padding: 72px 0 96px 0;
+  color: #ffffff;
+}
+
+.editorial-hero-inner {
+  text-align: center;
+  max-width: 820px;
+}
+
+.editorial-hero-title {
+  font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  margin-bottom: 18px;
+}
+
+.editorial-hero-lead {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 58ch;
+  margin: 0 auto 28px auto;
+}
+
+.editorial-hero-action {
+  display: flex;
+  justify-content: center;
+}
+
+.btn-editorial-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 26px;
+  border-radius: 8px;
+  background-color: var(--portal-red);
+  color: #ffffff;
+  font-size: 0.94rem;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-editorial-primary:hover {
+  background-color: var(--portal-red-dark);
+  transform: translateY(-2px);
+}
+
+.editorial-workbench-float {
+  margin-top: -48px;
+  position: relative;
+  z-index: 5;
+  margin-bottom: 32px;
+}
+
+.editorial-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background-color: var(--border-slate);
+  border: 1px solid var(--border-slate);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--portal-shadow-sm);
+}
+
+.editorial-quick-tile {
+  background-color: #ffffff;
+  padding: 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-quick-tile:hover {
+  background-color: #f8fafc;
+}
+
+.editorial-quick-tile.highlight-emergency {
+  background-color: #fffafa;
+}
+
+.editorial-quick-tile.highlight-emergency:hover {
+  background-color: #fef2f2;
+}
+
+.editorial-quick-tile h4 {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--portal-navy-deep);
+  margin: 0 0 4px 0;
+}
+
+.editorial-quick-tile p {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin: 0 0 8px 0;
+}
+
+.btn-spec-inline-link {
+  background: none;
+  border: none;
+  color: var(--portal-navy);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  font-size: 0.84rem;
+  padding: 0;
+  transition: color 160ms ease, transform 160ms ease;
+}
+
+.btn-spec-inline-link:hover {
+  color: var(--portal-navy-deep);
+  transform: translateX(2px);
+}
+
+@media (max-width: 1024px) {
+  .editorial-quick-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .editorial-hero-stage {
+    padding: 48px 0 76px 0;
+  }
+  .editorial-quick-grid {
+    grid-template-columns: 1fr;
+  }
+  .editorial-quick-tile {
+    padding: 16px;
+  }
+}
+
+
+
+
 
 
 

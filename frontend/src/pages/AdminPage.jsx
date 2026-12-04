@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -28,7 +28,10 @@ import {
   User,
   AlertCircle,
   RefreshCw,
-  Stethoscope
+  Stethoscope,
+  QrCode,
+  BellRing,
+  DoorOpen
 } from 'lucide-react';
 import { CLINIC_INFO, TIME_SLOTS } from '../data/clinicData';
 import {
@@ -37,45 +40,56 @@ import {
   getDoctors,
   saveDoctors,
   getSpecialties,
-  saveSpecialties,
   getArticles,
   saveArticles,
   getInquiries,
-  saveInquiries,
-  getAdminSession,
-  setAdminSession
+  saveInquiries
 } from '../utils/hospitalStore';
+import {
+  apiRequest,
+  getStoredToken,
+  getStoredUser,
+  setStoredAuth,
+  STATUS_LABELS,
+  DUTY_LABELS
+} from '../services/api';
+import Pagination from '../components/Pagination';
 
-const ALL_SLOTS = [
-  ...TIME_SLOTS.morning,
-  ...TIME_SLOTS.afternoon,
-  ...TIME_SLOTS.evening
-];
+const APPT_PAGE_SIZE = 8;
 
-const STATUS_OPTIONS = [
-  'Chờ duyệt',
-  'Đã xác nhận',
-  'Đang khám',
-  'Hoàn thành',
-  'Đã hủy theo yêu cầu'
+const ALL_SLOTS = [...TIME_SLOTS.morning, ...TIME_SLOTS.afternoon, ...TIME_SLOTS.evening];
+
+const API_STATUS_OPTIONS = [
+  { value: 'PENDING', label: 'Chờ duyệt' },
+  { value: 'CONFIRMED', label: 'Đã xác nhận' },
+  { value: 'CHECKED_IN', label: 'Đã check-in' },
+  { value: 'IN_PROGRESS', label: 'Đang khám' },
+  { value: 'COMPLETED', label: 'Hoàn thành' },
+  { value: 'CANCELLED', label: 'Đã hủy' }
 ];
 
 const DUTY_OPTIONS = [
-  'Đang trực khám',
-  'Đang hội chẩn',
-  'Ca phẫu thuật',
-  'Trực cấp cứu 24/7',
-  'Nghỉ trực'
+  { value: 'ON_DUTY', label: 'Đang trực khám' },
+  { value: 'CONSULTING', label: 'Đang hội chẩn' },
+  { value: 'SURGERY', label: 'Ca phẫu thuật' },
+  { value: 'EMERGENCY_247', label: 'Trực cấp cứu 24/7' },
+  { value: 'OFF_DUTY', label: 'Nghỉ trực' }
 ];
 
 function getStatusBadgeClass(status) {
   switch (status) {
+    case 'CONFIRMED':
     case 'Đã xác nhận':
       return 'admin-badge badge-confirmed';
+    case 'PENDING':
     case 'Chờ duyệt':
       return 'admin-badge badge-pending';
+    case 'CHECKED_IN':
+    case 'Đã check-in':
+    case 'IN_PROGRESS':
     case 'Đang khám':
       return 'admin-badge badge-active';
+    case 'COMPLETED':
     case 'Hoàn thành':
       return 'admin-badge badge-completed';
     default:
@@ -84,19 +98,22 @@ function getStatusBadgeClass(status) {
 }
 
 export default function AdminPage() {
-  const [adminUser, setAdminUser] = useState(() => getAdminSession());
+  const [adminUser, setAdminUser] = useState(() => getStoredUser('ADMIN'));
+  const [apiConnected, setApiConnected] = useState(false);
   const [loginForm, setLoginForm] = useState({ username: '', password: '' });
   const [loginError, setLoginError] = useState('');
+  const [loginLoading, setLoginLoading] = useState(false);
 
   // Navigation & UI
   const [activeTab, setActiveTab] = useState('overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
-  // Domain states synced with localStorage
+  // Domain states
   const [appointments, setAppointments] = useState(() => getAppointments());
   const [doctors, setDoctors] = useState(() => getDoctors());
   const [specialties, setSpecialties] = useState(() => getSpecialties());
+  const [rooms, setRooms] = useState([]);
   const [articles, setArticles] = useState(() => getArticles());
   const [inquiries, setInquiries] = useState(() => getInquiries());
 
@@ -104,48 +121,63 @@ export default function AdminPage() {
   const [apptSearch, setApptSearch] = useState('');
   const [apptStatusFilter, setApptStatusFilter] = useState('all');
   const [apptSpecFilter, setApptSpecFilter] = useState('all');
+  const [apptDateFilter, setApptDateFilter] = useState('');
+  const [apptPage, setApptPage] = useState(1);
   const [docSearch, setDocSearch] = useState('');
   const [inqFilter, setInqFilter] = useState('all');
 
   // Modals
   const [detailAppt, setDetailAppt] = useState(null);
   const [apptModalOpen, setApptModalOpen] = useState(false);
+  const [qrCheckInOpen, setQrCheckInOpen] = useState(false);
+  const [qrInput, setQrInput] = useState('');
+  const [qrResult, setQrResult] = useState(null);
+  const [qrError, setQrError] = useState('');
+
   const [newAppt, setNewAppt] = useState({
     fullName: '',
     phone: '',
-    gender: 'Nam',
+    gender: 'MALE',
     birthYear: '1985',
     specialtyId: '',
     doctorId: '',
     appointmentDate: new Date().toISOString().slice(0, 10),
     timeSlot: ALL_SLOTS[0],
-    insuranceType: 'bhyt',
+    insuranceType: 'BHYT',
     symptoms: ''
   });
 
   const [docModal, setDocModal] = useState({ open: false, editing: null });
   const [docForm, setDocForm] = useState({
+    code: '',
     name: '',
-    title: '',
-    degree: '',
+    title: 'Bác Sĩ Điều Trị',
+    degree: 'Bác Sĩ Chuyên Khoa I',
     specialtyId: '',
-    expYears: 15,
-    schedule: 'Thứ 2 đến Thứ 6 (07:30 - 16:30)',
-    fee: 'Theo quy định BHYT / Dịch vụ',
-    dutyStatus: 'Đang trực khám',
-    workHistory: '',
-    avatar: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=600'
+    expYears: 12,
+    dutyStatus: 'ON_DUTY',
+    workHistory: ''
   });
 
   const [specModal, setSpecModal] = useState({ open: false, editing: null });
   const [specForm, setSpecForm] = useState({
+    code: '',
+    slug: '',
     name: '',
     lead: '',
     tag: 'Chuyên khoa lâm sàng',
-    doctorCount: 8,
-    patientsAnnual: '12.000+',
     desc: '',
     proceduresText: ''
+  });
+
+  const [roomModal, setRoomModal] = useState(false);
+  const [roomForm, setRoomForm] = useState({
+    roomCode: '',
+    name: '',
+    building: 'Khu Khám Bệnh A',
+    floor: 1,
+    specialtyId: '',
+    description: ''
   });
 
   const [artModal, setArtModal] = useState({ open: false, editing: null });
@@ -158,11 +190,109 @@ export default function AdminPage() {
     img: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=800'
   });
 
+  const showToast = useCallback((msg, type = 'success') => {
+    setToast({ msg, type });
+    setTimeout(() => setToast(null), 3200);
+  }, []);
+
+  const syncFromBackend = useCallback(async () => {
+    const token = getStoredToken('ADMIN');
+    if (!token) return;
+
+    const [apptRes, specRes, docRes, roomRes] = await Promise.all([
+      apiRequest('/appointments', { role: 'ADMIN' }),
+      apiRequest('/specialties?includeInactive=true', { role: 'ADMIN' }),
+      apiRequest('/doctors?includeInactive=true', { role: 'ADMIN' }),
+      apiRequest('/clinics', { role: 'ADMIN' })
+    ]);
+
+    if (!apptRes.networkError) {
+      setApiConnected(true);
+    }
+
+    if (apptRes.ok && Array.isArray(apptRes.data)) {
+      const mapped = apptRes.data.map((a) => ({
+        id: a.id,
+        bookingCode: a.bookingCode,
+        fullName: a.patientName,
+        phone: a.patientPhone,
+        email: a.patientEmail || '',
+        gender: a.patientGender === 'FEMALE' ? 'Nữ' : 'Nam',
+        birthYear: a.birthYear || '',
+        specialtyId: a.specialtyId,
+        specialtyName: a.specialty?.name || '',
+        doctorId: a.doctorId,
+        doctorName: a.doctor?.fullName || '',
+        roomLabel: a.room ? `${a.room.roomCode} - Tầng ${a.room.floor}` : '',
+        appointmentDate: a.appointmentDate,
+        timeSlot: a.timeSlot,
+        insuranceType: a.insuranceType,
+        symptoms: a.symptoms || '',
+        status: a.status,
+        statusLabel: STATUS_LABELS[a.status] || a.status,
+        qrCodeDataUrl: a.qrCodeDataUrl,
+        qrToken: a.qrToken,
+        createdAt: a.createdAt
+      }));
+      setAppointments(mapped);
+    }
+
+    if (specRes.ok && Array.isArray(specRes.data)) {
+      setSpecialties(
+        specRes.data.map((s) => ({
+          id: s.id,
+          slug: s.slug,
+          code: s.code,
+          name: s.name,
+          lead: s.leadDoctorName || '',
+          tag: s.tag,
+          desc: s.description,
+          doctorCount: s._count?.doctors ?? 0,
+          patientsAnnual: '15.000+',
+          procedures: s.procedures || []
+        }))
+      );
+    }
+
+    if (docRes.ok && Array.isArray(docRes.data)) {
+      setDoctors(
+        docRes.data.map((d) => ({
+          id: d.id,
+          code: d.code,
+          name: d.fullName,
+          title: d.title,
+          degree: d.degree,
+          specialtyId: d.specialtyId,
+          specialtyName: d.specialty?.name || '',
+          expYears: d.expYears,
+          workHistory: d.workHistory,
+          avatar: d.avatarUrl || 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=600',
+          dutyStatus: d.dutyStatus,
+          schedule: d.schedules?.length
+            ? d.schedules.map((s) => `${s.shiftName} (${s.startTime}-${s.endTime})`).slice(0, 2).join(' | ')
+            : 'Thứ 2 - Thứ 6 (07:30 - 16:30)'
+        }))
+      );
+    }
+
+    if (roomRes.ok && Array.isArray(roomRes.data)) {
+      setRooms(roomRes.data);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (adminUser) {
+      syncFromBackend();
+    }
+  }, [adminUser, syncFromBackend]);
+
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         setDetailAppt(null);
         setApptModalOpen(false);
+        setQrCheckInOpen(false);
+        setRoomModal(false);
         setDocModal({ open: false, editing: null });
         setSpecModal({ open: false, editing: null });
         setArtModal({ open: false, editing: null });
@@ -172,72 +302,104 @@ export default function AdminPage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const showToast = (msg, type = 'success') => {
-    setToast({ msg, type });
-    setTimeout(() => setToast(null), 3200);
-  };
-
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    const u = loginForm.username.trim().toLowerCase();
-    const p = loginForm.password.trim();
-    if ((u === 'admin7a' || u === 'admin' || u === 'quantri') && (p === '7a@2026' || p === 'admin123' || p === '123456')) {
+    setLoginError('');
+    setLoginLoading(true);
+    const identifier = loginForm.username.trim();
+    const password = loginForm.password.trim();
+
+    const res = await apiRequest('/auth/login', {
+      method: 'POST',
+      body: { identifier, password },
+      token: ''
+    });
+    setLoginLoading(false);
+
+    if (!res.networkError) {
+      if (!res.ok) {
+        setLoginError(res.message || 'Sai tài khoản hoặc mật khẩu');
+        return;
+      }
+      if (res.data.user.role !== 'ADMIN') {
+        setLoginError('Tài khoản này không có quyền Quản trị viên (ADMIN).');
+        return;
+      }
+      setStoredAuth('ADMIN', res.data.accessToken, res.data.user);
+      setAdminUser(res.data.user);
+      return;
+    }
+
+    // Fallback offline demo
+    if ((identifier.toLowerCase() === 'admin7a' || identifier.toLowerCase() === 'admin7a@bvquany7a.vn') && password === '7a@2026') {
       const session = {
-        username: u,
-        fullName: 'Đại tá, BS. Quản Trị Hệ Thống',
-        role: 'Ban Giám Đốc / Phòng Kế Hoạch Tổng Hợp',
-        loginAt: new Date().toLocaleTimeString('vi-VN')
+        username: 'admin7a',
+        fullName: 'Đại tá, BS. Quản Trị Hệ Thống 7A',
+        role: 'ADMIN'
       };
-      setAdminSession(session);
+      setStoredAuth('ADMIN', 'offline-demo-token', session);
       setAdminUser(session);
-      setLoginError('');
     } else {
-      setLoginError('Sai tên đăng nhập hoặc mật khẩu. Vui lòng dùng tài khoản mẫu bên dưới.');
+      setLoginError('Không kết nối được Backend hoặc sai thông tin đăng nhập.');
     }
   };
 
-  const handleQuickLogin = () => {
+  const handleQuickLogin = async () => {
+    setLoginLoading(true);
+    setLoginError('');
+    const res = await apiRequest('/auth/login', {
+      method: 'POST',
+      body: { identifier: 'admin7a@bvquany7a.vn', password: '7a@2026' },
+      token: ''
+    });
+    setLoginLoading(false);
+
+    if (res.ok && res.data?.user?.role === 'ADMIN') {
+      setStoredAuth('ADMIN', res.data.accessToken, res.data.user);
+      setAdminUser(res.data.user);
+      return;
+    }
+
     const session = {
       username: 'admin7a',
-      fullName: 'Đại tá, BS. Quản Trị Hệ Thống',
-      role: 'Ban Giám Đốc / Phòng Kế Hoạch Tổng Hợp',
-      loginAt: new Date().toLocaleTimeString('vi-VN')
+      fullName: 'Đại tá, BS. Quản Trị Hệ Thống 7A (Offline Demo)',
+      role: 'ADMIN'
     };
-    setAdminSession(session);
+    setStoredAuth('ADMIN', 'offline-demo-token', session);
     setAdminUser(session);
-    setLoginError('');
   };
 
   const handleLogout = () => {
-    setAdminSession(null);
+    setStoredAuth('ADMIN', null, null);
     setAdminUser(null);
+    setApiConnected(false);
     setLoginForm({ username: '', password: '' });
   };
 
   const handleRefreshData = () => {
-    setAppointments(getAppointments());
-    setDoctors(getDoctors());
-    setSpecialties(getSpecialties());
+    syncFromBackend();
     setArticles(getArticles());
     setInquiries(getInquiries());
-    showToast('Đã đồng bộ dữ liệu mới nhất từ hệ thống!');
+    showToast('Đã đồng bộ dữ liệu mới nhất!');
   };
 
   // --- Metrics ---
   const stats = useMemo(() => {
     const total = appointments.length;
-    const pending = appointments.filter((a) => a.status === 'Chờ duyệt').length;
-    const confirmed = appointments.filter((a) => a.status === 'Đã xác nhận' || a.status === 'Đang khám').length;
-    const completed = appointments.filter((a) => a.status === 'Hoàn thành').length;
-    const cancelled = appointments.filter((a) => a.status.includes('hủy')).length;
-    const bhytCount = appointments.filter((a) => a.insuranceType === 'bhyt' || a.insuranceType === 'BHYT').length;
+    const pending = appointments.filter((a) => a.status === 'PENDING' || a.status === 'Chờ duyệt').length;
+    const confirmed = appointments.filter((a) => ['CONFIRMED', 'CHECKED_IN', 'IN_PROGRESS', 'Đã xác nhận', 'Đang khám'].includes(a.status)).length;
+    const completed = appointments.filter((a) => a.status === 'COMPLETED' || a.status === 'Hoàn thành').length;
+    const bhytCount = appointments.filter((a) => a.insuranceType === 'BHYT' || a.insuranceType === 'bhyt').length;
     const unreadInquiries = inquiries.filter((i) => i.status === 'Chưa xử lý').length;
 
-    const bySpecialty = specialties.map((s) => ({
-      id: s.id,
-      name: s.name.replace(/\s*\(.*?\)\s*/g, ''),
-      count: appointments.filter((a) => a.specialtyId === s.id).length
-    })).sort((a, b) => b.count - a.count).slice(0, 6);
+    const bySpecialty = specialties
+      .map((s) => ({
+        id: s.id,
+        name: s.name.replace(/\s*\(.*?\)\s*/g, ''),
+        count: appointments.filter((a) => a.specialtyId === s.id).length
+      }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 6);
 
     const maxSpecCount = Math.max(1, ...bySpecialty.map((s) => s.count));
 
@@ -246,7 +408,6 @@ export default function AdminPage() {
       pending,
       confirmed,
       completed,
-      cancelled,
       bhytCount,
       bhytPct: total > 0 ? Math.round((bhytCount / total) * 100) : 0,
       unreadInquiries,
@@ -260,93 +421,166 @@ export default function AdminPage() {
     return appointments.filter((a) => {
       const matchStatus = apptStatusFilter === 'all' || a.status === apptStatusFilter;
       const matchSpec = apptSpecFilter === 'all' || a.specialtyId === apptSpecFilter;
+      const matchDate = !apptDateFilter || a.appointmentDate === apptDateFilter;
       const q = apptSearch.trim().toLowerCase();
-      const matchQuery = !q ||
+      const matchQuery =
+        !q ||
         (a.bookingCode && a.bookingCode.toLowerCase().includes(q)) ||
         (a.fullName && a.fullName.toLowerCase().includes(q)) ||
         (a.phone && a.phone.toLowerCase().includes(q)) ||
         (a.doctorName && a.doctorName.toLowerCase().includes(q)) ||
         (a.specialtyName && a.specialtyName.toLowerCase().includes(q));
-      return matchStatus && matchSpec && matchQuery;
+      return matchStatus && matchSpec && matchDate && matchQuery;
     });
-  }, [appointments, apptStatusFilter, apptSpecFilter, apptSearch]);
+  }, [appointments, apptStatusFilter, apptSpecFilter, apptDateFilter, apptSearch]);
 
-  const updateApptStatus = (code, newStatus) => {
-    const next = appointments.map((a) => (a.bookingCode === code ? { ...a, status: newStatus } : a));
-    setAppointments(saveAppointments(next));
-    if (detailAppt && detailAppt.bookingCode === code) {
-      setDetailAppt({ ...detailAppt, status: newStatus });
+  useEffect(() => {
+    setApptPage(1);
+  }, [apptStatusFilter, apptSpecFilter, apptDateFilter, apptSearch]);
+
+  const paginatedAppointments = useMemo(() => {
+    const start = (apptPage - 1) * APPT_PAGE_SIZE;
+    return filteredAppointments.slice(start, start + APPT_PAGE_SIZE);
+  }, [filteredAppointments, apptPage]);
+
+  const updateApptStatus = async (appt, newStatus) => {
+    if (apiConnected && appt.id) {
+      const res = await apiRequest(`/appointments/${appt.id}/status`, {
+        method: 'PATCH',
+        body: { status: newStatus },
+        role: 'ADMIN'
+      });
+      if (res.ok) {
+        syncFromBackend();
+        showToast(`Đã cập nhật ${appt.bookingCode} → ${STATUS_LABELS[newStatus] || newStatus}`);
+        return;
+      }
     }
-    showToast(`Đã cập nhật mã ${code} sang trạng thái "${newStatus}".`);
-  };
-
-  const deleteAppointment = (code) => {
-    if (!window.confirm(`Xóa vĩnh viễn phiếu khám mã ${code}?`)) return;
-    const next = appointments.filter((a) => a.bookingCode !== code);
+    const next = appointments.map((a) =>
+      a.bookingCode === appt.bookingCode ? { ...a, status: newStatus, statusLabel: STATUS_LABELS[newStatus] || newStatus } : a
+    );
     setAppointments(saveAppointments(next));
-    if (detailAppt && detailAppt.bookingCode === code) setDetailAppt(null);
-    showToast(`Đã xóa phiếu khám ${code}.`, 'info');
+    showToast(`Đã cập nhật ${appt.bookingCode}`);
   };
 
-  const handleCreateReceptionAppt = (e) => {
+  // T06.04: Manual Reminder
+  const handleManualRemind = async (appt) => {
+    if (!apiConnected || !appt.id) {
+      showToast('Chức năng gửi Email & Thông báo nhắc lịch cần kết nối Backend API.', 'error');
+      return;
+    }
+    const res = await apiRequest(`/appointments/${appt.id}/remind`, {
+      method: 'POST',
+      role: 'ADMIN'
+    });
+    if (res.ok) {
+      showToast(`Đã gửi nhắc lịch (Email & In-app) cho phiếu ${appt.bookingCode}!`);
+    } else {
+      showToast(res.message || 'Gửi nhắc lịch thất bại', 'error');
+    }
+  };
+
+  // T05.04: QR Check-in
+  const handleQrCheckIn = async (e) => {
+    e.preventDefault();
+    setQrError('');
+    setQrResult(null);
+    if (!qrInput.trim()) return;
+
+    if (!apiConnected) {
+      setQrError('Cần kết nối Backend API để thực hiện Check-in QR.');
+      return;
+    }
+
+    const res = await apiRequest('/appointments/check-in-qr', {
+      method: 'POST',
+      body: { codeOrToken: qrInput.trim() },
+      role: 'ADMIN'
+    });
+
+    if (!res.ok) {
+      setQrError(res.message || 'Không tìm thấy phiếu khám hợp lệ');
+      return;
+    }
+
+    setQrResult(res.data);
+    setQrInput('');
+    syncFromBackend();
+    showToast(`Check-in thành công phiếu ${res.data.bookingCode}!`);
+  };
+
+  const handleCreateReceptionAppt = async (e) => {
     e.preventDefault();
     if (!newAppt.fullName.trim() || !newAppt.phone.trim() || !newAppt.specialtyId) {
       showToast('Vui lòng nhập đầy đủ Họ tên, SĐT và Chuyên khoa.', 'error');
       return;
     }
+
+    if (apiConnected && newAppt.doctorId) {
+      const res = await apiRequest('/appointments', {
+        method: 'POST',
+        role: 'ADMIN',
+        body: {
+          patientName: newAppt.fullName.trim(),
+          patientPhone: newAppt.phone.trim(),
+          patientGender: newAppt.gender,
+          birthYear: Number(newAppt.birthYear) || 1985,
+          specialtyId: newAppt.specialtyId,
+          doctorId: newAppt.doctorId,
+          appointmentDate: newAppt.appointmentDate,
+          timeSlot: newAppt.timeSlot,
+          insuranceType: newAppt.insuranceType,
+          symptoms: newAppt.symptoms.trim() || undefined
+        }
+      });
+      if (res.ok) {
+        setApptModalOpen(false);
+        syncFromBackend();
+        showToast(`Đã tiếp nhận & cấp mã QR ${res.data.bookingCode}!`);
+        return;
+      }
+      showToast(res.message || 'Không thể tạo phiếu', 'error');
+      return;
+    }
+
     const specObj = specialties.find((s) => s.id === newAppt.specialtyId);
     const docObj = doctors.find((d) => d.id === newAppt.doctorId);
     const created = {
       ...newAppt,
       bookingCode: 'QY7A-' + Math.floor(100000 + Math.random() * 900000),
-      specialtyName: specObj ? specObj.name : 'Khám tổng quát',
-      doctorName: docObj ? docObj.name : 'Bác sĩ trực chuyên khoa',
+      specialtyName: specObj?.name || 'Khám tổng quát',
+      doctorName: docObj?.name || 'Bác sĩ trực khoa',
       createdAt: new Date().toISOString(),
-      status: 'Đã xác nhận'
+      status: 'CONFIRMED',
+      statusLabel: 'Đã xác nhận'
     };
-    const next = [created, ...appointments];
-    setAppointments(saveAppointments(next));
+    setAppointments(saveAppointments([created, ...appointments]));
     setApptModalOpen(false);
-    setNewAppt({
-      fullName: '',
-      phone: '',
-      gender: 'Nam',
-      birthYear: '1985',
-      specialtyId: '',
-      doctorId: '',
-      appointmentDate: new Date().toISOString().slice(0, 10),
-      timeSlot: ALL_SLOTS[0],
-      insuranceType: 'bhyt',
-      symptoms: ''
-    });
-    showToast(`Đã tạo phiếu tiếp nhận ${created.bookingCode} thành công!`);
+    showToast(`Đã tạo phiếu ${created.bookingCode}!`);
   };
 
   const handleExportCSV = () => {
-    const headers = ['Mã Phiếu', 'Họ Tên', 'SĐT', 'Năm Sinh', 'Chuyên Khoa', 'Bác Sĩ', 'Ngày Khám', 'Khung Giờ', 'Đối Tượng', 'Trạng Thái'];
+    const headers = ['Mã Phiếu', 'Họ Tên', 'SĐT', 'Chuyên Khoa', 'Bác Sĩ', 'Ngày Khám', 'Khung Giờ', 'BHYT', 'Trạng Thái'];
     const rows = filteredAppointments.map((a) => [
       a.bookingCode,
       a.fullName,
       `'${a.phone}`,
-      a.birthYear || '',
       a.specialtyName,
       a.doctorName,
       a.appointmentDate,
       a.timeSlot,
-      a.insuranceType === 'bhyt' ? 'BHYT Thông Tuyến' : 'Dịch vụ',
-      a.status
+      a.insuranceType === 'BHYT' || a.insuranceType === 'bhyt' ? 'BHYT' : 'Dịch vụ',
+      STATUS_LABELS[a.status] || a.status
     ]);
-    const csvContent = '\uFEFF' + [headers, ...rows]
-      .map((row) => row.map((cell) => `"${String(cell || '').replace(/"/g, '""')}"`).join(','))
-      .join('\n');
+    const csvContent = '\uFEFF' + [headers, ...rows].map((r) => r.map((c) => `"${String(c || '').replace(/"/g, '""')}"`).join(',')).join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `danh-sach-lich-kham-qy7a-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `lich-kham-qy7a-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
-    showToast('Đã xuất danh sách lịch khám ra tệp CSV (Excel)!');
+    showToast('Đã xuất danh sách CSV!');
   };
 
   // --- Doctors Handlers ---
@@ -354,241 +588,130 @@ export default function AdminPage() {
     const q = docSearch.trim().toLowerCase();
     if (!q) return doctors;
     return doctors.filter(
-      (d) =>
-        d.name.toLowerCase().includes(q) ||
-        d.specialtyName.toLowerCase().includes(q) ||
-        d.title.toLowerCase().includes(q)
+      (d) => d.name.toLowerCase().includes(q) || d.specialtyName.toLowerCase().includes(q) || d.title.toLowerCase().includes(q)
     );
   }, [doctors, docSearch]);
 
-  const openAddDoctor = () => {
-    setDocForm({
-      name: '',
-      title: 'Bác Sĩ Điều Trị',
-      degree: 'Bác Sĩ Chuyên Khoa I',
-      specialtyId: specialties[0]?.id || '',
-      expYears: 12,
-      schedule: 'Thứ 2 đến Thứ 6 (07:30 - 16:30)',
-      fee: 'Theo quy định BHYT / Dịch vụ',
-      dutyStatus: 'Đang trực khám',
-      workHistory: '',
-      avatar: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=600'
-    });
-    setDocModal({ open: true, editing: null });
-  };
-
-  const openEditDoctor = (doc) => {
-    setDocForm({
-      name: doc.name,
-      title: doc.title,
-      degree: doc.degree,
-      specialtyId: doc.specialtyId,
-      expYears: doc.expYears,
-      schedule: doc.schedule,
-      fee: doc.fee,
-      dutyStatus: doc.dutyStatus || 'Đang trực khám',
-      workHistory: doc.workHistory,
-      avatar: doc.avatar
-    });
-    setDocModal({ open: true, editing: doc });
-  };
-
-  const handleSaveDoctor = (e) => {
+  const handleSaveDoctor = async (e) => {
     e.preventDefault();
-    if (!docForm.name.trim() || !docForm.specialtyId) {
-      showToast('Vui lòng nhập Tên bác sĩ và chọn Chuyên khoa.', 'error');
-      return;
-    }
-    const specObj = specialties.find((s) => s.id === docForm.specialtyId);
-    const specialtyName = specObj ? specObj.name : '';
-
-    if (docModal.editing) {
-      const next = doctors.map((d) =>
-        d.id === docModal.editing.id
-          ? { ...d, ...docForm, expYears: Number(docForm.expYears) || 10, specialtyName }
-          : d
-      );
-      setDoctors(saveDoctors(next));
-      showToast(`Đã cập nhật hồ sơ ${docForm.name}.`);
-    } else {
-      const created = {
-        id: 'bs-' + Date.now(),
-        ...docForm,
+    if (apiConnected) {
+      const payload = {
+        code: docForm.code || `BS-QY7A-${Math.floor(100 + Math.random() * 900)}`,
+        fullName: docForm.name,
+        title: docForm.title,
+        degree: docForm.degree,
+        specialtyId: docForm.specialtyId,
         expYears: Number(docForm.expYears) || 10,
-        specialtyName,
-        rating: 4.95,
-        reviewCount: 120
+        workHistory: docForm.workHistory || 'Bác sĩ chuyên khoa công tác tại Bệnh Viện Quân Y 7A.',
+        dutyStatus: docForm.dutyStatus
       };
-      setDoctors(saveDoctors([created, ...doctors]));
-      showToast(`Đã thêm ${docForm.name} vào đội ngũ Quân Y 7A.`);
-    }
-    setDocModal({ open: false, editing: null });
-  };
-
-  const handleDoctorDutyChange = (id, dutyStatus) => {
-    const next = doctors.map((d) => (d.id === id ? { ...d, dutyStatus } : d));
-    setDoctors(saveDoctors(next));
-    showToast('Đã cập nhật trạng thái trực ban của bác sĩ.');
-  };
-
-  const deleteDoctor = (doc) => {
-    if (!window.confirm(`Xóa hồ sơ "${doc.name}" khỏi danh sách?`)) return;
-    const next = doctors.filter((d) => d.id !== doc.id);
-    setDoctors(saveDoctors(next));
-    showToast(`Đã xóa hồ sơ ${doc.name}.`, 'info');
-  };
-
-  // --- Specialties Handlers ---
-  const openEditSpecialty = (spec) => {
-    setSpecForm({
-      name: spec.name,
-      lead: spec.lead,
-      tag: spec.tag,
-      doctorCount: spec.doctorCount,
-      patientsAnnual: spec.patientsAnnual,
-      desc: spec.desc,
-      proceduresText: (spec.procedures || []).join('\n')
-    });
-    setSpecModal({ open: true, editing: spec });
-  };
-
-  const openAddSpecialty = () => {
-    setSpecForm({
-      name: '',
-      lead: '',
-      tag: 'Chuyên khoa lâm sàng',
-      doctorCount: 6,
-      patientsAnnual: '10.000+',
-      desc: '',
-      proceduresText: ''
-    });
-    setSpecModal({ open: true, editing: null });
-  };
-
-  const handleSaveSpecialty = (e) => {
-    e.preventDefault();
-    if (!specForm.name.trim()) {
-      showToast('Vui lòng nhập tên chuyên khoa.', 'error');
+      const res = docModal.editing
+        ? await apiRequest(`/doctors/${docModal.editing.id}`, { method: 'PUT', body: payload, role: 'ADMIN' })
+        : await apiRequest('/doctors', { method: 'POST', body: payload, role: 'ADMIN' });
+      if (res.ok) {
+        setDocModal({ open: false, editing: null });
+        syncFromBackend();
+        showToast('Đã lưu hồ sơ bác sĩ lên Database!');
+        return;
+      }
+      showToast(res.message || 'Lỗi lưu hồ sơ bác sĩ', 'error');
       return;
     }
-    const procedures = specForm.proceduresText
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean);
 
-    if (specModal.editing) {
-      const next = specialties.map((s) =>
-        s.id === specModal.editing.id
-          ? {
-              ...s,
-              name: specForm.name,
-              lead: specForm.lead,
-              tag: specForm.tag,
-              doctorCount: Number(specForm.doctorCount) || 5,
-              patientsAnnual: specForm.patientsAnnual,
-              desc: specForm.desc,
-              procedures: procedures.length > 0 ? procedures : s.procedures
-            }
-          : s
-      );
-      setSpecialties(saveSpecialties(next));
-      showToast(`Đã cập nhật thông tin ${specForm.name}.`);
-    } else {
-      const created = {
-        id: 'khoa-' + Date.now(),
+    const specObj = specialties.find((s) => s.id === docForm.specialtyId);
+    const created = { id: 'bs-' + Date.now(), ...docForm, specialtyName: specObj?.name || '' };
+    setDoctors(saveDoctors([created, ...doctors]));
+    setDocModal({ open: false, editing: null });
+    showToast('Đã lưu hồ sơ bác sĩ.');
+  };
+
+  const handleDoctorDutyChange = async (doc, dutyStatus) => {
+    if (apiConnected) {
+      const res = await apiRequest(`/doctors/${doc.id}`, { method: 'PUT', body: { dutyStatus }, role: 'ADMIN' });
+      if (res.ok) {
+        syncFromBackend();
+        showToast(`Đã đổi trạng thái trực: ${DUTY_LABELS[dutyStatus] || dutyStatus}`);
+        return;
+      }
+    }
+    setDoctors(saveDoctors(doctors.map((d) => (d.id === doc.id ? { ...d, dutyStatus } : d))));
+  };
+
+  const deleteDoctor = async (doc) => {
+    if (!window.confirm(`Xóa hồ sơ "${doc.name}"?`)) return;
+    if (apiConnected) {
+      const res = await apiRequest(`/doctors/${doc.id}`, { method: 'DELETE', role: 'ADMIN' });
+      if (res.ok) {
+        syncFromBackend();
+        showToast('Đã xóa hồ sơ bác sĩ.');
+        return;
+      }
+      showToast(res.message || 'Không thể xóa', 'error');
+      return;
+    }
+    setDoctors(saveDoctors(doctors.filter((d) => d.id !== doc.id)));
+  };
+
+  // --- Specialties & Rooms Handlers ---
+  const handleSaveSpecialty = async (e) => {
+    e.preventDefault();
+    const procedures = specForm.proceduresText.split('\n').map((s) => s.trim()).filter(Boolean);
+    if (apiConnected) {
+      const payload = {
+        code: specForm.code || `K${Math.floor(10 + Math.random() * 89)}`,
+        slug: specForm.slug || specForm.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-'),
         name: specForm.name,
-        lead: specForm.lead || 'Đang phân công',
+        leadDoctorName: specForm.lead,
         tag: specForm.tag,
-        icon: 'Stethoscope',
-        doctorCount: Number(specForm.doctorCount) || 5,
-        patientsAnnual: specForm.patientsAnnual || '5.000+',
-        desc: specForm.desc,
-        procedures: procedures.length > 0 ? procedures : ['Khám và điều trị chuyên khoa theo phác đồ Quân y']
+        description: specForm.desc || 'Chuyên khoa lâm sàng Bệnh Viện Quân Y 7A.',
+        procedures
       };
-      setSpecialties(saveSpecialties([...specialties, created]));
-      showToast(`Đã thêm mới ${specForm.name}.`);
+      const res = specModal.editing
+        ? await apiRequest(`/specialties/${specModal.editing.id}`, { method: 'PUT', body: payload, role: 'ADMIN' })
+        : await apiRequest('/specialties', { method: 'POST', body: payload, role: 'ADMIN' });
+      if (res.ok) {
+        setSpecModal({ open: false, editing: null });
+        syncFromBackend();
+        showToast('Đã cập nhật chuyên khoa lên Database!');
+        return;
+      }
+      showToast(res.message || 'Lỗi lưu chuyên khoa', 'error');
+      return;
     }
     setSpecModal({ open: false, editing: null });
   };
 
-  // --- Articles Handlers ---
-  const openAddArticle = () => {
-    setArtForm({
-      title: '',
-      category: 'Thành Tựu Y Học Quân Y',
-      author: 'Phòng Kế Hoạch Tổng Hợp - Quân Y 7A',
-      publishDate: new Date().toLocaleDateString('vi-VN'),
-      summary: '',
-      img: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=800'
+  const handleSaveRoom = async (e) => {
+    e.preventDefault();
+    const res = await apiRequest('/clinics', {
+      method: 'POST',
+      role: 'ADMIN',
+      body: { ...roomForm, floor: Number(roomForm.floor) || 1 }
     });
-    setArtModal({ open: true, editing: null });
+    if (res.ok) {
+      setRoomModal(false);
+      syncFromBackend();
+      showToast(`Đã thêm phòng khám ${res.data.roomCode}!`);
+    } else {
+      showToast(res.message || 'Lỗi thêm phòng khám', 'error');
+    }
   };
 
-  const openEditArticle = (art) => {
-    setArtForm({
-      title: art.title,
-      category: art.category,
-      author: art.author,
-      publishDate: art.publishDate,
-      summary: art.summary,
-      img: art.img
-    });
-    setArtModal({ open: true, editing: art });
-  };
-
+  // --- Articles & Inquiries ---
   const handleSaveArticle = (e) => {
     e.preventDefault();
-    if (!artForm.title.trim() || !artForm.summary.trim()) {
-      showToast('Vui lòng nhập Tiêu đề và Tóm tắt bài viết.', 'error');
-      return;
-    }
     if (artModal.editing) {
-      const next = articles.map((a) => (a.id === artModal.editing.id ? { ...a, ...artForm } : a));
-      setArticles(saveArticles(next));
-      showToast('Đã cập nhật bài viết và đồng bộ lên Cổng Tin Tức.');
+      setArticles(saveArticles(articles.map((a) => (a.id === artModal.editing.id ? { ...a, ...artForm } : a))));
+      showToast('Đã cập nhật bài viết.');
     } else {
-      const created = {
-        id: 'art-' + Date.now(),
-        ...artForm,
-        readTime: 'Thông báo chính thức',
-        isFeatured: false
-      };
-      setArticles(saveArticles([created, ...articles]));
-      showToast('Đã xuất bản thông báo mới lên trang Tin Tức!');
+      setArticles(saveArticles([{ id: 'art-' + Date.now(), ...artForm, readTime: 'Thông báo chính thức' }, ...articles]));
+      showToast('Đã xuất bản bản tin mới!');
     }
     setArtModal({ open: false, editing: null });
   };
 
-  const deleteArticle = (art) => {
-    if (!window.confirm(`Xóa bài viết "${art.title}"?`)) return;
-    const next = articles.filter((a) => a.id !== art.id);
-    setArticles(saveArticles(next));
-    showToast('Đã xóa bài viết.', 'info');
-  };
-
-  // --- Inquiries Handlers ---
-  const filteredInquiries = useMemo(() => {
-    if (inqFilter === 'all') return inquiries;
-    return inquiries.filter((i) => i.status === inqFilter);
-  }, [inquiries, inqFilter]);
-
-  const toggleInquiryStatus = (id) => {
-    const next = inquiries.map((i) =>
-      i.id === id ? { ...i, status: i.status === 'Đã tư vấn' ? 'Chưa xử lý' : 'Đã tư vấn' } : i
-    );
-    setInquiries(saveInquiries(next));
-    showToast('Đã cập nhật trạng thái xử lý yêu cầu tư vấn.');
-  };
-
-  const deleteInquiry = (id) => {
-    if (!window.confirm('Xóa yêu cầu tư vấn này?')) return;
-    const next = inquiries.filter((i) => i.id !== id);
-    setInquiries(saveInquiries(next));
-    showToast('Đã xóa yêu cầu tư vấn.', 'info');
-  };
-
   // =========================================================================
-  // LOGIN VIEW (When not authenticated)
+  // LOGIN VIEW
   // =========================================================================
   if (!adminUser) {
     return (
@@ -610,22 +733,20 @@ export default function AdminPage() {
                 <span>{loginError}</span>
               </div>
             )}
-
             <div className="admin-field">
-              <label htmlFor="admin-username">Tài khoản Cán bộ / Quản trị</label>
+              <label htmlFor="admin-username">Email / Tài khoản Quản trị</label>
               <div className="admin-input-icon">
                 <User size={16} />
                 <input
                   id="admin-username"
                   type="text"
-                  placeholder="Nhập tài khoản (vd: admin7a)"
+                  placeholder="admin7a@bvquany7a.vn"
                   value={loginForm.username}
                   onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })}
                   autoFocus
                 />
               </div>
             </div>
-
             <div className="admin-field">
               <label htmlFor="admin-password">Mật khẩu xác thực</label>
               <div className="admin-input-icon">
@@ -633,30 +754,24 @@ export default function AdminPage() {
                 <input
                   id="admin-password"
                   type="password"
-                  placeholder="Nhập mật khẩu (vd: 7a@2026)"
+                  placeholder="7a@2026"
                   value={loginForm.password}
                   onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
                 />
               </div>
             </div>
-
-            <button type="submit" className="btn-admin-primary btn-full">
+            <button type="submit" className="btn-admin-primary btn-full" disabled={loginLoading}>
               <ShieldCheck size={17} />
-              <span>Đăng Nhập Cổng Quản Trị</span>
+              <span>{loginLoading ? 'Đang xác thực...' : 'Đăng Nhập Cổng Quản Trị'}</span>
             </button>
-
-            <button
-              type="button"
-              className="btn-admin-outline btn-full"
-              onClick={handleQuickLogin}
-            >
-              <span>Đăng nhập nhanh (Chế độ Trình diễn)</span>
+            <button type="button" className="btn-admin-outline btn-full" onClick={handleQuickLogin} disabled={loginLoading}>
+              <span>Đăng nhập nhanh (Tài khoản Admin Seed DB)</span>
             </button>
           </form>
 
           <div className="admin-demo-credentials">
-            <div><strong>Thông tin đăng nhập mẫu:</strong></div>
-            <div>Tài khoản: <code>admin7a</code> &nbsp;|&nbsp; Mật khẩu: <code>7a@2026</code></div>
+            <div><strong>Tài khoản Admin (Seed PostgreSQL):</strong></div>
+            <div><code>admin7a@bvquany7a.vn</code> &nbsp;|&nbsp; <code>7a@2026</code></div>
           </div>
 
           <div className="admin-login-footer">
@@ -670,14 +785,11 @@ export default function AdminPage() {
     );
   }
 
-  // =========================================================================
-  // AUTHENTICATED ADMIN DASHBOARD SHELL
-  // =========================================================================
   const navItems = [
     { id: 'overview', label: 'Tổng quan Điều hành', icon: LayoutDashboard },
-    { id: 'appointments', label: 'Quản lý Lịch khám', icon: CalendarCheck, badge: stats.pending },
+    { id: 'appointments', label: 'Điều phối Lịch khám', icon: CalendarCheck, badge: stats.pending },
     { id: 'doctors', label: 'Đội ngũ Bác sĩ', icon: UserCheck, count: doctors.length },
-    { id: 'specialties', label: 'Khoa phòng Lâm sàng', icon: Building2, count: specialties.length },
+    { id: 'specialties', label: 'Chuyên khoa & Phòng', icon: Building2, count: specialties.length },
     { id: 'articles', label: 'Tin tức & Thông báo', icon: Newspaper, count: articles.length },
     { id: 'inquiries', label: 'Yêu cầu Tư vấn', icon: MessageSquare, badge: stats.unreadInquiries }
   ];
@@ -686,7 +798,6 @@ export default function AdminPage() {
 
   return (
     <div className="admin-shell">
-      {/* Toast Notification */}
       {toast && (
         <div className={`admin-toast admin-toast-${toast.type}`} role="status">
           <CheckCircle2 size={16} />
@@ -694,12 +805,8 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* Mobile Sidebar Backdrop */}
-      {sidebarOpen && (
-        <div className="admin-sidebar-backdrop" onClick={() => setSidebarOpen(false)} />
-      )}
+      {sidebarOpen && <div className="admin-sidebar-backdrop" onClick={() => setSidebarOpen(false)} />}
 
-      {/* LEFT SIDEBAR */}
       <aside className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`}>
         <div className="admin-sidebar-brand">
           <div className="admin-brand-logo-box">
@@ -707,14 +814,9 @@ export default function AdminPage() {
           </div>
           <div className="admin-brand-text">
             <strong>QUÂN Y 7A</strong>
-            <span>ADMIN PORTAL</span>
+            <span>{apiConnected ? 'LIVE POSTGRESQL' : 'DEMO LOCAL'}</span>
           </div>
-          <button
-            type="button"
-            className="admin-sidebar-close"
-            onClick={() => setSidebarOpen(false)}
-            aria-label="Đóng thanh điều hướng"
-          >
+          <button type="button" className="admin-sidebar-close" onClick={() => setSidebarOpen(false)}>
             <X size={20} />
           </button>
         </div>
@@ -737,9 +839,7 @@ export default function AdminPage() {
                 <Icon size={18} />
                 <span className="admin-nav-label">{item.label}</span>
                 {item.badge > 0 && <span className="admin-nav-badge">{item.badge}</span>}
-                {!item.badge && item.count !== undefined && (
-                  <span className="admin-nav-count">{item.count}</span>
-                )}
+                {!item.badge && item.count !== undefined && <span className="admin-nav-count">{item.count}</span>}
               </button>
             );
           })}
@@ -757,23 +857,16 @@ export default function AdminPage() {
         </div>
       </aside>
 
-      {/* MAIN WORKSPACE */}
       <div className="admin-main">
-        {/* TOPBAR */}
         <header className="admin-topbar">
           <div className="admin-topbar-left">
-            <button
-              type="button"
-              className="admin-mobile-menu-btn"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Mở menu quản trị"
-            >
+            <button type="button" className="admin-mobile-menu-btn" onClick={() => setSidebarOpen(true)}>
               <Menu size={20} />
             </button>
             <div>
               <h2 className="admin-page-title">{activeNavTitle}</h2>
               <p className="admin-page-sub">
-                {CLINIC_INFO.name} • Trực ban tác chiến 24/7
+                {CLINIC_INFO.name} • {apiConnected ? 'Đã kết nối Backend API & PostgreSQL' : 'Chế độ Offline Demo'}
               </p>
             </div>
           </div>
@@ -781,14 +874,20 @@ export default function AdminPage() {
           <div className="admin-topbar-right">
             <button
               type="button"
-              className="btn-admin-ghost"
-              onClick={handleRefreshData}
-              title="Đồng bộ dữ liệu mới nhất"
+              className="btn-admin-primary btn-admin-sm"
+              onClick={() => {
+                setQrError('');
+                setQrResult(null);
+                setQrCheckInOpen(true);
+              }}
             >
+              <QrCode size={15} />
+              <span>Quét QR Check-in</span>
+            </button>
+            <button type="button" className="btn-admin-ghost" onClick={handleRefreshData}>
               <RefreshCw size={15} />
               <span className="hide-sm">Đồng bộ</span>
             </button>
-
             <div className="admin-user-chip">
               <div className="admin-user-avatar">
                 <ShieldCheck size={16} />
@@ -801,82 +900,52 @@ export default function AdminPage() {
           </div>
         </header>
 
-        {/* TAB CONTENT */}
         <div className="admin-content">
-          {/* ===============================================================
-              TAB 1: OVERVIEW DASHBOARD
-              =============================================================== */}
           {activeTab === 'overview' && (
             <div className="admin-stack">
-              {/* KPI Grid */}
               <div className="admin-kpi-grid">
                 <div className="admin-kpi-card kpi-navy">
-                  <div className="kpi-icon-wrap">
-                    <CalendarCheck size={22} />
-                  </div>
+                  <div className="kpi-icon-wrap"><CalendarCheck size={22} /></div>
                   <div className="kpi-body">
                     <span className="kpi-label">Tổng Lịch Hẹn Khám</span>
                     <div className="kpi-value">{stats.total}</div>
-                    <span className="kpi-sub">
-                      {stats.confirmed} đang xử lý • {stats.completed} hoàn thành
-                    </span>
+                    <span className="kpi-sub">{stats.confirmed} đang xử lý • {stats.completed} hoàn thành</span>
                   </div>
                 </div>
-
                 <div className="admin-kpi-card kpi-amber">
-                  <div className="kpi-icon-wrap">
-                    <Clock size={22} />
-                  </div>
+                  <div className="kpi-icon-wrap"><Clock size={22} /></div>
                   <div className="kpi-body">
                     <span className="kpi-label">Phiếu Chờ Duyệt</span>
                     <div className="kpi-value">{stats.pending}</div>
-                    <span className="kpi-sub">Cần tiếp đón & xác nhận lịch</span>
+                    <span className="kpi-sub">Cần xác nhận tiếp đón</span>
                   </div>
                 </div>
-
                 <div className="admin-kpi-card kpi-teal">
-                  <div className="kpi-icon-wrap">
-                    <ShieldCheck size={22} />
-                  </div>
+                  <div className="kpi-icon-wrap"><ShieldCheck size={22} /></div>
                   <div className="kpi-body">
                     <span className="kpi-label">Tỷ Lệ Khám BHYT</span>
                     <div className="kpi-value">{stats.bhytPct}%</div>
-                    <span className="kpi-sub">
-                      {stats.bhytCount}/{stats.total} lượt thông tuyến toàn quốc
-                    </span>
+                    <span className="kpi-sub">{stats.bhytCount}/{stats.total} lượt thông tuyến</span>
                   </div>
                 </div>
-
                 <div className="admin-kpi-card kpi-red">
-                  <div className="kpi-icon-wrap">
-                    <MessageSquare size={22} />
-                  </div>
+                  <div className="kpi-icon-wrap"><MessageSquare size={22} /></div>
                   <div className="kpi-body">
                     <span className="kpi-label">Yêu Cầu Tư Vấn Mới</span>
                     <div className="kpi-value">{stats.unreadInquiries}</div>
-                    <span className="kpi-sub">Từ biểu mẫu Liên hệ & Hotline</span>
+                    <span className="kpi-sub">Từ biểu mẫu Liên hệ</span>
                   </div>
                 </div>
               </div>
 
-              {/* Charts & Status Row */}
               <div className="admin-two-col">
-                {/* Bar Chart: Appointments by Specialty */}
                 <div className="admin-panel">
                   <div className="admin-panel-head">
                     <div>
                       <h3>Phân Bổ Lịch Khám Theo Chuyên Khoa</h3>
-                      <p>Thống kê số lượng phiếu đăng ký trực tuyến</p>
+                      <p>Dữ liệu đồng bộ từ hệ thống đặt lịch trực tuyến</p>
                     </div>
-                    <button
-                      type="button"
-                      className="btn-admin-link"
-                      onClick={() => setActiveTab('specialties')}
-                    >
-                      Quản lý khoa →
-                    </button>
                   </div>
-
                   <div className="admin-bar-chart">
                     {stats.bySpecialty.map((item) => {
                       const pct = Math.round((item.count / stats.maxSpecCount) * 100);
@@ -887,10 +956,7 @@ export default function AdminPage() {
                             <strong>{item.count} phiếu</strong>
                           </div>
                           <div className="admin-bar-track">
-                            <div
-                              className="admin-bar-fill"
-                              style={{ width: `${Math.max(pct, item.count > 0 ? 10 : 0)}%` }}
-                            />
+                            <div className="admin-bar-fill" style={{ width: `${Math.max(pct, item.count > 0 ? 10 : 0)}%` }} />
                           </div>
                         </div>
                       );
@@ -898,145 +964,34 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                {/* Operational Status & Quick Actions */}
                 <div className="admin-panel">
                   <div className="admin-panel-head">
                     <div>
-                      <h3>Trạng Thái Hoạt Động Toàn Viện</h3>
-                      <p>Hệ thống trực ban & lực lượng biên chế</p>
+                      <h3>Tác Vụ Nhanh Quầy Tiếp Đón</h3>
+                      <p>Check-in QR, tạo phiếu & gửi nhắc lịch</p>
                     </div>
                     <span className="admin-live-pill">
-                      <Activity size={13} /> Trực chiến 24/7
+                      <Activity size={13} /> {apiConnected ? 'API Live' : 'Offline'}
                     </span>
                   </div>
-
                   <div className="admin-status-metrics">
-                    <div className="status-metric-item">
-                      <span>Bác sĩ biên chế đang quản lý</span>
-                      <strong>{doctors.length} Thầy thuốc</strong>
-                    </div>
-                    <div className="status-metric-item">
-                      <span>Chuyên khoa lâm sàng & kỹ thuật cao</span>
-                      <strong>{specialties.length} Khoa / Đơn vị</strong>
-                    </div>
-                    <div className="status-metric-item">
-                      <span>Bản tin y khoa đang công bố</span>
-                      <strong>{articles.length} Bài viết</strong>
-                    </div>
-                    <div className="status-metric-item">
-                      <span>Đường dây nóng Cấp cứu (ICU)</span>
-                      <strong className="text-danger">{CLINIC_INFO.emergencyPhone}</strong>
-                    </div>
+                    <div className="status-metric-item"><span>Bác sĩ biên chế</span><strong>{doctors.length} Thầy thuốc</strong></div>
+                    <div className="status-metric-item"><span>Chuyên khoa lâm sàng</span><strong>{specialties.length} Khoa</strong></div>
+                    <div className="status-metric-item"><span>Phòng khám (Tầng 1 & 2)</span><strong>{rooms.length} Phòng</strong></div>
                   </div>
-
                   <div className="admin-quick-actions-grid">
-                    <button
-                      type="button"
-                      className="btn-admin-primary"
-                      onClick={() => {
-                        setActiveTab('appointments');
-                        setApptModalOpen(true);
-                      }}
-                    >
+                    <button type="button" className="btn-admin-primary" onClick={() => setQrCheckInOpen(true)}>
+                      <QrCode size={16} /> Quét QR Check-in
+                    </button>
+                    <button type="button" className="btn-admin-outline" onClick={() => { setActiveTab('appointments'); setApptModalOpen(true); }}>
                       <Plus size={16} /> Tiếp nhận tại quầy
                     </button>
-                    <button
-                      type="button"
-                      className="btn-admin-outline"
-                      onClick={() => {
-                        setActiveTab('articles');
-                        openAddArticle();
-                      }}
-                    >
-                      <Newspaper size={16} /> Đăng thông báo mới
-                    </button>
                   </div>
-                </div>
-              </div>
-
-              {/* Recent Appointments Table */}
-              <div className="admin-panel">
-                <div className="admin-panel-head">
-                  <div>
-                    <h3>Lịch Hẹn Đăng Ký Gần Nhất</h3>
-                    <p>Cập nhật trực tiếp từ Cổng Đặt Lịch Bệnh Viện Quân Y 7A</p>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn-admin-link"
-                    onClick={() => setActiveTab('appointments')}
-                  >
-                    Xem tất cả ({appointments.length}) →
-                  </button>
-                </div>
-
-                <div className="admin-table-wrap">
-                  <table className="admin-table">
-                    <thead>
-                      <tr>
-                        <th>Mã Phiếu</th>
-                        <th>Bệnh Nhân</th>
-                        <th>Chuyên Khoa & Bác Sĩ</th>
-                        <th>Thời Gian Khám</th>
-                        <th>Trạng Thái</th>
-                        <th style={{ textAlign: 'right' }}>Thao Tác Nhanh</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {appointments.slice(0, 5).map((appt) => (
-                        <tr key={appt.bookingCode}>
-                          <td>
-                            <code className="admin-code-pill">{appt.bookingCode}</code>
-                          </td>
-                          <td>
-                            <div className="td-primary">{appt.fullName}</div>
-                            <div className="td-secondary">{appt.phone}</div>
-                          </td>
-                          <td>
-                            <div className="td-primary">{appt.specialtyName}</div>
-                            <div className="td-secondary">{appt.doctorName}</div>
-                          </td>
-                          <td>
-                            <div className="td-primary">{appt.appointmentDate}</div>
-                            <div className="td-secondary">{appt.timeSlot}</div>
-                          </td>
-                          <td>
-                            <span className={getStatusBadgeClass(appt.status)}>{appt.status}</span>
-                          </td>
-                          <td style={{ textAlign: 'right' }}>
-                            <div className="admin-row-actions">
-                              {appt.status === 'Chờ duyệt' && (
-                                <button
-                                  type="button"
-                                  className="btn-icon-action action-approve"
-                                  title="Duyệt & Xác nhận lịch"
-                                  onClick={() => updateApptStatus(appt.bookingCode, 'Đã xác nhận')}
-                                >
-                                  <CheckCircle2 size={15} />
-                                </button>
-                              )}
-                              <button
-                                type="button"
-                                className="btn-icon-action"
-                                title="Xem chi tiết"
-                                onClick={() => setDetailAppt(appt)}
-                              >
-                                <Eye size={15} />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
                 </div>
               </div>
             </div>
           )}
 
-          {/* ===============================================================
-              TAB 2: APPOINTMENTS MANAGEMENT
-              =============================================================== */}
           {activeTab === 'appointments' && (
             <div className="admin-stack">
               <div className="admin-panel">
@@ -1045,49 +1000,35 @@ export default function AdminPage() {
                     <Search size={16} />
                     <input
                       type="text"
-                      placeholder="Tìm mã phiếu QY7A, họ tên, số điện thoại, bác sĩ..."
+                      placeholder="Tìm mã QY7A, tên, SĐT, bác sĩ..."
                       value={apptSearch}
                       onChange={(e) => setApptSearch(e.target.value)}
                     />
                   </div>
-
                   <div className="admin-toolbar-controls">
-                    <select
+                    <input
+                      type="date"
                       className="admin-select"
-                      value={apptStatusFilter}
-                      onChange={(e) => setApptStatusFilter(e.target.value)}
-                      aria-label="Lọc theo trạng thái"
-                    >
+                      value={apptDateFilter}
+                      onChange={(e) => setApptDateFilter(e.target.value)}
+                    />
+                    <select className="admin-select" value={apptStatusFilter} onChange={(e) => setApptStatusFilter(e.target.value)}>
                       <option value="all">Tất cả trạng thái</option>
-                      {STATUS_OPTIONS.map((s) => (
-                        <option key={s} value={s}>{s}</option>
+                      {API_STATUS_OPTIONS.map((s) => (
+                        <option key={s.value} value={s.value}>{s.label}</option>
                       ))}
                     </select>
-
-                    <select
-                      className="admin-select"
-                      value={apptSpecFilter}
-                      onChange={(e) => setApptSpecFilter(e.target.value)}
-                      aria-label="Lọc theo chuyên khoa"
-                    >
+                    <select className="admin-select" value={apptSpecFilter} onChange={(e) => setApptSpecFilter(e.target.value)}>
                       <option value="all">Tất cả chuyên khoa</option>
                       {specialties.map((s) => (
                         <option key={s.id} value={s.id}>{s.name}</option>
                       ))}
                     </select>
-
                     <button type="button" className="btn-admin-outline" onClick={handleExportCSV}>
-                      <Download size={15} />
-                      <span>Xuất CSV</span>
+                      <Download size={15} /><span>CSV</span>
                     </button>
-
-                    <button
-                      type="button"
-                      className="btn-admin-primary"
-                      onClick={() => setApptModalOpen(true)}
-                    >
-                      <Plus size={15} />
-                      <span>Tiếp nhận mới</span>
+                    <button type="button" className="btn-admin-primary" onClick={() => setApptModalOpen(true)}>
+                      <Plus size={15} /><span>Tiếp nhận mới</span>
                     </button>
                   </div>
                 </div>
@@ -1097,32 +1038,24 @@ export default function AdminPage() {
                     <thead>
                       <tr>
                         <th>Mã Phiếu</th>
-                        <th>Thông Tin Bệnh Nhân</th>
+                        <th>Bệnh Nhân</th>
                         <th>Chuyên Khoa / Bác Sĩ</th>
                         <th>Lịch Hẹn</th>
                         <th>BHYT</th>
                         <th>Trạng Thái</th>
-                        <th style={{ textAlign: 'right' }}>Điều Phối</th>
+                        <th style={{ textAlign: 'right' }}>Điều Phối & Nhắc Lịch</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {filteredAppointments.length === 0 ? (
-                        <tr>
-                          <td colSpan={7} className="admin-empty-cell">
-                            Không có phiếu khám nào khớp với bộ lọc hiện tại.
-                          </td>
-                        </tr>
+                      {paginatedAppointments.length === 0 ? (
+                        <tr><td colSpan={7} className="admin-empty-cell">Không có phiếu khám phù hợp.</td></tr>
                       ) : (
-                        filteredAppointments.map((appt) => (
+                        paginatedAppointments.map((appt) => (
                           <tr key={appt.bookingCode}>
-                            <td>
-                              <code className="admin-code-pill">{appt.bookingCode}</code>
-                            </td>
+                            <td><code className="admin-code-pill">{appt.bookingCode}</code></td>
                             <td>
                               <div className="td-primary">{appt.fullName}</div>
-                              <div className="td-secondary">
-                                {appt.phone} • {appt.gender} ({appt.birthYear})
-                              </div>
+                              <div className="td-secondary">{appt.phone}</div>
                             </td>
                             <td>
                               <div className="td-primary">{appt.specialtyName}</div>
@@ -1133,23 +1066,18 @@ export default function AdminPage() {
                               <div className="td-secondary">{appt.timeSlot}</div>
                             </td>
                             <td>
-                              <span
-                                className={`admin-bhyt-tag ${
-                                  appt.insuranceType === 'bhyt' ? 'is-bhyt' : 'is-service'
-                                }`}
-                              >
-                                {appt.insuranceType === 'bhyt' ? 'BHYT 100%' : 'Dịch vụ'}
+                              <span className={`admin-bhyt-tag ${appt.insuranceType === 'BHYT' || appt.insuranceType === 'bhyt' ? 'is-bhyt' : 'is-service'}`}>
+                                {appt.insuranceType === 'BHYT' || appt.insuranceType === 'bhyt' ? 'BHYT 100%' : 'Dịch vụ'}
                               </span>
                             </td>
                             <td>
                               <select
                                 className={`admin-inline-status ${getStatusBadgeClass(appt.status)}`}
                                 value={appt.status}
-                                onChange={(e) => updateApptStatus(appt.bookingCode, e.target.value)}
-                                aria-label={`Đổi trạng thái phiếu ${appt.bookingCode}`}
+                                onChange={(e) => updateApptStatus(appt, e.target.value)}
                               >
-                                {STATUS_OPTIONS.map((st) => (
-                                  <option key={st} value={st}>{st}</option>
+                                {API_STATUS_OPTIONS.map((st) => (
+                                  <option key={st.value} value={st.value}>{st.label}</option>
                                 ))}
                               </select>
                             </td>
@@ -1157,19 +1085,19 @@ export default function AdminPage() {
                               <div className="admin-row-actions">
                                 <button
                                   type="button"
-                                  className="btn-icon-action"
-                                  title="Xem chi tiết phiếu khám"
-                                  onClick={() => setDetailAppt(appt)}
+                                  className="btn-icon-action action-approve"
+                                  title="Gửi nhắc lịch thủ công (Email & Thông báo)"
+                                  onClick={() => handleManualRemind(appt)}
                                 >
-                                  <Eye size={15} />
+                                  <BellRing size={15} />
                                 </button>
                                 <button
                                   type="button"
-                                  className="btn-icon-action action-danger"
-                                  title="Xóa phiếu khám"
-                                  onClick={() => deleteAppointment(appt.bookingCode)}
+                                  className="btn-icon-action"
+                                  title="Chi tiết & Mã QR"
+                                  onClick={() => setDetailAppt(appt)}
                                 >
-                                  <Trash2 size={15} />
+                                  <Eye size={15} />
                                 </button>
                               </div>
                             </td>
@@ -1179,30 +1107,44 @@ export default function AdminPage() {
                     </tbody>
                   </table>
                 </div>
+
+                <Pagination
+                  currentPage={apptPage}
+                  totalItems={filteredAppointments.length}
+                  pageSize={APPT_PAGE_SIZE}
+                  onPageChange={setApptPage}
+                  itemLabel="phiếu khám"
+                />
               </div>
             </div>
           )}
 
-          {/* ===============================================================
-              TAB 3: DOCTORS MANAGEMENT
-              =============================================================== */}
           {activeTab === 'doctors' && (
             <div className="admin-stack">
               <div className="admin-panel">
                 <div className="admin-toolbar">
                   <div className="admin-search-box">
                     <Search size={16} />
-                    <input
-                      type="text"
-                      placeholder="Tìm theo tên thầy thuốc, cấp hàm, chuyên khoa..."
-                      value={docSearch}
-                      onChange={(e) => setDocSearch(e.target.value)}
-                    />
+                    <input type="text" placeholder="Tìm bác sĩ, chuyên khoa..." value={docSearch} onChange={(e) => setDocSearch(e.target.value)} />
                   </div>
-
-                  <button type="button" className="btn-admin-primary" onClick={openAddDoctor}>
-                    <Plus size={15} />
-                    <span>Thêm Bác Sĩ Mới</span>
+                  <button
+                    type="button"
+                    className="btn-admin-primary"
+                    onClick={() => {
+                      setDocForm({
+                        code: '',
+                        name: '',
+                        title: 'Bác Sĩ Điều Trị',
+                        degree: 'Bác Sĩ Chuyên Khoa I',
+                        specialtyId: specialties[0]?.id || '',
+                        expYears: 10,
+                        dutyStatus: 'ON_DUTY',
+                        workHistory: ''
+                      });
+                      setDocModal({ open: true, editing: null });
+                    }}
+                  >
+                    <Plus size={15} /><span>Thêm Bác Sĩ Mới</span>
                   </button>
                 </div>
 
@@ -1212,7 +1154,6 @@ export default function AdminPage() {
                       <tr>
                         <th>Thầy Thuốc Quân Y</th>
                         <th>Chuyên Khoa</th>
-                        <th>Lịch Khám Lâm Sàng</th>
                         <th>Kinh Nghiệm</th>
                         <th>Trạng Thái Trực</th>
                         <th style={{ textAlign: 'right' }}>Quản Lý</th>
@@ -1234,23 +1175,15 @@ export default function AdminPage() {
                             <div className="td-primary">{doc.specialtyName}</div>
                             <div className="td-secondary">{doc.degree}</div>
                           </td>
-                          <td>
-                            <div className="td-secondary" style={{ color: 'var(--text-dark)' }}>
-                              {doc.schedule}
-                            </div>
-                          </td>
-                          <td>
-                            <strong>{doc.expYears} năm</strong>
-                          </td>
+                          <td><strong>{doc.expYears} năm</strong></td>
                           <td>
                             <select
                               className="admin-select admin-select-sm"
-                              value={doc.dutyStatus || 'Đang trực khám'}
-                              onChange={(e) => handleDoctorDutyChange(doc.id, e.target.value)}
-                              aria-label={`Trạng thái trực của ${doc.name}`}
+                              value={doc.dutyStatus || 'ON_DUTY'}
+                              onChange={(e) => handleDoctorDutyChange(doc, e.target.value)}
                             >
                               {DUTY_OPTIONS.map((opt) => (
-                                <option key={opt} value={opt}>{opt}</option>
+                                <option key={opt.value} value={opt.value}>{opt.label}</option>
                               ))}
                             </select>
                           </td>
@@ -1259,17 +1192,23 @@ export default function AdminPage() {
                               <button
                                 type="button"
                                 className="btn-icon-action"
-                                title="Chỉnh sửa hồ sơ"
-                                onClick={() => openEditDoctor(doc)}
+                                onClick={() => {
+                                  setDocForm({
+                                    code: doc.code || '',
+                                    name: doc.name,
+                                    title: doc.title,
+                                    degree: doc.degree,
+                                    specialtyId: doc.specialtyId,
+                                    expYears: doc.expYears,
+                                    dutyStatus: doc.dutyStatus || 'ON_DUTY',
+                                    workHistory: doc.workHistory
+                                  });
+                                  setDocModal({ open: true, editing: doc });
+                                }}
                               >
                                 <Edit3 size={15} />
                               </button>
-                              <button
-                                type="button"
-                                className="btn-icon-action action-danger"
-                                title="Xóa khỏi danh sách"
-                                onClick={() => deleteDoctor(doc)}
-                              >
+                              <button type="button" className="btn-icon-action action-danger" onClick={() => deleteDoctor(doc)}>
                                 <Trash2 size={15} />
                               </button>
                             </div>
@@ -1283,25 +1222,42 @@ export default function AdminPage() {
             </div>
           )}
 
-          {/* ===============================================================
-              TAB 4: SPECIALTIES MANAGEMENT
-              =============================================================== */}
           {activeTab === 'specialties' && (
             <div className="admin-stack">
               <div className="admin-panel">
                 <div className="admin-toolbar">
                   <div>
-                    <h3 style={{ margin: 0, fontSize: '1.05rem' }}>
-                      Danh Mục Khoa Phòng & Đơn Vị Kỹ Thuật Cao ({specialties.length})
-                    </h3>
-                    <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
-                      Thay đổi sẽ tự động đồng bộ lên trang Chuyên Khoa công khai
-                    </p>
+                    <h3 style={{ margin: 0 }}>Danh Mục Chuyên Khoa ({specialties.length})</h3>
                   </div>
-                  <button type="button" className="btn-admin-primary" onClick={openAddSpecialty}>
-                    <Plus size={15} />
-                    <span>Thêm Khoa / Đơn Vị</span>
-                  </button>
+                  <div className="admin-toolbar-controls">
+                    <button
+                      type="button"
+                      className="btn-admin-outline"
+                      onClick={() => {
+                        setRoomForm({
+                          roomCode: '',
+                          name: '',
+                          building: 'Khu Khám Bệnh A',
+                          floor: 1,
+                          specialtyId: specialties[0]?.id || '',
+                          description: ''
+                        });
+                        setRoomModal(true);
+                      }}
+                    >
+                      <DoorOpen size={15} /><span>Thêm Phòng Khám</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-admin-primary"
+                      onClick={() => {
+                        setSpecForm({ code: '', slug: '', name: '', lead: '', tag: 'Chuyên khoa lâm sàng', desc: '', proceduresText: '' });
+                        setSpecModal({ open: true, editing: null });
+                      }}
+                    >
+                      <Plus size={15} /><span>Thêm Chuyên Khoa</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="admin-spec-cards-grid">
@@ -1312,8 +1268,18 @@ export default function AdminPage() {
                         <button
                           type="button"
                           className="btn-icon-action"
-                          title="Chỉnh sửa khoa"
-                          onClick={() => openEditSpecialty(spec)}
+                          onClick={() => {
+                            setSpecForm({
+                              code: spec.code || '',
+                              slug: spec.slug || '',
+                              name: spec.name,
+                              lead: spec.lead,
+                              tag: spec.tag,
+                              desc: spec.desc,
+                              proceduresText: (spec.procedures || []).join('\n')
+                            });
+                            setSpecModal({ open: true, editing: spec });
+                          }}
                         >
                           <Edit3 size={15} />
                         </button>
@@ -1322,41 +1288,62 @@ export default function AdminPage() {
                       <p className="admin-spec-lead">Phụ trách: {spec.lead}</p>
                       <p className="admin-spec-desc">{spec.desc}</p>
                       <div className="admin-spec-foot">
-                        <span>
-                          <Stethoscope size={13} /> {spec.doctorCount} Bác sĩ
-                        </span>
-                        <span>
-                          <Activity size={13} /> {spec.patientsAnnual} lượt/năm
-                        </span>
+                        <span><Stethoscope size={13} /> {spec.doctorCount} Bác sĩ</span>
+                        <span><Activity size={13} /> {spec.patientsAnnual}</span>
                       </div>
                     </div>
                   ))}
                 </div>
+
+                {rooms.length > 0 && (
+                  <div style={{ marginTop: '28px' }}>
+                    <h4 style={{ marginBottom: '12px' }}>Danh Sách Phòng Khám Lâm Sàng ({rooms.length})</h4>
+                    <div className="admin-table-wrap">
+                      <table className="admin-table">
+                        <thead>
+                          <tr><th>Mã Phòng</th><th>Tên Phòng</th><th>Tòa Nhà / Tầng</th><th>Chuyên Khoa</th></tr>
+                        </thead>
+                        <tbody>
+                          {rooms.map((r) => (
+                            <tr key={r.id}>
+                              <td><code className="admin-code-pill">{r.roomCode}</code></td>
+                              <td><strong>{r.name}</strong></td>
+                              <td>{r.building} • Tầng {r.floor}</td>
+                              <td>{r.specialty?.name}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}
 
-          {/* ===============================================================
-              TAB 5: NEWS & ANNOUNCEMENTS
-              =============================================================== */}
           {activeTab === 'articles' && (
             <div className="admin-stack">
               <div className="admin-panel">
                 <div className="admin-toolbar">
-                  <div>
-                    <h3 style={{ margin: 0, fontSize: '1.05rem' }}>
-                      Quản Lý Tin Tức, Nghiên Cứu Khoa Học & Thông Báo BHYT
-                    </h3>
-                    <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
-                      Xuất bản tin mới trực tiếp lên mục Tin Tức & Hoạt Động (/tin-tuc)
-                    </p>
-                  </div>
-                  <button type="button" className="btn-admin-primary" onClick={openAddArticle}>
-                    <Plus size={15} />
-                    <span>Soạn Bản Tin Mới</span>
+                  <h3 style={{ margin: 0 }}>Tin Tức & Thông Báo ({articles.length})</h3>
+                  <button
+                    type="button"
+                    className="btn-admin-primary"
+                    onClick={() => {
+                      setArtForm({
+                        title: '',
+                        category: 'Thành Tựu Y Học Quân Y',
+                        author: 'Ban Kế Hoạch Tổng Hợp',
+                        publishDate: new Date().toLocaleDateString('vi-VN'),
+                        summary: '',
+                        img: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=800'
+                      });
+                      setArtModal({ open: true, editing: null });
+                    }}
+                  >
+                    <Plus size={15} /><span>Soạn Bản Tin</span>
                   </button>
                 </div>
-
                 <div className="admin-articles-list">
                   {articles.map((art) => (
                     <div key={art.id} className="admin-article-row">
@@ -1365,28 +1352,13 @@ export default function AdminPage() {
                         <div className="admin-article-meta">
                           <span className="admin-spec-tag">{art.category}</span>
                           <span>{art.publishDate}</span>
-                          <span>• {art.author}</span>
                         </div>
                         <h4>{art.title}</h4>
                         <p>{art.summary}</p>
                       </div>
                       <div className="admin-row-actions">
-                        <button
-                          type="button"
-                          className="btn-icon-action"
-                          title="Sửa bài viết"
-                          onClick={() => openEditArticle(art)}
-                        >
-                          <Edit3 size={15} />
-                        </button>
-                        <button
-                          type="button"
-                          className="btn-icon-action action-danger"
-                          title="Xóa bài viết"
-                          onClick={() => deleteArticle(art)}
-                        >
-                          <Trash2 size={15} />
-                        </button>
+                        <button type="button" className="btn-icon-action" onClick={() => { setArtForm({ ...art }); setArtModal({ open: true, editing: art }); }}><Edit3 size={15} /></button>
+                        <button type="button" className="btn-icon-action action-danger" onClick={() => setArticles(saveArticles(articles.filter((a) => a.id !== art.id)))}><Trash2 size={15} /></button>
                       </div>
                     </div>
                   ))}
@@ -1395,91 +1367,42 @@ export default function AdminPage() {
             </div>
           )}
 
-          {/* ===============================================================
-              TAB 6: PATIENT INQUIRIES
-              =============================================================== */}
           {activeTab === 'inquiries' && (
             <div className="admin-stack">
               <div className="admin-panel">
                 <div className="admin-toolbar">
-                  <div>
-                    <h3 style={{ margin: 0, fontSize: '1.05rem' }}>
-                      Yêu Cầu Tư Vấn Y Khoa Từ Người Bệnh ({inquiries.length})
-                    </h3>
-                    <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
-                      Đồng bộ trực tiếp từ form Đăng Ký Tư Vấn tại trang Liên Hệ
-                    </p>
-                  </div>
-
-                  <div className="admin-toolbar-controls">
-                    <select
-                      className="admin-select"
-                      value={inqFilter}
-                      onChange={(e) => setInqFilter(e.target.value)}
-                      aria-label="Lọc trạng thái tư vấn"
-                    >
-                      <option value="all">Tất cả yêu cầu</option>
-                      <option value="Chưa xử lý">Chưa xử lý</option>
-                      <option value="Đã tư vấn">Đã tư vấn</option>
-                    </select>
-                  </div>
+                  <h3 style={{ margin: 0 }}>Yêu Cầu Tư Vấn Y Khoa ({inquiries.length})</h3>
+                  <select className="admin-select" value={inqFilter} onChange={(e) => setInqFilter(e.target.value)}>
+                    <option value="all">Tất cả</option>
+                    <option value="Chưa xử lý">Chưa xử lý</option>
+                    <option value="Đã tư vấn">Đã tư vấn</option>
+                  </select>
                 </div>
-
                 <div className="admin-inquiries-list">
-                  {filteredInquiries.length === 0 ? (
-                    <div className="admin-empty-cell">Chưa có yêu cầu tư vấn nào.</div>
-                  ) : (
-                    filteredInquiries.map((inq) => (
+                  {inquiries
+                    .filter((i) => inqFilter === 'all' || i.status === inqFilter)
+                    .map((inq) => (
                       <div key={inq.id} className="admin-inquiry-card">
                         <div className="admin-inquiry-head">
                           <div>
                             <strong>{inq.name}</strong>
-                            <a href={`tel:${inq.phone}`} className="admin-inquiry-phone">
-                              <Phone size={13} /> {inq.phone}
-                            </a>
+                            <a href={`tel:${inq.phone}`} className="admin-inquiry-phone"><Phone size={13} /> {inq.phone}</a>
                           </div>
-                          <span
-                            className={`admin-badge ${
-                              inq.status === 'Đã tư vấn' ? 'badge-completed' : 'badge-pending'
-                            }`}
-                          >
-                            {inq.status}
-                          </span>
+                          <span className={`admin-badge ${inq.status === 'Đã tư vấn' ? 'badge-completed' : 'badge-pending'}`}>{inq.status}</span>
                         </div>
-                        <p className="admin-inquiry-text">{inq.question || '(Khách hàng yêu cầu gọi lại tư vấn)'}</p>
+                        <p className="admin-inquiry-text">{inq.question}</p>
                         <div className="admin-inquiry-foot">
-                          <span className="td-secondary">
-                            Gửi lúc: {new Date(inq.createdAt).toLocaleString('vi-VN')}
-                          </span>
-                          <div className="admin-row-actions">
-                            <button
-                              type="button"
-                              className="btn-admin-outline btn-admin-sm"
-                              onClick={() => toggleInquiryStatus(inq.id)}
-                            >
-                              {inq.status === 'Đã tư vấn' ? (
-                                <>
-                                  <XCircle size={14} /> Đánh dấu chưa xử lý
-                                </>
-                              ) : (
-                                <>
-                                  <CheckCircle2 size={14} /> Đánh dấu đã tư vấn
-                                </>
-                              )}
-                            </button>
-                            <button
-                              type="button"
-                              className="btn-icon-action action-danger"
-                              title="Xóa yêu cầu"
-                              onClick={() => deleteInquiry(inq.id)}
-                            >
-                              <Trash2 size={15} />
-                            </button>
-                          </div>
+                          <span className="td-secondary">{new Date(inq.createdAt).toLocaleString('vi-VN')}</span>
+                          <button
+                            type="button"
+                            className="btn-admin-outline btn-admin-sm"
+                            onClick={() => setInquiries(saveInquiries(inquiries.map((i) => (i.id === inq.id ? { ...i, status: i.status === 'Đã tư vấn' ? 'Chưa xử lý' : 'Đã tư vấn' } : i))))}
+                          >
+                            {inq.status === 'Đã tư vấn' ? <><XCircle size={14} /> Chưa xử lý</> : <><CheckCircle2 size={14} /> Đã tư vấn</>}
+                          </button>
                         </div>
                       </div>
-                    ))
-                  )}
+                    ))}
                 </div>
               </div>
             </div>
@@ -1487,493 +1410,223 @@ export default function AdminPage() {
         </div>
       </div>
 
-      {/* ===================================================================
-          MODAL: APPOINTMENT DETAIL
-          =================================================================== */}
+      {/* MODAL: QR CHECK-IN (T05.04) */}
+      {qrCheckInOpen && (
+        <div className="omni-search-backdrop" onClick={() => setQrCheckInOpen(false)} role="dialog" aria-modal="true">
+          <div className="doc-modal-container" style={{ maxWidth: '500px' }} onClick={(e) => e.stopPropagation()}>
+            <div className="doc-modal-header">
+              <h3><QrCode size={17} style={{ verticalAlign: 'middle', marginRight: '6px' }} /> Quét Mã QR Check-in Tại Quầy</h3>
+              <button type="button" className="omni-clear-btn" onClick={() => setQrCheckInOpen(false)}><X size={18} /></button>
+            </div>
+            <form onSubmit={handleQrCheckIn} className="doc-modal-content">
+              <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', marginBottom: '14px' }}>
+                Dùng máy quét QR hoặc nhập trực tiếp <strong>Mã phiếu (QY7A-xxxxxx)</strong> / <strong>QR Token</strong> để tự động Check-in cho người bệnh.
+              </p>
+              <div className="admin-field">
+                <label>Mã phiếu / Dữ liệu QR</label>
+                <input
+                  type="text"
+                  autoFocus
+                  placeholder="Ví dụ: QY7A-842105 hoặc dán chuỗi JSON từ QR"
+                  value={qrInput}
+                  onChange={(e) => setQrInput(e.target.value)}
+                />
+              </div>
+              {qrError && <div className="admin-login-error" style={{ marginTop: '12px' }}><AlertCircle size={15} />{qrError}</div>}
+              {qrResult && (
+                <div style={{ marginTop: '14px', padding: '14px', background: '#f0fdf4', border: '1.5px solid #16a34a', borderRadius: '8px' }}>
+                  <strong style={{ color: '#166534' }}>✓ CHECK-IN THÀNH CÔNG: {qrResult.bookingCode}</strong>
+                  <div style={{ fontSize: '0.84rem', marginTop: '6px' }}>
+                    <div><strong>Bệnh nhân:</strong> {qrResult.patientName} ({qrResult.patientPhone})</div>
+                    <div><strong>Chuyên khoa:</strong> {qrResult.specialty?.name}</div>
+                    <div><strong>Phòng khám:</strong> {qrResult.room ? `${qrResult.room.roomCode} - ${qrResult.room.name} (Tầng ${qrResult.room.floor})` : 'Khu Khám Bệnh A'}</div>
+                  </div>
+                </div>
+              )}
+              <div className="doc-modal-footer">
+                <button type="button" className="btn-admin-outline" onClick={() => setQrCheckInOpen(false)}>Đóng</button>
+                <button type="submit" className="btn-admin-primary"><CheckCircle2 size={15} /> Xác Nhận Check-in</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: APPOINTMENT DETAIL */}
       {detailAppt && (
         <div className="omni-search-backdrop" onClick={() => setDetailAppt(null)} role="dialog" aria-modal="true">
           <div className="doc-modal-container" onClick={(e) => e.stopPropagation()}>
             <div className="doc-modal-header">
-              <h3>
-                <FileText size={16} style={{ verticalAlign: 'middle', marginRight: '6px' }} />
-                Chi Tiết Phiếu Khám {detailAppt.bookingCode}
-              </h3>
-              <button type="button" className="omni-clear-btn" onClick={() => setDetailAppt(null)} aria-label="Đóng">
-                <X size={18} />
-              </button>
+              <h3><FileText size={16} style={{ verticalAlign: 'middle', marginRight: '6px' }} /> Phiếu Khám {detailAppt.bookingCode}</h3>
+              <button type="button" className="omni-clear-btn" onClick={() => setDetailAppt(null)}><X size={18} /></button>
             </div>
             <div className="doc-modal-content">
               <div className="admin-detail-grid">
                 <div><span>Họ và tên:</span><strong>{detailAppt.fullName}</strong></div>
                 <div><span>Số điện thoại:</span><strong>{detailAppt.phone}</strong></div>
-                <div><span>Giới tính / Năm sinh:</span><strong>{detailAppt.gender} • {detailAppt.birthYear}</strong></div>
-                <div><span>Đối tượng:</span><strong>{detailAppt.insuranceType === 'bhyt' ? 'BHYT Thông Tuyến 100%' : 'Khám dịch vụ'}</strong></div>
                 <div><span>Chuyên khoa:</span><strong>{detailAppt.specialtyName}</strong></div>
-                <div><span>Bác sĩ phụ trách:</span><strong>{detailAppt.doctorName}</strong></div>
+                <div><span>Bác sĩ:</span><strong>{detailAppt.doctorName}</strong></div>
                 <div><span>Ngày khám:</span><strong>{detailAppt.appointmentDate}</strong></div>
                 <div><span>Khung giờ:</span><strong>{detailAppt.timeSlot}</strong></div>
               </div>
-
-              <div className="admin-detail-symptoms">
-                <span>Triệu chứng / Ghi chú người bệnh:</span>
-                <p>{detailAppt.symptoms || 'Không có ghi chú thêm.'}</p>
-              </div>
-
-              <div className="admin-detail-status-bar">
-                <span>Trạng thái hiện tại:</span>
-                <span className={getStatusBadgeClass(detailAppt.status)}>{detailAppt.status}</span>
-              </div>
-
+              {detailAppt.qrCodeDataUrl && (
+                <div style={{ textAlign: 'center', marginBottom: '14px' }}>
+                  <img src={detailAppt.qrCodeDataUrl} alt="QR" style={{ width: '140px', height: '140px', border: '1px solid #cbd9ea', borderRadius: '8px' }} />
+                </div>
+              )}
               <div className="doc-modal-footer">
-                {detailAppt.status !== 'Đã xác nhận' && (
-                  <button
-                    type="button"
-                    className="btn-admin-outline"
-                    onClick={() => updateApptStatus(detailAppt.bookingCode, 'Đã xác nhận')}
-                  >
-                    Xác nhận lịch
-                  </button>
-                )}
-                {detailAppt.status !== 'Hoàn thành' && (
-                  <button
-                    type="button"
-                    className="btn-admin-primary"
-                    onClick={() => updateApptStatus(detailAppt.bookingCode, 'Hoàn thành')}
-                  >
-                    Đánh dấu Hoàn thành
-                  </button>
-                )}
+                <button type="button" className="btn-admin-outline" onClick={() => handleManualRemind(detailAppt)}>
+                  <BellRing size={15} /> Gửi nhắc lịch ngay
+                </button>
+                <button type="button" className="btn-admin-primary" onClick={() => updateApptStatus(detailAppt, 'CHECKED_IN')}>
+                  Đánh dấu Đã check-in
+                </button>
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* ===================================================================
-          MODAL: CREATE APPOINTMENT AT RECEPTION
-          =================================================================== */}
+      {/* MODAL: CREATE APPOINTMENT */}
       {apptModalOpen && (
         <div className="omni-search-backdrop" onClick={() => setApptModalOpen(false)} role="dialog" aria-modal="true">
           <div className="doc-modal-container" onClick={(e) => e.stopPropagation()}>
             <div className="doc-modal-header">
-              <h3>Tiếp Nhận & Tạo Phiếu Khám Mới Tại Quầy</h3>
-              <button type="button" className="omni-clear-btn" onClick={() => setApptModalOpen(false)} aria-label="Đóng">
-                <X size={18} />
-              </button>
+              <h3>Tiếp Nhận & Tạo Phiếu Khám Mới</h3>
+              <button type="button" className="omni-clear-btn" onClick={() => setApptModalOpen(false)}><X size={18} /></button>
             </div>
             <form onSubmit={handleCreateReceptionAppt} className="doc-modal-content">
               <div className="admin-form-grid">
-                <div className="admin-field">
-                  <label>Họ và tên bệnh nhân *</label>
-                  <input
-                    type="text"
-                    required
-                    value={newAppt.fullName}
-                    onChange={(e) => setNewAppt({ ...newAppt, fullName: e.target.value })}
-                    placeholder="Nguyễn Văn A"
-                  />
-                </div>
-                <div className="admin-field">
-                  <label>Số điện thoại *</label>
-                  <input
-                    type="tel"
-                    required
-                    value={newAppt.phone}
-                    onChange={(e) => setNewAppt({ ...newAppt, phone: e.target.value })}
-                    placeholder="0901234567"
-                  />
-                </div>
-                <div className="admin-field">
-                  <label>Giới tính</label>
-                  <select
-                    value={newAppt.gender}
-                    onChange={(e) => setNewAppt({ ...newAppt, gender: e.target.value })}
-                  >
-                    <option value="Nam">Nam</option>
-                    <option value="Nữ">Nữ</option>
-                  </select>
-                </div>
-                <div className="admin-field">
-                  <label>Năm sinh</label>
-                  <input
-                    type="number"
-                    value={newAppt.birthYear}
-                    onChange={(e) => setNewAppt({ ...newAppt, birthYear: e.target.value })}
-                  />
-                </div>
+                <div className="admin-field"><label>Họ tên *</label><input type="text" required value={newAppt.fullName} onChange={(e) => setNewAppt({ ...newAppt, fullName: e.target.value })} /></div>
+                <div className="admin-field"><label>SĐT *</label><input type="tel" required value={newAppt.phone} onChange={(e) => setNewAppt({ ...newAppt, phone: e.target.value })} /></div>
                 <div className="admin-field">
                   <label>Chuyên khoa *</label>
-                  <select
-                    required
-                    value={newAppt.specialtyId}
-                    onChange={(e) => setNewAppt({ ...newAppt, specialtyId: e.target.value, doctorId: '' })}
-                  >
-                    <option value="">-- Chọn chuyên khoa --</option>
-                    {specialties.map((s) => (
-                      <option key={s.id} value={s.id}>{s.name}</option>
-                    ))}
+                  <select required value={newAppt.specialtyId} onChange={(e) => setNewAppt({ ...newAppt, specialtyId: e.target.value, doctorId: '' })}>
+                    <option value="">-- Chọn khoa --</option>
+                    {specialties.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                   </select>
                 </div>
                 <div className="admin-field">
-                  <label>Bác sĩ khám</label>
-                  <select
-                    value={newAppt.doctorId}
-                    onChange={(e) => setNewAppt({ ...newAppt, doctorId: e.target.value })}
-                  >
-                    <option value="">Phân bổ bác sĩ trực khoa</option>
-                    {doctors
-                      .filter((d) => !newAppt.specialtyId || d.specialtyId === newAppt.specialtyId)
-                      .map((d) => (
-                        <option key={d.id} value={d.id}>{d.name}</option>
-                      ))}
+                  <label>Bác sĩ *</label>
+                  <select required value={newAppt.doctorId} onChange={(e) => setNewAppt({ ...newAppt, doctorId: e.target.value })}>
+                    <option value="">-- Chọn bác sĩ --</option>
+                    {doctors.filter((d) => !newAppt.specialtyId || d.specialtyId === newAppt.specialtyId).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                   </select>
                 </div>
-                <div className="admin-field">
-                  <label>Ngày khám</label>
-                  <input
-                    type="date"
-                    value={newAppt.appointmentDate}
-                    onChange={(e) => setNewAppt({ ...newAppt, appointmentDate: e.target.value })}
-                  />
-                </div>
+                <div className="admin-field"><label>Ngày khám</label><input type="date" value={newAppt.appointmentDate} onChange={(e) => setNewAppt({ ...newAppt, appointmentDate: e.target.value })} /></div>
                 <div className="admin-field">
                   <label>Khung giờ</label>
-                  <select
-                    value={newAppt.timeSlot}
-                    onChange={(e) => setNewAppt({ ...newAppt, timeSlot: e.target.value })}
-                  >
-                    {ALL_SLOTS.map((slot) => (
-                      <option key={slot} value={slot}>{slot}</option>
-                    ))}
+                  <select value={newAppt.timeSlot} onChange={(e) => setNewAppt({ ...newAppt, timeSlot: e.target.value })}>
+                    {ALL_SLOTS.map((s) => <option key={s} value={s}>{s}</option>)}
                   </select>
                 </div>
               </div>
-
-              <div className="admin-field" style={{ marginTop: '12px' }}>
-                <label>Đối tượng khám</label>
-                <select
-                  value={newAppt.insuranceType}
-                  onChange={(e) => setNewAppt({ ...newAppt, insuranceType: e.target.value })}
-                >
-                  <option value="bhyt">BHYT Thông Tuyến Toàn Quốc (100% đúng tuyến)</option>
-                  <option value="service">Khám dịch vụ / Yêu cầu</option>
-                </select>
-              </div>
-
-              <div className="admin-field" style={{ marginTop: '12px' }}>
-                <label>Triệu chứng / Ghi chú tiếp đón</label>
-                <textarea
-                  rows={3}
-                  value={newAppt.symptoms}
-                  onChange={(e) => setNewAppt({ ...newAppt, symptoms: e.target.value })}
-                  placeholder="Ghi nhận triệu chứng lâm sàng hoặc yêu cầu gói khám..."
-                />
-              </div>
-
               <div className="doc-modal-footer">
-                <button type="button" className="btn-admin-outline" onClick={() => setApptModalOpen(false)}>
-                  Hủy
-                </button>
-                <button type="submit" className="btn-admin-primary">
-                  <CheckCircle2 size={15} /> Cấp Mã Phiếu QY7A
-                </button>
+                <button type="button" className="btn-admin-outline" onClick={() => setApptModalOpen(false)}>Hủy</button>
+                <button type="submit" className="btn-admin-primary">Cấp Mã Phiếu & QR</button>
               </div>
             </form>
           </div>
         </div>
       )}
 
-      {/* ===================================================================
-          MODAL: ADD / EDIT DOCTOR
-          =================================================================== */}
+      {/* MODAL: ADD/EDIT DOCTOR */}
       {docModal.open && (
-        <div
-          className="omni-search-backdrop"
-          onClick={() => setDocModal({ open: false, editing: null })}
-          role="dialog"
-          aria-modal="true"
-        >
+        <div className="omni-search-backdrop" onClick={() => setDocModal({ open: false, editing: null })} role="dialog" aria-modal="true">
           <div className="doc-modal-container" onClick={(e) => e.stopPropagation()}>
             <div className="doc-modal-header">
-              <h3>{docModal.editing ? 'Chỉnh Sửa Hồ Sơ Thầy Thuốc' : 'Thêm Thầy Thuốc Quân Y Mới'}</h3>
-              <button
-                type="button"
-                className="omni-clear-btn"
-                onClick={() => setDocModal({ open: false, editing: null })}
-                aria-label="Đóng"
-              >
-                <X size={18} />
-              </button>
+              <h3>{docModal.editing ? 'Chỉnh Sửa Bác Sĩ' : 'Thêm Bác Sĩ Mới'}</h3>
+              <button type="button" className="omni-clear-btn" onClick={() => setDocModal({ open: false, editing: null })}><X size={18} /></button>
             </div>
             <form onSubmit={handleSaveDoctor} className="doc-modal-content">
               <div className="admin-form-grid">
+                <div className="admin-field"><label>Mã BS</label><input type="text" value={docForm.code} onChange={(e) => setDocForm({ ...docForm, code: e.target.value })} placeholder="BS-QY7A-015" /></div>
+                <div className="admin-field"><label>Họ tên *</label><input type="text" required value={docForm.name} onChange={(e) => setDocForm({ ...docForm, name: e.target.value })} /></div>
                 <div className="admin-field">
-                  <label>Cấp hàm, Học vị & Họ tên *</label>
-                  <input
-                    type="text"
-                    required
-                    value={docForm.name}
-                    onChange={(e) => setDocForm({ ...docForm, name: e.target.value })}
-                    placeholder="Thượng tá, BS. CKII. Nguyễn Văn B"
-                  />
-                </div>
-                <div className="admin-field">
-                  <label>Chuyên khoa công tác *</label>
-                  <select
-                    required
-                    value={docForm.specialtyId}
-                    onChange={(e) => setDocForm({ ...docForm, specialtyId: e.target.value })}
-                  >
-                    {specialties.map((s) => (
-                      <option key={s.id} value={s.id}>{s.name}</option>
-                    ))}
+                  <label>Chuyên khoa *</label>
+                  <select required value={docForm.specialtyId} onChange={(e) => setDocForm({ ...docForm, specialtyId: e.target.value })}>
+                    {specialties.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                   </select>
                 </div>
-                <div className="admin-field">
-                  <label>Chức vụ</label>
-                  <input
-                    type="text"
-                    value={docForm.title}
-                    onChange={(e) => setDocForm({ ...docForm, title: e.target.value })}
-                  />
-                </div>
-                <div className="admin-field">
-                  <label>Học hàm / Học vị</label>
-                  <input
-                    type="text"
-                    value={docForm.degree}
-                    onChange={(e) => setDocForm({ ...docForm, degree: e.target.value })}
-                  />
-                </div>
-                <div className="admin-field">
-                  <label>Số năm kinh nghiệm</label>
-                  <input
-                    type="number"
-                    value={docForm.expYears}
-                    onChange={(e) => setDocForm({ ...docForm, expYears: e.target.value })}
-                  />
-                </div>
-                <div className="admin-field">
-                  <label>Trạng thái trực</label>
-                  <select
-                    value={docForm.dutyStatus}
-                    onChange={(e) => setDocForm({ ...docForm, dutyStatus: e.target.value })}
-                  >
-                    {DUTY_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>{opt}</option>
-                    ))}
-                  </select>
-                </div>
+                <div className="admin-field"><label>Chức vụ</label><input type="text" value={docForm.title} onChange={(e) => setDocForm({ ...docForm, title: e.target.value })} /></div>
               </div>
-
-              <div className="admin-field" style={{ marginTop: '12px' }}>
-                <label>Lịch khám lâm sàng</label>
-                <input
-                  type="text"
-                  value={docForm.schedule}
-                  onChange={(e) => setDocForm({ ...docForm, schedule: e.target.value })}
-                />
-              </div>
-
-              <div className="admin-field" style={{ marginTop: '12px' }}>
-                <label>Quá trình công tác & Thế mạnh chuyên môn</label>
-                <textarea
-                  rows={3}
-                  value={docForm.workHistory}
-                  onChange={(e) => setDocForm({ ...docForm, workHistory: e.target.value })}
-                />
-              </div>
-
               <div className="doc-modal-footer">
-                <button
-                  type="button"
-                  className="btn-admin-outline"
-                  onClick={() => setDocModal({ open: false, editing: null })}
-                >
-                  Hủy
-                </button>
-                <button type="submit" className="btn-admin-primary">
-                  Lưu Hồ Sơ Bác Sĩ
-                </button>
+                <button type="button" className="btn-admin-outline" onClick={() => setDocModal({ open: false, editing: null })}>Hủy</button>
+                <button type="submit" className="btn-admin-primary">Lưu Bác Sĩ</button>
               </div>
             </form>
           </div>
         </div>
       )}
 
-      {/* ===================================================================
-          MODAL: ADD / EDIT SPECIALTY
-          =================================================================== */}
+      {/* MODAL: ADD/EDIT SPECIALTY */}
       {specModal.open && (
-        <div
-          className="omni-search-backdrop"
-          onClick={() => setSpecModal({ open: false, editing: null })}
-          role="dialog"
-          aria-modal="true"
-        >
+        <div className="omni-search-backdrop" onClick={() => setSpecModal({ open: false, editing: null })} role="dialog" aria-modal="true">
           <div className="doc-modal-container" onClick={(e) => e.stopPropagation()}>
             <div className="doc-modal-header">
-              <h3>{specModal.editing ? 'Cập Nhật Thông Tin Khoa Phòng' : 'Thêm Chuyên Khoa Mới'}</h3>
-              <button
-                type="button"
-                className="omni-clear-btn"
-                onClick={() => setSpecModal({ open: false, editing: null })}
-                aria-label="Đóng"
-              >
-                <X size={18} />
-              </button>
+              <h3>{specModal.editing ? 'Cập Nhật Chuyên Khoa' : 'Thêm Chuyên Khoa'}</h3>
+              <button type="button" className="omni-clear-btn" onClick={() => setSpecModal({ open: false, editing: null })}><X size={18} /></button>
             </div>
             <form onSubmit={handleSaveSpecialty} className="doc-modal-content">
               <div className="admin-form-grid">
-                <div className="admin-field">
-                  <label>Tên Khoa / Đơn Vị *</label>
-                  <input
-                    type="text"
-                    required
-                    value={specForm.name}
-                    onChange={(e) => setSpecForm({ ...specForm, name: e.target.value })}
-                  />
-                </div>
-                <div className="admin-field">
-                  <label>Trưởng khoa / Phụ trách</label>
-                  <input
-                    type="text"
-                    value={specForm.lead}
-                    onChange={(e) => setSpecForm({ ...specForm, lead: e.target.value })}
-                  />
-                </div>
-                <div className="admin-field">
-                  <label>Nhãn phân loại</label>
-                  <input
-                    type="text"
-                    value={specForm.tag}
-                    onChange={(e) => setSpecForm({ ...specForm, tag: e.target.value })}
-                  />
-                </div>
-                <div className="admin-field">
-                  <label>Số lượng Bác sĩ biên chế</label>
-                  <input
-                    type="number"
-                    value={specForm.doctorCount}
-                    onChange={(e) => setSpecForm({ ...specForm, doctorCount: e.target.value })}
-                  />
-                </div>
+                <div className="admin-field"><label>Mã khoa</label><input type="text" value={specForm.code} onChange={(e) => setSpecForm({ ...specForm, code: e.target.value })} placeholder="VD: B3" /></div>
+                <div className="admin-field"><label>Tên chuyên khoa *</label><input type="text" required value={specForm.name} onChange={(e) => setSpecForm({ ...specForm, name: e.target.value })} /></div>
+                <div className="admin-field"><label>Trưởng khoa</label><input type="text" value={specForm.lead} onChange={(e) => setSpecForm({ ...specForm, lead: e.target.value })} /></div>
+                <div className="admin-field"><label>Nhãn</label><input type="text" value={specForm.tag} onChange={(e) => setSpecForm({ ...specForm, tag: e.target.value })} /></div>
               </div>
-
-              <div className="admin-field" style={{ marginTop: '12px' }}>
-                <label>Mô tả chức năng & Nhiệm vụ</label>
-                <textarea
-                  rows={3}
-                  value={specForm.desc}
-                  onChange={(e) => setSpecForm({ ...specForm, desc: e.target.value })}
-                />
-              </div>
-
-              <div className="admin-field" style={{ marginTop: '12px' }}>
-                <label>Danh sách kỹ thuật chuyên sâu (mỗi dòng 1 kỹ thuật)</label>
-                <textarea
-                  rows={3}
-                  value={specForm.proceduresText}
-                  onChange={(e) => setSpecForm({ ...specForm, proceduresText: e.target.value })}
-                />
-              </div>
-
+              <div className="admin-field" style={{ marginTop: '10px' }}><label>Mô tả</label><textarea rows={3} value={specForm.desc} onChange={(e) => setSpecForm({ ...specForm, desc: e.target.value })} /></div>
               <div className="doc-modal-footer">
-                <button
-                  type="button"
-                  className="btn-admin-outline"
-                  onClick={() => setSpecModal({ open: false, editing: null })}
-                >
-                  Hủy
-                </button>
-                <button type="submit" className="btn-admin-primary">
-                  Lưu Thông Tin Khoa
-                </button>
+                <button type="button" className="btn-admin-outline" onClick={() => setSpecModal({ open: false, editing: null })}>Hủy</button>
+                <button type="submit" className="btn-admin-primary">Lưu Chuyên Khoa</button>
               </div>
             </form>
           </div>
         </div>
       )}
 
-      {/* ===================================================================
-          MODAL: ADD / EDIT ARTICLE
-          =================================================================== */}
-      {artModal.open && (
-        <div
-          className="omni-search-backdrop"
-          onClick={() => setArtModal({ open: false, editing: null })}
-          role="dialog"
-          aria-modal="true"
-        >
+      {/* MODAL: ADD CLINIC ROOM */}
+      {roomModal && (
+        <div className="omni-search-backdrop" onClick={() => setRoomModal(false)} role="dialog" aria-modal="true">
           <div className="doc-modal-container" onClick={(e) => e.stopPropagation()}>
             <div className="doc-modal-header">
-              <h3>{artModal.editing ? 'Chỉnh Sửa Bản Tin' : 'Xuất Bản Bản Tin / Thông Báo Mới'}</h3>
-              <button
-                type="button"
-                className="omni-clear-btn"
-                onClick={() => setArtModal({ open: false, editing: null })}
-                aria-label="Đóng"
-              >
-                <X size={18} />
-              </button>
+              <h3>Thêm Phòng Khám Lâm Sàng</h3>
+              <button type="button" className="omni-clear-btn" onClick={() => setRoomModal(false)}><X size={18} /></button>
             </div>
-            <form onSubmit={handleSaveArticle} className="doc-modal-content">
-              <div className="admin-field">
-                <label>Tiêu đề bản tin *</label>
-                <input
-                  type="text"
-                  required
-                  value={artForm.title}
-                  onChange={(e) => setArtForm({ ...artForm, title: e.target.value })}
-                  placeholder="Thông báo lịch khám bệnh dịp lễ / Báo cáo kỹ thuật mới..."
-                />
-              </div>
-
-              <div className="admin-form-grid" style={{ marginTop: '12px' }}>
+            <form onSubmit={handleSaveRoom} className="doc-modal-content">
+              <div className="admin-form-grid">
+                <div className="admin-field"><label>Mã phòng *</label><input type="text" required value={roomForm.roomCode} onChange={(e) => setRoomForm({ ...roomForm, roomCode: e.target.value })} placeholder="P108" /></div>
+                <div className="admin-field"><label>Tên phòng *</label><input type="text" required value={roomForm.name} onChange={(e) => setRoomForm({ ...roomForm, name: e.target.value })} /></div>
+                <div className="admin-field"><label>Tầng</label><input type="number" min={1} max={10} value={roomForm.floor} onChange={(e) => setRoomForm({ ...roomForm, floor: e.target.value })} /></div>
                 <div className="admin-field">
-                  <label>Chuyên mục</label>
-                  <select
-                    value={artForm.category}
-                    onChange={(e) => setArtForm({ ...artForm, category: e.target.value })}
-                  >
-                    <option value="Thành Tựu Y Học Quân Y">Thành Tựu Y Học Quân Y</option>
-                    <option value="Hoạt Động Dân Quân Y">Hoạt Động Dân Quân Y</option>
-                    <option value="Chính Sách & Chế Độ BHYT">Chính Sách & Chế Độ BHYT</option>
-                    <option value="Cẩm Nang Sức Khỏe">Cẩm Nang Sức Khỏe</option>
+                  <label>Chuyên khoa *</label>
+                  <select required value={roomForm.specialtyId} onChange={(e) => setRoomForm({ ...roomForm, specialtyId: e.target.value })}>
+                    {specialties.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                   </select>
                 </div>
-                <div className="admin-field">
-                  <label>Đơn vị / Tác giả</label>
-                  <input
-                    type="text"
-                    value={artForm.author}
-                    onChange={(e) => setArtForm({ ...artForm, author: e.target.value })}
-                  />
-                </div>
               </div>
-
-              <div className="admin-field" style={{ marginTop: '12px' }}>
-                <label>Nội dung tóm tắt *</label>
-                <textarea
-                  rows={4}
-                  required
-                  value={artForm.summary}
-                  onChange={(e) => setArtForm({ ...artForm, summary: e.target.value })}
-                  placeholder="Nội dung chi tiết thông báo hoặc báo cáo khoa học..."
-                />
-              </div>
-
               <div className="doc-modal-footer">
-                <button
-                  type="button"
-                  className="btn-admin-outline"
-                  onClick={() => setArtModal({ open: false, editing: null })}
-                >
-                  Hủy
-                </button>
-                <button type="submit" className="btn-admin-primary">
-                  Xuất Bản Lên Cổng Thông Tin
-                </button>
+                <button type="button" className="btn-admin-outline" onClick={() => setRoomModal(false)}>Hủy</button>
+                <button type="submit" className="btn-admin-primary">Tạo Phòng Khám</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: ADD/EDIT ARTICLE */}
+      {artModal.open && (
+        <div className="omni-search-backdrop" onClick={() => setArtModal({ open: false, editing: null })} role="dialog" aria-modal="true">
+          <div className="doc-modal-container" onClick={(e) => e.stopPropagation()}>
+            <div className="doc-modal-header">
+              <h3>{artModal.editing ? 'Chỉnh Sửa Bản Tin' : 'Soạn Bản Tin Mới'}</h3>
+              <button type="button" className="omni-clear-btn" onClick={() => setArtModal({ open: false, editing: null })}><X size={18} /></button>
+            </div>
+            <form onSubmit={handleSaveArticle} className="doc-modal-content">
+              <div className="admin-field"><label>Tiêu đề *</label><input type="text" required value={artForm.title} onChange={(e) => setArtForm({ ...artForm, title: e.target.value })} /></div>
+              <div className="admin-field" style={{ marginTop: '10px' }}><label>Tóm tắt *</label><textarea rows={4} required value={artForm.summary} onChange={(e) => setArtForm({ ...artForm, summary: e.target.value })} /></div>
+              <div className="doc-modal-footer">
+                <button type="button" className="btn-admin-outline" onClick={() => setArtModal({ open: false, editing: null })}>Hủy</button>
+                <button type="submit" className="btn-admin-primary">Xuất Bản</button>
               </div>
             </form>
           </div>

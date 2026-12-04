@@ -16,6 +16,7 @@ import NewsPage from './pages/NewsPage';
 import BookingPage from './pages/BookingPage';
 import ContactPage from './pages/ContactPage';
 import AdminPage from './pages/AdminPage';
+import AccountPage from './pages/AccountPage';
 
 import './App.css';
 
@@ -124,6 +125,10 @@ function AppRoutes() {
           <Route 
             path="/lien-he" 
             element={<ContactPage />} 
+          />
+          <Route 
+            path="/tai-khoan" 
+            element={<AccountPage />} 
           />
           {/* Fallback to Home */}
           <Route path="*" element={<Navigate to="/" replace />} />

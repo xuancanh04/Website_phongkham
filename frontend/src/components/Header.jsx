@@ -1,18 +1,48 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Phone, Clock, Calendar, Search, Menu, X, Bell, FileText, Type, ShieldCheck } from 'lucide-react';
+import { Phone, Clock, Calendar, Search, Menu, X, Bell, FileText, ShieldCheck, User, CheckCheck } from 'lucide-react';
 import { CLINIC_INFO } from '../data/clinicData';
+import { apiRequest, getStoredToken, getStoredUser } from '../services/api';
 
 export default function Header({ onOpenLookup, onOpenSearch }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [fontScale, setFontScale] = useState('1');
+  const [patientUser, setPatientUser] = useState(() => getStoredUser('PATIENT'));
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [notifOpen, setNotifOpen] = useState(false);
+
+  const loadNotifications = useCallback(async () => {
+    const token = getStoredToken('PATIENT');
+    if (!token) {
+      setNotifications([]);
+      setUnreadCount(0);
+      return;
+    }
+    const res = await apiRequest('/notifications', { role: 'PATIENT' });
+    if (res.ok && res.data) {
+      setNotifications(res.data.items || []);
+      setUnreadCount(res.data.unreadCount || 0);
+    }
+  }, []);
 
   useEffect(() => {
-    document.documentElement.style.setProperty('--font-scale', fontScale);
-  }, [fontScale]);
+    const syncAuth = () => {
+      setPatientUser(getStoredUser('PATIENT'));
+      loadNotifications();
+    };
+    loadNotifications();
+    window.addEventListener('qy7a-auth-change', syncAuth);
+    return () => window.removeEventListener('qy7a-auth-change', syncAuth);
+  }, [loadNotifications]);
 
-  const handleFontChange = (scale) => {
-    setFontScale(scale);
+  const handleMarkRead = async (id) => {
+    await apiRequest(`/notifications/${id}/read`, { method: 'PATCH', role: 'PATIENT' });
+    loadNotifications();
+  };
+
+  const handleMarkAllRead = async () => {
+    await apiRequest('/notifications/read-all', { method: 'PATCH', role: 'PATIENT' });
+    loadNotifications();
   };
 
   return (
@@ -43,39 +73,60 @@ export default function Header({ onOpenLookup, onOpenSearch }) {
             </div>
           </Link>
 
-          {/* Right Direct Medical Helplines & Accessibility */}
-          <div className="portal-helplines">
-            {/* Elderly / Accessibility Font Size Controls */}
-            <div className="portal-accessibility-widget" role="group" aria-label="Hỗ trợ thị lực cho người cao tuổi">
-              <Type size={14} className="access-icon" />
-              <span className="access-label">Chữ:</span>
-              <button 
-                type="button" 
-                className={`btn-access-font ${fontScale === '0.92' ? 'active' : ''}`}
-                onClick={() => handleFontChange('0.92')}
-                title="Cỡ chữ nhỏ"
-                aria-label="Thu nhỏ cỡ chữ"
+          {/* Right Direct Medical Helplines & Account Utilities */}
+          <div className="portal-right-stack">
+            {/* Row 1: Account, Notifications & Admin */}
+            <div className="portal-accessibility-widget" role="group" aria-label="Tiện ích tài khoản">
+              <Link
+                to="/tai-khoan"
+                className="btn-topbar-patient"
+                title="Tài khoản bệnh nhân & Lịch hẹn cá nhân"
               >
-                A-
-              </button>
-              <button 
-                type="button" 
-                className={`btn-access-font ${fontScale === '1' ? 'active' : ''}`}
-                onClick={() => handleFontChange('1')}
-                title="Cỡ chữ tiêu chuẩn"
-                aria-label="Cỡ chữ tiêu chuẩn"
-              >
-                A
-              </button>
-              <button 
-                type="button" 
-                className={`btn-access-font ${fontScale === '1.14' ? 'active' : ''}`}
-                onClick={() => handleFontChange('1.14')}
-                title="Cỡ chữ phóng to cho người lớn tuổi"
-                aria-label="Phóng to cỡ chữ"
-              >
-                A+
-              </button>
+                <User size={13} />
+                <span>{patientUser ? patientUser.fullName.split(' ').slice(-2).join(' ') : 'Tài khoản'}</span>
+              </Link>
+              {patientUser && (
+                <div className="notif-bell-wrap">
+                  <button
+                    type="button"
+                    className="btn-notif-bell"
+                    onClick={() => setNotifOpen(!notifOpen)}
+                    aria-label="Thông báo lịch khám"
+                  >
+                    <Bell size={15} />
+                    {unreadCount > 0 && <span className="notif-badge-dot">{unreadCount}</span>}
+                  </button>
+                  {notifOpen && (
+                    <div className="notif-dropdown" onClick={(e) => e.stopPropagation()}>
+                      <div className="notif-dropdown-head">
+                        <strong>Thông báo ({unreadCount} mới)</strong>
+                        {unreadCount > 0 && (
+                          <button type="button" onClick={handleMarkAllRead}>
+                            <CheckCheck size={13} /> Đọc hết
+                          </button>
+                        )}
+                      </div>
+                      <div className="notif-dropdown-body">
+                        {notifications.length === 0 ? (
+                          <p className="notif-empty">Chưa có thông báo nhắc lịch nào.</p>
+                        ) : (
+                          notifications.map((n) => (
+                            <div
+                              key={n.id}
+                              className={`notif-item ${n.isRead ? '' : 'unread'}`}
+                              onClick={() => handleMarkRead(n.id)}
+                            >
+                              <strong>{n.title}</strong>
+                              <p>{n.message}</p>
+                              <span>{new Date(n.createdAt).toLocaleString('vi-VN')}</span>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
               <Link
                 to="/admin"
                 className="btn-topbar-admin"
@@ -86,31 +137,32 @@ export default function Header({ onOpenLookup, onOpenSearch }) {
               </Link>
             </div>
 
-            <div className="helpline-divider"></div>
-
-            <div className="helpline-card emergency-helpline">
-              <div className="helpline-icon pulse-red">
-                <Phone size={18} />
+            {/* Row 2: Direct Medical Helplines */}
+            <div className="portal-helplines">
+              <div className="helpline-card emergency-helpline">
+                <div className="helpline-icon pulse-red">
+                  <Phone size={18} />
+                </div>
+                <div>
+                  <span className="helpline-label">TRỰC BAN CẤP CỨU 24/7</span>
+                  <a href={`tel:${CLINIC_INFO.emergencyPhone}`} className="helpline-num text-danger">
+                    {CLINIC_INFO.emergencyPhone}
+                  </a>
+                </div>
               </div>
-              <div>
-                <span className="helpline-label">TRỰC BAN CẤP CỨU 24/7</span>
-                <a href={`tel:${CLINIC_INFO.emergencyPhone}`} className="helpline-num text-danger">
-                  {CLINIC_INFO.emergencyPhone}
-                </a>
-              </div>
-            </div>
 
-            <div className="helpline-divider"></div>
+              <div className="helpline-divider"></div>
 
-            <div className="helpline-card">
-              <div className="helpline-icon bg-navy-soft">
-                <Clock size={18} />
-              </div>
-              <div>
-                <span className="helpline-label">TỔNG ĐÀI ĐẶT KHÁM & BHYT</span>
-                <a href={`tel:${CLINIC_INFO.hotline}`} className="helpline-num text-navy">
-                  {CLINIC_INFO.hotline}
-                </a>
+              <div className="helpline-card">
+                <div className="helpline-icon bg-navy-soft">
+                  <Clock size={18} />
+                </div>
+                <div>
+                  <span className="helpline-label">TỔNG ĐÀI ĐẶT KHÁM & BHYT</span>
+                  <a href={`tel:${CLINIC_INFO.hotline}`} className="helpline-num text-navy">
+                    {CLINIC_INFO.hotline}
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -204,7 +256,10 @@ export default function Header({ onOpenLookup, onOpenSearch }) {
             <Link to="/bang-gia" onClick={() => setMobileMenuOpen(false)}>Bảng giá & BHYT</Link>
             <Link to="/tin-tuc" onClick={() => setMobileMenuOpen(false)}>Tin tức & Hoạt động</Link>
             <Link to="/lien-he" onClick={() => setMobileMenuOpen(false)}>Liên hệ & Bản đồ viện</Link>
-            <Link to="/admin" onClick={() => setMobileMenuOpen(false)} style={{ color: '#38bdf8', fontWeight: 700 }}>
+            <Link to="/tai-khoan" onClick={() => setMobileMenuOpen(false)} style={{ color: 'var(--portal-teal)', fontWeight: 800 }}>
+              Tài khoản Bệnh nhân & Lịch hẹn
+            </Link>
+            <Link to="/admin" onClick={() => setMobileMenuOpen(false)} style={{ color: 'var(--portal-navy)', fontWeight: 800 }}>
               Cổng Quản Trị Nội Bộ (Admin)
             </Link>
             <div className="mobile-action-group">

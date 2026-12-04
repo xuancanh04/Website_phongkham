@@ -7,25 +7,62 @@ import {
   Check,
   AlertTriangle 
 } from 'lucide-react';
-import { SPECIALTIES, DOCTORS, TIME_SLOTS, CLINIC_INFO } from '../data/clinicData';
+import { SPECIALTIES as FALLBACK_SPECIALTIES, DOCTORS as FALLBACK_DOCTORS, TIME_SLOTS, CLINIC_INFO } from '../data/clinicData';
+import { apiRequest, getStoredUser } from '../services/api';
 
 export default function BookingSection({ bookingDraft, onBookingSuccess }) {
-  const [formData, setFormData] = useState({
-    fullName: '',
-    phone: '',
-    email: '',
-    gender: 'Nam',
-    birthYear: '1990',
-    specialtyId: '',
-    doctorId: '',
-    appointmentDate: '',
-    timeSlot: '',
-    insuranceType: 'none',
-    symptoms: ''
+  const [specialties, setSpecialties] = useState(FALLBACK_SPECIALTIES);
+  const [doctors, setDoctors] = useState(FALLBACK_DOCTORS);
+  const [availableSlots, setAvailableSlots] = useState(null);
+  const [slotsLoading, setSlotsLoading] = useState(false);
+  const [, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+
+  const [formData, setFormData] = useState(() => {
+    const loggedIn = getStoredUser('PATIENT');
+    return {
+      fullName: loggedIn?.fullName || '',
+      phone: loggedIn?.phone || '',
+      email: loggedIn?.email || '',
+      gender: loggedIn?.gender === 'FEMALE' ? 'Nữ' : 'Nam',
+      birthYear: '1990',
+      specialtyId: '',
+      doctorId: '',
+      appointmentDate: '',
+      timeSlot: '',
+      insuranceType: 'bhyt',
+      symptoms: ''
+    };
   });
 
   const [errors, setErrors] = useState({});
   const [confirmedBooking, setConfirmedBooking] = useState(null);
+
+  useEffect(() => {
+    Promise.all([apiRequest('/specialties'), apiRequest('/doctors')]).then(([specRes, docRes]) => {
+      if (specRes.ok && Array.isArray(specRes.data) && specRes.data.length > 0) {
+        setSpecialties(
+          specRes.data.map((s) => ({
+            ...s,
+            id: s.slug || s.id,
+            apiId: s.id
+          }))
+        );
+      }
+      if (docRes.ok && Array.isArray(docRes.data) && docRes.data.length > 0) {
+        setDoctors(
+          docRes.data.map((d) => ({
+            ...d,
+            id: d.id,
+            name: d.fullName,
+            specialtyId: d.specialty?.slug || d.specialtyId,
+            specialtyApiId: d.specialtyId,
+            specialtyName: d.specialty?.name || ''
+          }))
+        );
+      }
+    });
+  }, []);
 
   useEffect(() => {
     if (bookingDraft) {
@@ -39,11 +76,32 @@ export default function BookingSection({ bookingDraft, onBookingSuccess }) {
     }
   }, [bookingDraft]);
 
-  const selectedSpecialtyObj = SPECIALTIES.find(s => s.id === formData.specialtyId);
-  const selectedDoctorObj = DOCTORS.find(d => d.id === formData.doctorId);
+  const selectedSpecialtyObj = specialties.find(s => s.id === formData.specialtyId || s.apiId === formData.specialtyId);
   const filteredDoctors = formData.specialtyId
-    ? DOCTORS.filter(d => d.specialtyId === formData.specialtyId)
-    : DOCTORS;
+    ? doctors.filter(d => d.specialtyId === formData.specialtyId || d.specialtyApiId === formData.specialtyId)
+    : doctors;
+  const selectedDoctorObj = doctors.find(d => d.id === formData.doctorId) || filteredDoctors[0];
+
+  // T03.01 + T04.03: Tự động tra cứu khung giờ trống khi chọn Bác sĩ + Ngày khám
+  useEffect(() => {
+    const docId = formData.doctorId;
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(docId || '');
+    if (!isUuid || !formData.appointmentDate) {
+      setAvailableSlots(null);
+      return;
+    }
+
+    setSlotsLoading(true);
+    apiRequest(`/appointments/available-slots?doctorId=${docId}&date=${formData.appointmentDate}`)
+      .then((res) => {
+        if (res.ok && res.data?.slots && res.data.slots.length > 0) {
+          setAvailableSlots(res.data.slots);
+        } else {
+          setAvailableSlots(null);
+        }
+      })
+      .finally(() => setSlotsLoading(false));
+  }, [formData.doctorId, formData.appointmentDate]);
 
   const validate = () => {
     const err = {};
@@ -61,10 +119,59 @@ export default function BookingSection({ bookingDraft, onBookingSuccess }) {
     return Object.keys(err).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitError('');
     if (!validate()) return;
 
+    // Nếu Backend đang hoạt động (specialty có apiId UUID), gọi API thật
+    const specUuid = selectedSpecialtyObj?.apiId;
+    const docUuid = selectedDoctorObj?.id && /^[0-9a-f]{8}-/i.test(selectedDoctorObj.id) ? selectedDoctorObj.id : null;
+
+    if (specUuid && docUuid) {
+      setSubmitting(true);
+      const res = await apiRequest('/appointments', {
+        method: 'POST',
+        role: 'PATIENT',
+        body: {
+          patientName: formData.fullName.trim(),
+          patientPhone: formData.phone.trim().replace(/\s/g, ''),
+          patientEmail: formData.email.trim() || undefined,
+          patientGender: formData.gender === 'Nữ' ? 'FEMALE' : formData.gender === 'Khác' ? 'OTHER' : 'MALE',
+          birthYear: Number(formData.birthYear) || 1990,
+          specialtyId: specUuid,
+          doctorId: docUuid,
+          appointmentDate: formData.appointmentDate,
+          timeSlot: formData.timeSlot,
+          insuranceType: formData.insuranceType === 'bhyt' ? 'BHYT' : 'SERVICE',
+          symptoms: formData.symptoms.trim() || undefined
+        }
+      });
+      setSubmitting(false);
+
+      if (!res.networkError) {
+        if (!res.ok) {
+          setSubmitError(res.message || 'Không thể đặt lịch (khung giờ có thể đã đầy).');
+          return;
+        }
+        const apiBooking = {
+          ...formData,
+          bookingCode: res.data.bookingCode,
+          specialtyName: res.data.specialty?.name || selectedSpecialtyObj.name,
+          doctorName: res.data.doctor?.fullName || selectedDoctorObj.name,
+          roomLabel: res.data.room ? `${res.data.room.roomCode} - ${res.data.room.name} (Tầng ${res.data.room.floor})` : null,
+          qrCodeDataUrl: res.data.qrCodeDataUrl,
+          qrToken: res.data.qrToken,
+          createdAt: res.data.createdAt,
+          status: 'Đã xác nhận'
+        };
+        setConfirmedBooking(apiBooking);
+        if (onBookingSuccess) onBookingSuccess(apiBooking);
+        return;
+      }
+    }
+
+    // Fallback offline nếu Backend chưa chạy
     const randomCode = 'QY7A-' + Math.floor(100000 + Math.random() * 900000);
     const newBooking = {
       ...formData,
@@ -176,9 +283,24 @@ export default function BookingSection({ bookingDraft, onBookingSuccess }) {
                     <div><strong>Bệnh nhân:</strong> {confirmedBooking.fullName} ({confirmedBooking.gender}, {confirmedBooking.birthYear})</div>
                     <div><strong>Chuyên khoa:</strong> {confirmedBooking.specialtyName}</div>
                     <div><strong>Bác sĩ khám:</strong> {confirmedBooking.doctorName}</div>
+                    {confirmedBooking.roomLabel && (
+                      <div><strong>Phòng khám:</strong> {confirmedBooking.roomLabel}</div>
+                    )}
                     <div><strong>Thời gian:</strong> <span style={{ color: 'var(--hospital-blue)', fontWeight: 700 }}>{confirmedBooking.appointmentDate} • {confirmedBooking.timeSlot}</span></div>
                     <div><strong>Địa điểm:</strong> {CLINIC_INFO.address}</div>
                   </div>
+                  {confirmedBooking.qrCodeDataUrl && (
+                    <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px solid #cbd5e1', textAlign: 'center' }}>
+                      <img
+                        src={confirmedBooking.qrCodeDataUrl}
+                        alt={`Mã QR phiếu khám ${confirmedBooking.bookingCode}`}
+                        style={{ width: '150px', height: '150px', margin: '0 auto', display: 'block', borderRadius: '6px', background: '#fff', padding: '4px' }}
+                      />
+                      <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                        Quét mã QR này tại Quầy tiếp đón để Check-in nhanh
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <div style={{
@@ -242,7 +364,7 @@ export default function BookingSection({ bookingDraft, onBookingSuccess }) {
                   </div>
                 )}
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                <div className="booking-form-fields-grid">
                   {/* Full Name */}
                   <div>
                     <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: 'var(--hospital-navy)', marginBottom: '5px' }}>
@@ -329,7 +451,7 @@ export default function BookingSection({ bookingDraft, onBookingSuccess }) {
                       onChange={(e) => setFormData({ ...formData, specialtyId: e.target.value, doctorId: '' })}
                     >
                       <option value="">-- Chọn chuyên khoa --</option>
-                      {SPECIALTIES.map(s => (
+                      {specialties.map(s => (
                         <option key={s.id} value={s.id}>{s.name}</option>
                       ))}
                     </select>
@@ -391,33 +513,69 @@ export default function BookingSection({ bookingDraft, onBookingSuccess }) {
                   <div style={{ gridColumn: '1 / -1' }}>
                     <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: 'var(--hospital-navy)', marginBottom: '4px' }}>
                       Khung giờ khám dự kiến <span style={{ color: '#ef4444' }}>*</span>
+                      {slotsLoading && <span style={{ fontWeight: 500, color: 'var(--text-muted)', marginLeft: '8px' }}>(Đang kiểm tra chỗ trống...)</span>}
                     </label>
 
-                    <div className="hosp-slot-title">Buổi sáng (07:30 - 11:30)</div>
-                    <div className="hosp-slots-grid">
-                      {(TIME_SLOTS?.morning || []).map(slot => (
-                        <div 
-                          key={slot}
-                          className={`hosp-slot-btn ${formData.timeSlot === slot ? 'active' : ''}`}
-                          onClick={() => setFormData({ ...formData, timeSlot: slot })}
-                        >
-                          {slot}
-                        </div>
-                      ))}
-                    </div>
+                    {submitError && (
+                      <div style={{ backgroundColor: '#fef2f2', border: '1px solid #f87171', color: '#b91c1c', padding: '10px 12px', borderRadius: '8px', marginBottom: '10px', fontSize: '0.84rem', fontWeight: 600 }}>
+                        {submitError}
+                      </div>
+                    )}
 
-                    <div className="hosp-slot-title">Buổi chiều (13:30 - 17:15)</div>
-                    <div className="hosp-slots-grid">
-                      {(TIME_SLOTS?.afternoon || []).map(slot => (
-                        <div 
-                          key={slot}
-                          className={`hosp-slot-btn ${formData.timeSlot === slot ? 'active' : ''}`}
-                          onClick={() => setFormData({ ...formData, timeSlot: slot })}
-                        >
-                          {slot}
+                    {availableSlots ? (
+                      <div className="hosp-slots-grid" style={{ marginTop: '8px' }}>
+                        {availableSlots.map((slot) => (
+                          <button
+                            type="button"
+                            key={slot.timeSlot}
+                            disabled={!slot.isAvailable}
+                            className={`hosp-slot-btn ${formData.timeSlot === slot.timeSlot ? 'active' : ''}`}
+                            style={{
+                              opacity: slot.isAvailable ? 1 : 0.45,
+                              cursor: slot.isAvailable ? 'pointer' : 'not-allowed',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              alignItems: 'center',
+                              gap: '2px'
+                            }}
+                            onClick={() => slot.isAvailable && setFormData({ ...formData, timeSlot: slot.timeSlot })}
+                          >
+                            <span>{slot.timeSlot}</span>
+                            <small style={{ fontSize: '0.68rem', opacity: 0.85 }}>
+                              {slot.isAvailable ? `Còn ${slot.remaining}/${slot.maxPatients} chỗ` : 'Đã đầy'}
+                            </small>
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <>
+                        <div className="hosp-slot-title">Buổi sáng (07:30 - 11:30)</div>
+                        <div className="hosp-slots-grid">
+                          {(TIME_SLOTS?.morning || []).map(slot => (
+                            <div 
+                              key={slot}
+                              className={`hosp-slot-btn ${formData.timeSlot === slot ? 'active' : ''}`}
+                              onClick={() => setFormData({ ...formData, timeSlot: slot })}
+                            >
+                              {slot}
+                            </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
+
+                        <div className="hosp-slot-title">Buổi chiều (13:30 - 17:15)</div>
+                        <div className="hosp-slots-grid">
+                          {(TIME_SLOTS?.afternoon || []).map(slot => (
+                            <div 
+                              key={slot}
+                              className={`hosp-slot-btn ${formData.timeSlot === slot ? 'active' : ''}`}
+                              onClick={() => setFormData({ ...formData, timeSlot: slot })}
+                            >
+                              {slot}
+                            </div>
+                          ))}
+                        </div>
+                      </>
+                    )}
 
                     <div className="hosp-slot-title">Buổi tối (17:30 - 19:45)</div>
                     <div className="hosp-slots-grid">
