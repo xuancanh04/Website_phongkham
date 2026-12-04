@@ -602,6 +602,39 @@ export const HEALTH_ARTICLES = [
     author: "Ban Kế Hoạch Tổng Hợp",
     img: "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&q=80&w=800",
     isFeatured: false
+  },
+  {
+    id: "art-4",
+    title: "Triển khai hệ thống chạy thận nhân tạo Fresenius thế hệ mới tại Khoa A14",
+    category: "Thành Tựu Y Học Quân Y",
+    publishDate: "10/11/2026",
+    readTime: "Tin chuyên môn",
+    summary: "Khoa Lọc máu (A14) Bệnh viện Quân y 7A vận hành đồng bộ dàn máy lọc máu nhân tạo chuẩn Đức cùng hệ thống xử lý nước RO siêu tinh khiết, đảm bảo an toàn tối đa cho bệnh nhân suy thận mạn.",
+    author: "Khoa Thận Nhân Tạo (A14)",
+    img: "https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=800",
+    isFeatured: false
+  },
+  {
+    id: "art-5",
+    title: "Hướng dẫn chuẩn bị trước khi chụp Cộng hưởng từ MRI 1.5 Tesla & Xét nghiệm máu",
+    category: "Cẩm Nang Sức Khỏe",
+    publishDate: "05/11/2026",
+    readTime: "Cẩm nang người bệnh",
+    summary: "Người bệnh cần nhịn ăn 8 tiếng trước khi xét nghiệm đường huyết, mỡ máu; tháo bỏ trang sức kim loại và thông báo cho kỹ thuật viên nếu có đặt máy tạo nhịp tim hoặc nẹp vít kim loại.",
+    author: "Khoa Chẩn Đoán Hình Ảnh",
+    img: "https://images.unsplash.com/photo-1530497610245-94d3c16cda28?auto=format&fit=crop&q=80&w=800",
+    isFeatured: false
+  },
+  {
+    id: "art-6",
+    title: "Phòng ngừa đột quỵ não và nhận biết sớm dấu hiệu giờ vàng (F.A.S.T)",
+    category: "Cẩm Nang Sức Khỏe",
+    publishDate: "01/11/2026",
+    readTime: "Cẩm nang y khoa",
+    summary: "Kiểm soát huyết áp định kỳ, nhận biết méo miệng, yếu liệt tay chân, nói khó và đưa ngay đến Khoa Cấp cứu Bệnh viện Quân y 7A (028 3923 7801) trong khung giờ vàng 3–4,5 giờ đầu.",
+    author: "Khoa Nội Thần Kinh (A3)",
+    img: "https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&q=80&w=800",
+    isFeatured: false
   }
 ];
 

@@ -16,6 +16,9 @@ import {
 } from 'lucide-react';
 import { getSpecialties, saveSpecialties } from '../utils/hospitalStore';
 import { apiRequest } from '../services/api';
+import Pagination from '../components/Pagination';
+
+const PAGE_SIZE = 6;
 
 const ICON_MAP = {
   Bone: Bone,
@@ -31,6 +34,7 @@ export default function SpecialtiesPage({ onSelectSpecialty }) {
   const [SPECIALTIES, setSpecialties] = useState(() => getSpecialties());
   const [activeGroup, setActiveGroup] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
   const navigate = useNavigate();
 
   // Đồng bộ danh mục chuyên khoa từ Backend API nếu đang chạy
@@ -96,6 +100,20 @@ export default function SpecialtiesPage({ onSelectSpecialty }) {
       return matchGroup && matchSearch;
     });
   }, [categorized, activeGroup, searchTerm]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeGroup, searchTerm]);
+
+  const paginated = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, currentPage]);
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 240, behavior: 'smooth' });
+  };
 
   const handleBookSpec = (spec) => {
     if (onSelectSpecialty) {
@@ -203,50 +221,60 @@ export default function SpecialtiesPage({ onSelectSpecialty }) {
             </button>
           </div>
         ) : (
-          <div className="hosp-specialties-grid">
-            {filtered.map((spec) => {
-              const IconComponent = ICON_MAP[spec.icon] || Stethoscope;
-              return (
-                <div key={spec.id} className="hosp-spec-card">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-                    <div className="hosp-spec-icon">
-                      <IconComponent size={24} />
+          <>
+            <div className="hosp-specialties-grid">
+              {paginated.map((spec) => {
+                const IconComponent = ICON_MAP[spec.icon] || Stethoscope;
+                return (
+                  <div key={spec.id} className="hosp-spec-card">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
+                      <div className="hosp-spec-icon">
+                        <IconComponent size={24} />
+                      </div>
+                      <span className="hosp-spec-badge">{spec.tag}</span>
                     </div>
-                    <span className="hosp-spec-badge">{spec.tag}</span>
-                  </div>
 
-                  <h3>{spec.name}</h3>
-                  <div className="hosp-spec-lead">Trưởng khoa: {spec.lead}</div>
-                  <p className="hosp-spec-desc">{spec.desc}</p>
+                    <h3>{spec.name}</h3>
+                    <div className="hosp-spec-lead">Trưởng khoa: {spec.lead}</div>
+                    <p className="hosp-spec-desc">{spec.desc}</p>
 
-                  <div style={{ marginBottom: '14px' }}>
-                    <span style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--portal-navy)', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
-                      Kỹ thuật chuyên sâu:
-                    </span>
-                    <div className="hosp-proc-tags">
-                      {spec.procedures.map((proc, i) => (
-                        <span key={i} className="hosp-proc-pill">{proc}</span>
-                      ))}
+                    <div style={{ marginBottom: '14px' }}>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--portal-navy)', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
+                        Kỹ thuật chuyên sâu:
+                      </span>
+                      <div className="hosp-proc-tags">
+                        {spec.procedures.map((proc, i) => (
+                          <span key={i} className="hosp-proc-pill">{proc}</span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="hosp-spec-footer">
+                      <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 700 }}>
+                        {spec.doctorCount} Bác sĩ biên chế
+                      </span>
+                      <button 
+                        type="button" 
+                        onClick={() => handleBookSpec(spec)}
+                        className="btn-portal-book-spec"
+                      >
+                        <Calendar size={13} />
+                        <span>Đặt khám khoa này</span>
+                      </button>
                     </div>
                   </div>
+                );
+              })}
+            </div>
 
-                  <div className="hosp-spec-footer">
-                    <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 700 }}>
-                      {spec.doctorCount} Bác sĩ biên chế
-                    </span>
-                    <button 
-                      type="button" 
-                      onClick={() => handleBookSpec(spec)}
-                      className="btn-portal-book-spec"
-                    >
-                      <Calendar size={13} />
-                      <span>Đặt khám khoa này</span>
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+            <Pagination
+              currentPage={currentPage}
+              totalItems={filtered.length}
+              pageSize={PAGE_SIZE}
+              onPageChange={handlePageChange}
+              itemLabel="chuyên khoa"
+            />
+          </>
         )}
 
         {/* 5. CALLOUT BOX */}
