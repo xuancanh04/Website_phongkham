@@ -255,3 +255,51 @@ model Notification {
   @@map("notifications")
 }
 
+// ============================================================================
+// T07.01 - T07.04 - CHATBOT AI & RAG KNOWLEDGE BASE (PGVECTOR)
+// ============================================================================
+
+enum DocumentStatus {
+  PROCESSING
+  READY
+  FAILED
+}
+
+model KnowledgeDocument {
+  id           String           @id @default(uuid())
+  title        String
+  fileName     String           @map("file_name")
+  mimeType     String           @map("mime_type")
+  fileSize     Int              @map("file_size")
+  category     String           @default("GENERAL")
+  status       DocumentStatus   @default(READY)
+  chunkCount   Int              @default(0) @map("chunk_count")
+  errorMessage String?          @map("error_message")
+  createdById  String?          @map("created_by_id")
+  createdAt    DateTime         @default(now()) @map("created_at")
+  updatedAt    DateTime         @updatedAt @map("updated_at")
+
+  chunks KnowledgeChunk[]
+
+  @@index([category, status])
+  @@index([createdAt])
+  @@map("knowledge_documents")
+}
+
+model KnowledgeChunk {
+  id         String   @id @default(uuid())
+  documentId String   @map("document_id")
+  chunkIndex Int      @map("chunk_index")
+  content    String
+  tokenCount Int      @default(0) @map("token_count")
+  embedding  Float[]
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  document KnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, chunkIndex])
+  @@index([documentId])
+  @@map("knowledge_chunks")
+}
+

@@ -1,0 +1,66 @@
+{
+  "info": {
+    "name": "BVQY7A - Week 7 RAG Chatbot Backend",
+    "_postman_id": "b7a7e077-7707-4707-9707-000000000007",
+    "description": "Bộ kiểm thử API Chatbot AI (RAG + pgvector) Tuần 7 - Bệnh Viện Quân Y 7A",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
+    { "key": "adminToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. RAG Status (pgvector & doc count)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/rag/status"
+      }
+    },
+    {
+      "name": "2. Seed Default 6 Hospital Docs (ADMIN)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": "{{baseUrl}}/rag/seed-defaults"
+      }
+    },
+    {
+      "name": "3. List Knowledge Documents",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/rag/documents"
+      }
+    },
+    {
+      "name": "4. Chat RAG - Quy trình BHYT & Gợi ý chuyên khoa",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"Tôi bị đau tức ngực muốn đi khám BHYT tại Bệnh viện Quân y 7A cần mang giấy tờ gì và khám khoa nào?\",\n  \"topK\": 4\n}"
+        },
+        "url": "{{baseUrl}}/rag/chat"
+      }
+    },
+    {
+      "name": "5. Chat RAG - Chuẩn bị xét nghiệm máu",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"Trước khi xét nghiệm máu và siêu âm bụng có cần nhịn ăn không?\",\n  \"topK\": 4\n}"
+        },
+        "url": "{{baseUrl}}/rag/chat"
+      }
+    }
+  ]
+}
