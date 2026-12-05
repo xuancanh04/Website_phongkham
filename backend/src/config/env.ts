@@ -16,5 +16,11 @@ export const env = {
   smtpPort: Number(process.env.SMTP_PORT || 587),
   smtpUser: process.env.SMTP_USER || '',
   smtpPass: process.env.SMTP_PASS || '',
-  smtpFrom: process.env.SMTP_FROM || '"Bệnh Viện Quân Y 7A" <no-reply@bvquany7a.vn>'
+  smtpFrom: process.env.SMTP_FROM || '"Bệnh Viện Quân Y 7A" <no-reply@bvquany7a.vn>',
+  geminiApiKey: process.env.GEMINI_API_KEY || '',
+  geminiChatModel: process.env.GEMINI_CHAT_MODEL || 'gemini-2.0-flash',
+  geminiEmbedModel: process.env.GEMINI_EMBED_MODEL || 'text-embedding-004',
+  openaiApiKey: process.env.OPENAI_API_KEY || '',
+  openaiChatModel: process.env.OPENAI_CHAT_MODEL || 'gpt-4o-mini',
+  openaiEmbedModel: process.env.OPENAI_EMBED_MODEL || 'text-embedding-3-small'
 };
