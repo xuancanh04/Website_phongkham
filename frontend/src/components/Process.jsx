@@ -32,10 +32,6 @@ export default function Process() {
     <section className="portal-section bg-surface" id="process">
       <div className="container">
         <div className="portal-section-head">
-          <div className="portal-tag-pill">
-            <ClipboardCheck size={14} />
-            <span>QUY TRÌNH TIẾP ĐÓN CHUẨN MỰC QUÂN Y</span>
-          </div>
           <h2 className="portal-head-h2">4 Bước Khám Chữa Bệnh Nhanh Chóng — Chu Đáo</h2>
           <p className="portal-head-desc">
             Mô hình tiếp đón và khám bệnh khép kín, ứng dụng quản lý số hóa thông tin giúp tiết kiệm tối đa thời gian chờ đợi 

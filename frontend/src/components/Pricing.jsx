@@ -1,4 +1,4 @@
-import { Check, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Check, ArrowRight } from 'lucide-react';
 import { PRICING_PACKAGES } from '../data/clinicData';
 
 export default function Pricing({ onSelectPackage }) {
@@ -6,10 +6,6 @@ export default function Pricing({ onSelectPackage }) {
     <section className="portal-section bg-surface" id="pricing">
       <div className="container">
         <div className="portal-section-head">
-          <div className="portal-tag-pill">
-            <ShieldCheck size={14} />
-            <span>THÔNG TUYẾN BHYT & CÔNG KHAI VIỆN PHÍ</span>
-          </div>
           <h2 className="portal-head-h2">Bảng Giá Các Gói Khám & Tầm Soát Sức Khỏe</h2>
           <p className="portal-head-desc">
             Chi phí được niêm yết công khai theo quy định của Bộ Quốc Phòng và Bộ Y Tế. Người có thẻ BHYT toàn quốc 
