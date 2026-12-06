@@ -38,20 +38,26 @@ export default function Hero({ onQuickSelectBooking }) {
 
   return (
     <section className="editorial-hero-wrap" id="about">
-      {/* 1. FULL-BLEED INSTITUTIONAL STAGE */}
+      {/* 1. FULL-BLEED HOSPITAL PHOTO STAGE */}
       <div className="editorial-hero-stage">
-        <div className="container editorial-hero-inner">
-          <h1 className="editorial-hero-title">
-            Y đức chuẩn mực, kỹ thuật chuyên sâu
-          </h1>
-          <p className="editorial-hero-lead">
-            Bệnh viện Đa khoa Hạng I tuyến cuối Quân khu 7, tiếp nhận khám chữa bệnh BHYT thông tuyến toàn quốc và cấp cứu 24/7.
-          </p>
-          <div className="editorial-hero-action">
-            <Link to="/dat-lich" className="btn-editorial-primary">
-              <Calendar size={18} />
-              <span>Đăng ký lịch khám trực tuyến</span>
-            </Link>
+        <div className="container">
+          <div className="editorial-hero-inner">
+            <h1 className="editorial-hero-title">
+              Y đức chuẩn mực, kỹ thuật chuyên sâu
+            </h1>
+            <p className="editorial-hero-lead">
+              Bệnh viện Đa khoa Hạng I tuyến cuối Quân khu 7, tiếp nhận khám chữa bệnh BHYT thông tuyến toàn quốc và cấp cứu 24/7.
+            </p>
+            <div className="editorial-hero-action">
+              <Link to="/dat-lich" className="btn-editorial-primary">
+                <Calendar size={18} />
+                <span>Đăng ký lịch khám trực tuyến</span>
+              </Link>
+              <Link to="/chuyen-khoa" className="btn-editorial-secondary">
+                <span>Xem chuyên khoa</span>
+                <ArrowRight size={16} />
+              </Link>
+            </div>
           </div>
         </div>
       </div>

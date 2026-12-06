@@ -21,6 +21,29 @@ export default function Advantages() {
           </p>
         </div>
 
+        <div className="hospital-facility-showcase">
+          <figure className="hospital-photo-card primary">
+            <img
+              src="/images/hospital-reception-care.jpg"
+              alt="Khu vực tiếp đón và hướng dẫn người bệnh tại Bệnh viện Quân y 7A"
+            />
+            <figcaption>
+              <strong>Khu Tiếp đón & Khám bệnh BHYT</strong>
+              <span>Tiếp nhận thông tuyến toàn quốc, quy trình hướng dẫn tận tình</span>
+            </figcaption>
+          </figure>
+          <figure className="hospital-photo-card">
+            <img
+              src="/images/hospital-mri-lab.jpg"
+              alt="Hệ thống chẩn đoán hình ảnh MRI hiện đại tại Bệnh viện Quân y 7A"
+            />
+            <figcaption>
+              <strong>Trung tâm Chẩn đoán Hình ảnh</strong>
+              <span>MRI 1.5 Tesla, CT-Scanner đa lát cắt & xét nghiệm đồng bộ</span>
+            </figcaption>
+          </figure>
+        </div>
+
         <div className="portal-adv-grid">
           {CLINIC_ADVANTAGES.map((item) => {
             const Icon = ICON_MAP[item.icon] || Award;

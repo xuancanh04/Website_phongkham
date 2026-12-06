@@ -26,10 +26,6 @@ export default function ContactSection() {
     <section className="portal-section" id="contact">
       <div className="container">
         <div className="portal-section-head">
-          <div className="portal-tag-pill">
-            <MapPin size={14} />
-            <span>LIÊN HỆ & CHỈ DẪN ĐỊA LÝ</span>
-          </div>
           <h2 className="portal-head-h2">Thông Tin Trực Ban & Chỉ Dẫn Đường Đến Bệnh Viện</h2>
           <p className="portal-head-desc">
             Bệnh Viện Quân Y 7A tọa lạc ngay trung tâm Quận 5, TP.HCM. Hệ thống trực ban tác chiến, 
