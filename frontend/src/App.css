@@ -5228,6 +5228,129 @@ textarea.hosp-input {
   }
 }
 
+/* Compact 4-column hospital utility strip */
+.hospital-utility-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background-color: #ffffff;
+  border: 1px solid var(--border-slate);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.utility-strip-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-right: 1px solid var(--border-slate);
+  transition: background-color 160ms ease;
+}
+
+.utility-strip-item:last-child {
+  border-right: none;
+}
+
+.utility-strip-item:hover {
+  background-color: #f8fafc;
+}
+
+.utility-strip-item.emergency {
+  background-color: #fffafa;
+}
+
+.utility-strip-item.emergency:hover {
+  background-color: #fef2f2;
+}
+
+.utility-strip-item strong {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--portal-navy-deep);
+  line-height: 1.3;
+}
+
+.utility-strip-item.emergency strong {
+  color: var(--portal-red);
+}
+
+.utility-strip-item span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.utility-arrow {
+  margin-left: auto;
+  color: var(--text-light);
+  flex-shrink: 0;
+}
+
+/* Structured 2-column institutional facts list (replaces AI 4-icon card grid) */
+.hospital-facts-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-top: 1px solid var(--border-slate);
+  border-left: 1px solid var(--border-slate);
+  background-color: #ffffff;
+}
+
+.hospital-fact-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 22px;
+  border-right: 1px solid var(--border-slate);
+  border-bottom: 1px solid var(--border-slate);
+}
+
+.hospital-fact-num {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--portal-navy);
+  background-color: var(--portal-navy-light);
+  border: 1px solid var(--portal-navy-border);
+  padding: 4px 9px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.hospital-fact-title {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--portal-navy-deep);
+  margin: 0 0 6px 0;
+}
+
+.hospital-fact-desc {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin: 0;
+}
+
+@media (max-width: 1024px) {
+  .hospital-utility-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .utility-strip-item {
+    border-bottom: 1px solid var(--border-slate);
+  }
+}
+
+@media (max-width: 640px) {
+  .hospital-utility-strip,
+  .hospital-facts-list {
+    grid-template-columns: 1fr;
+  }
+  .utility-strip-item {
+    border-right: none;
+  }
+}
+
 .editorial-workbench-float {
   margin-top: -48px;
   position: relative;

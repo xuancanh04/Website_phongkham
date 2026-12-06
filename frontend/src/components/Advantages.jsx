@@ -1,12 +1,4 @@
-import { Award, Users, Cpu, ShieldCheck } from 'lucide-react';
 import { CLINIC_ADVANTAGES } from '../data/clinicData';
-
-const ICON_MAP = {
-  Award: Award,
-  Users: Users,
-  Cpu: Cpu,
-  ShieldCheck: ShieldCheck
-};
 
 export default function Advantages() {
   return (
@@ -44,19 +36,16 @@ export default function Advantages() {
           </figure>
         </div>
 
-        <div className="portal-adv-grid">
-          {CLINIC_ADVANTAGES.map((item) => {
-            const Icon = ICON_MAP[item.icon] || Award;
-            return (
-              <div key={item.id} className="portal-adv-card">
-                <div className="adv-icon-box" style={{ marginBottom: '14px' }}>
-                  <Icon size={22} />
-                </div>
-                <h3 className="adv-card-title">{item.title}</h3>
-                <p className="adv-card-desc">{item.desc}</p>
+        <div className="hospital-facts-list">
+          {CLINIC_ADVANTAGES.map((item, idx) => (
+            <div key={item.id} className="hospital-fact-row">
+              <div className="hospital-fact-num">0{idx + 1}</div>
+              <div>
+                <h3 className="hospital-fact-title">{item.title}</h3>
+                <p className="hospital-fact-desc">{item.desc}</p>
               </div>
-            );
-          })}
+            </div>
+          ))}
         </div>
       </div>
     </section>
