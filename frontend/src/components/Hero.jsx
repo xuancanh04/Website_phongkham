@@ -5,12 +5,9 @@ import {
   Users,
   Search,
   Stethoscope,
-  FileText,
-  HeartPulse,
   ArrowRight,
   CreditCard,
-  Ambulance,
-  ShieldCheck
+  Ambulance
 } from 'lucide-react';
 import { CLINIC_INFO, SPECIALTIES, DOCTORS } from '../data/clinicData';
 
@@ -38,20 +35,26 @@ export default function Hero({ onQuickSelectBooking }) {
 
   return (
     <section className="editorial-hero-wrap" id="about">
-      {/* 1. FULL-BLEED INSTITUTIONAL STAGE */}
+      {/* 1. FULL-BLEED HOSPITAL PHOTO STAGE */}
       <div className="editorial-hero-stage">
-        <div className="container editorial-hero-inner">
-          <h1 className="editorial-hero-title">
-            Y đức chuẩn mực, kỹ thuật chuyên sâu
-          </h1>
-          <p className="editorial-hero-lead">
-            Bệnh viện Đa khoa Hạng I tuyến cuối Quân khu 7, tiếp nhận khám chữa bệnh BHYT thông tuyến toàn quốc và cấp cứu 24/7.
-          </p>
-          <div className="editorial-hero-action">
-            <Link to="/dat-lich" className="btn-editorial-primary">
-              <Calendar size={18} />
-              <span>Đăng ký lịch khám trực tuyến</span>
-            </Link>
+        <div className="container">
+          <div className="editorial-hero-inner">
+            <h1 className="editorial-hero-title">
+              Y đức chuẩn mực, kỹ thuật chuyên sâu
+            </h1>
+            <p className="editorial-hero-lead">
+              Bệnh viện Đa khoa Hạng I tuyến cuối Quân khu 7, tiếp nhận khám chữa bệnh BHYT thông tuyến toàn quốc và cấp cứu 24/7.
+            </p>
+            <div className="editorial-hero-action">
+              <Link to="/dat-lich" className="btn-editorial-primary">
+                <Calendar size={18} />
+                <span>Đăng ký lịch khám trực tuyến</span>
+              </Link>
+              <Link to="/chuyen-khoa" className="btn-editorial-secondary">
+                <span>Xem chuyên khoa</span>
+                <ArrowRight size={16} />
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -128,73 +131,42 @@ export default function Hero({ onQuickSelectBooking }) {
           </form>
         </div>
 
-        {/* 3. CLEAN 6-TILE QUICK ACCESS DIRECTORY */}
-        <div className="editorial-quick-grid">
-          <Link to="/dat-lich" className="editorial-quick-tile">
-            <div className="quick-icon-wrap bg-green-icon">
-              <Calendar size={20} />
+        {/* 3. COMPACT HOSPITAL UTILITY STRIP */}
+        <div className="hospital-utility-strip">
+          <Link to="/dat-lich" className="utility-strip-item">
+            <Calendar size={18} className="text-military" />
+            <div>
+              <strong>Đặt lịch khám BHYT</strong>
+              <span>Chọn ngày & khung giờ khám</span>
             </div>
-            <div className="quick-info">
-              <h4>Đặt lịch khám bệnh</h4>
-              <p>Chọn chuyên khoa, bác sĩ và khung giờ trống trực tuyến.</p>
-              <span className="quick-link-act">Đăng ký ngay <ArrowRight size={13} /></span>
-            </div>
+            <ArrowRight size={15} className="utility-arrow" />
           </Link>
 
-          <Link to="/tai-khoan" className="editorial-quick-tile">
-            <div className="quick-icon-wrap bg-teal-icon">
-              <FileText size={20} />
+          <Link to="/chuyen-khoa" className="utility-strip-item">
+            <Stethoscope size={18} className="text-military" />
+            <div>
+              <strong>Danh mục chuyên khoa</strong>
+              <span>Nội, Ngoại, Chấn thương, Cấp cứu</span>
             </div>
-            <div className="quick-info">
-              <h4>Hồ sơ & Phiếu khám QR</h4>
-              <p>Quản lý lịch hẹn cá nhân, xem mã QR Check-in điện tử.</p>
-              <span className="quick-link-act">Xem hồ sơ <ArrowRight size={13} /></span>
-            </div>
+            <ArrowRight size={15} className="utility-arrow" />
           </Link>
 
-          <Link to="/bang-gia" className="editorial-quick-tile">
-            <div className="quick-icon-wrap bg-green-icon">
-              <ShieldCheck size={20} />
+          <Link to="/bang-gia" className="utility-strip-item">
+            <CreditCard size={18} className="text-military" />
+            <div>
+              <strong>Bảng giá & BHYT</strong>
+              <span>Thông tuyến 100% đúng quy định</span>
             </div>
-            <div className="quick-info">
-              <h4>Khám BHYT thông tuyến</h4>
-              <p>Thanh toán 100% quyền lợi đúng tuyến cho mọi thẻ toàn quốc.</p>
-              <span className="quick-link-act">Tính quyền lợi <ArrowRight size={13} /></span>
-            </div>
+            <ArrowRight size={15} className="utility-arrow" />
           </Link>
 
-          <a href={`tel:${CLINIC_INFO.emergencyPhone}`} className="editorial-quick-tile highlight-emergency">
-            <div className="quick-icon-wrap bg-red-icon">
-              <Ambulance size={20} />
-            </div>
-            <div className="quick-info">
-              <h4>Trực ban Cấp cứu 24/7</h4>
-              <p>Tiếp nhận đa chấn thương, đột quỵ và xe cấp cứu ngoại viện.</p>
-              <span className="quick-link-act text-danger">Gọi ngay: {CLINIC_INFO.emergencyPhone}</span>
+          <a href={`tel:${CLINIC_INFO.emergencyPhone}`} className="utility-strip-item emergency">
+            <Ambulance size={18} className="text-danger" />
+            <div>
+              <strong>Cấp cứu 24/7: {CLINIC_INFO.emergencyPhone}</strong>
+              <span>466 Nguyễn Trãi, P.8, Q.5, TP.HCM</span>
             </div>
           </a>
-
-          <Link to="/chuyen-khoa" className="editorial-quick-tile">
-            <div className="quick-icon-wrap bg-navy-icon">
-              <HeartPulse size={20} />
-            </div>
-            <div className="quick-info">
-              <h4>Chấn thương Chỉnh hình B1</h4>
-              <p>Bơm xi măng sinh học cột sống, thay khớp háng và khớp gối.</p>
-              <span className="quick-link-act">Xem chuyên khoa <ArrowRight size={13} /></span>
-            </div>
-          </Link>
-
-          <Link to="/bang-gia" className="editorial-quick-tile">
-            <div className="quick-icon-wrap bg-amber-icon">
-              <CreditCard size={20} />
-            </div>
-            <div className="quick-info">
-              <h4>Bảng giá viện phí công khai</h4>
-              <p>Minh bạch chi phí MRI 1.5T, CT 128 dãy và phẫu thuật nội soi.</p>
-              <span className="quick-link-act">Xem bảng giá <ArrowRight size={13} /></span>
-            </div>
-          </Link>
         </div>
       </div>
     </section>

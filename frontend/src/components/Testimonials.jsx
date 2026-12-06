@@ -1,4 +1,4 @@
-import { HeartHandshake, Mail, Calendar, MapPin, Building, Quote } from 'lucide-react';
+import { Mail, Calendar, MapPin, Building, Quote } from 'lucide-react';
 import { TESTIMONIALS } from '../data/clinicData';
 
 export default function Testimonials() {
@@ -6,10 +6,6 @@ export default function Testimonials() {
     <section className="portal-section bg-surface" id="testimonials">
       <div className="container">
         <div className="portal-section-head">
-          <div className="portal-tag-pill">
-            <HeartHandshake size={14} />
-            <span>NGHĨA TÌNH QUÂN DÂN</span>
-          </div>
           <h2 className="portal-head-h2">
             Góc Tri Ân & Thư Cảm Ơn Của Người Bệnh
           </h2>

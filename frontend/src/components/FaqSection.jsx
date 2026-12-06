@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { HelpCircle, ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { CLINIC_FAQS } from '../data/clinicData';
 
 export default function FaqSection() {
@@ -13,10 +13,6 @@ export default function FaqSection() {
     <section className="portal-section" id="faqs">
       <div className="container">
         <div className="portal-section-head">
-          <div className="portal-tag-pill">
-            <HelpCircle size={14} />
-            <span>HƯỚNG DẪN NGƯỜI BỆNH & CHÍNH SÁCH BHYT</span>
-          </div>
           <h2 className="portal-head-h2">Những Câu Hỏi Thường Gặp Về Khám Chữa Bệnh</h2>
           <p className="portal-head-desc">
             Giải đáp chi tiết các thắc mắc về quyền lợi hưởng BHYT thông tuyến, thủ tục nhập viện, 

@@ -1,4 +1,4 @@
-import { Newspaper, Calendar, User, ArrowRight, Bookmark } from 'lucide-react';
+import { Calendar, User, ArrowRight, Bookmark } from 'lucide-react';
 import { HEALTH_ARTICLES } from '../data/clinicData';
 
 export default function HealthNews() {
@@ -9,10 +9,6 @@ export default function HealthNews() {
     <section className="portal-section" id="news">
       <div className="container">
         <div className="portal-section-head">
-          <div className="portal-tag-pill">
-            <Newspaper size={14} />
-            <span>CỔNG THÔNG TIN Y KHOA & HOẠT ĐỘNG VIỆN</span>
-          </div>
           <h2 className="portal-head-h2">
             Tin Tức Hoạt Động & Tiến Bộ Kỹ Thuật Quân Y
           </h2>
