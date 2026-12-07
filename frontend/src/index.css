@@ -94,6 +94,14 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+button,
+a,
+select,
+input,
+textarea {
+  touch-action: manipulation;
+}
+
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-portal);
   color: var(--portal-navy-deep);
