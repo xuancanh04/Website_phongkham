@@ -1880,7 +1880,7 @@
 .hosp-float-btn.book {
   background: var(--portal-navy-deep);
   color: #ffffff;
-  border: 1px solid #1e3a8a;
+  border: 1px solid var(--portal-navy);
 }
 
 .hosp-float-btn:hover {
@@ -4853,41 +4853,37 @@ textarea.hosp-input {
 }
 
 @media (max-width: 768px) {
+  .hosp-site-app {
+    padding-bottom: 56px;
+  }
   .portal-topbar {
-    padding: 10px 0;
+    padding: 8px 0;
   }
   .portal-official-logo-img {
-    height: 44px;
+    height: 40px;
   }
-  .portal-brand-divider {
+  .portal-brand-divider,
+  .portal-sub-badges,
+  .portal-helplines {
     display: none;
   }
   .portal-main-name {
-    font-size: 1.18rem;
-  }
-  .portal-sub-badges {
-    flex-wrap: wrap;
-    row-gap: 2px;
+    font-size: 1.08rem;
   }
   .portal-right-stack {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    border-top: none;
+    padding-top: 0;
   }
   .portal-accessibility-widget {
-    justify-content: space-between;
-    flex-wrap: wrap;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
     gap: 6px;
   }
-  .portal-helplines {
-    width: 100%;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .helpline-divider {
-    display: none;
-  }
   .portal-nav-inner {
-    height: 46px;
+    height: 48px;
   }
   .search-text-desk,
   .nav-kbd,
@@ -4896,10 +4892,52 @@ textarea.hosp-input {
   }
   .btn-portal-lookup,
   .btn-portal-lookup-search {
+    min-width: 40px;
+    min-height: 36px;
+    padding: 0 10px;
+    justify-content: center;
+  }
+  .btn-portal-booking {
+    min-height: 36px;
+    padding: 0 12px;
+  }
+  .portal-mobile-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .portal-mobile-drawer a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 10px 4px;
+    border-bottom: 1px solid var(--border-light);
+    font-weight: 600;
+  }
+  .hosp-floating-cockpit {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.14);
+  }
+  .hosp-float-btn {
+    height: 50px;
+    border-radius: 0;
+    justify-content: center;
+    box-shadow: none;
+    font-size: 0.85rem;
     padding: 0 10px;
   }
+  .hosp-float-btn:hover {
+    transform: none;
+  }
   .page-header-title {
-    font-size: 1.55rem;
+    font-size: 1.45rem;
   }
   .portal-bhyt-notice-box {
     flex-direction: column;
@@ -4914,6 +4952,64 @@ textarea.hosp-input {
 }
 
 @media (max-width: 640px) {
+  .portal-section {
+    padding: 38px 0;
+  }
+  .portal-section-head {
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+  }
+  .portal-head-h2 {
+    font-size: 1.32rem;
+    padding-left: 10px;
+  }
+  .editorial-hero-stage {
+    padding: 40px 0 62px 0;
+    background-image: linear-gradient(
+        180deg,
+        rgba(16, 56, 37, 0.88) 0%,
+        rgba(16, 56, 37, 0.72) 100%
+      ),
+      url('/images/hero-hospital-7a.jpg');
+  }
+  .editorial-hero-title {
+    font-size: 1.85rem;
+  }
+  .editorial-hero-lead {
+    font-size: 0.94rem;
+    margin-bottom: 20px;
+  }
+  .editorial-hero-action {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .btn-editorial-primary,
+  .btn-editorial-secondary {
+    justify-content: center;
+    min-height: 44px;
+    width: 100%;
+  }
+  .editorial-workbench-float {
+    margin-top: -28px;
+    margin-bottom: 20px;
+  }
+  .portal-searchbar-card {
+    padding: 16px;
+  }
+  .searchbar-input-box select,
+  .searchbar-input-box input,
+  .hosp-input,
+  .btn-portal-search-submit {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .hospital-photo-card img {
+    height: 190px;
+  }
+  .hospital-fact-row {
+    padding: 14px 16px;
+    gap: 12px;
+  }
   .hosp-specialties-grid,
   .hosp-doctors-grid,
   .hosp-pricing-deck,
@@ -4922,11 +5018,15 @@ textarea.hosp-input {
   .booking-form-fields-grid,
   .hosp-proc-grid,
   .portal-searchbar-grid,
-  .portal-metrics-grid {
+  .portal-metrics-grid,
+  .hosp-equip-grid,
+  .hosp-contact-grid,
+  .portal-letters-grid,
+  .portal-news-layout {
     grid-template-columns: 1fr;
   }
   .hosp-form-pane {
-    padding: 18px;
+    padding: 16px;
   }
   .doc-modal-hero {
     flex-direction: column;
@@ -4937,8 +5037,8 @@ textarea.hosp-input {
     flex-wrap: wrap;
   }
   .notif-dropdown {
-    right: -40px;
-    width: 300px;
+    right: -12px;
+    width: min(300px, calc(100vw - 24px));
   }
   .mobile-action-group {
     flex-wrap: wrap;
