@@ -31,7 +31,8 @@ import {
   Stethoscope,
   QrCode,
   BellRing,
-  DoorOpen
+  DoorOpen,
+  Database
 } from 'lucide-react';
 import { CLINIC_INFO, TIME_SLOTS } from '../data/clinicData';
 import {
@@ -54,6 +55,7 @@ import {
   DUTY_LABELS
 } from '../services/api';
 import Pagination from '../components/Pagination';
+import AdminRagPanel from '../components/AdminRagPanel';
 
 const APPT_PAGE_SIZE = 8;
 
@@ -791,7 +793,8 @@ export default function AdminPage() {
     { id: 'doctors', label: 'Đội ngũ Bác sĩ', icon: UserCheck, count: doctors.length },
     { id: 'specialties', label: 'Chuyên khoa & Phòng', icon: Building2, count: specialties.length },
     { id: 'articles', label: 'Tin tức & Thông báo', icon: Newspaper, count: articles.length },
-    { id: 'inquiries', label: 'Yêu cầu Tư vấn', icon: MessageSquare, badge: stats.unreadInquiries }
+    { id: 'inquiries', label: 'Yêu cầu Tư vấn', icon: MessageSquare, badge: stats.unreadInquiries },
+    { id: 'rag', label: 'Kho tri thức AI (RAG)', icon: Database }
   ];
 
   const activeNavTitle = navItems.find((n) => n.id === activeTab)?.label || 'Quản trị';
@@ -1407,6 +1410,8 @@ export default function AdminPage() {
               </div>
             </div>
           )}
+
+          {activeTab === 'rag' && <AdminRagPanel showToast={showToast} />}
         </div>
       </div>
 
