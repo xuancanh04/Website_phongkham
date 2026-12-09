@@ -5046,6 +5046,411 @@ textarea.hosp-input {
 }
 
 /* ==========================================================================
+   WEEK 8: AI RAG CHATBOT WIDGET & ADMIN KNOWLEDGE BASE (T08.01 - T08.04)
+   ========================================================================== */
+
+.rag-chat-launcher {
+  position: fixed;
+  bottom: 116px;
+  right: 20px;
+  z-index: 998;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background-color: var(--portal-navy);
+  color: #ffffff;
+  border: 1px solid var(--portal-navy-dark);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(16, 56, 37, 0.28);
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+
+.rag-chat-launcher:hover {
+  background-color: var(--portal-navy-deep);
+  transform: translateY(-2px);
+}
+
+.rag-chat-window {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1050;
+  width: 390px;
+  max-width: calc(100vw - 24px);
+  height: 560px;
+  max-height: calc(100vh - 40px);
+  background-color: #ffffff;
+  border: 1px solid var(--border-slate);
+  border-radius: 12px;
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.rag-chat-header {
+  background-color: var(--portal-navy-deep);
+  color: #ffffff;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rag-chat-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rag-chat-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rag-chat-title-wrap strong {
+  display: block;
+  font-size: 0.88rem;
+  line-height: 1.25;
+}
+
+.rag-chat-title-wrap span {
+  display: block;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.rag-chat-close {
+  background: none;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+}
+
+.rag-chat-close:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.rag-chat-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  background-color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rag-msg-row {
+  display: flex;
+}
+
+.rag-msg-row.user {
+  justify-content: flex-end;
+}
+
+.rag-msg-bubble {
+  max-width: 90%;
+  padding: 10px 13px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.rag-msg-bubble.user {
+  background-color: var(--portal-navy);
+  color: #ffffff;
+  border-bottom-right-radius: 2px;
+}
+
+.rag-msg-bubble.assistant {
+  background-color: #ffffff;
+  color: var(--text-dark);
+  border: 1px solid var(--border-slate);
+  border-bottom-left-radius: 2px;
+}
+
+.rag-msg-text {
+  white-space: pre-wrap;
+}
+
+.rag-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+}
+
+.rag-actionable-box {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rag-actionable-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--portal-navy);
+  text-transform: uppercase;
+}
+
+.rag-specialty-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background-color: var(--portal-navy-light);
+  border: 1px solid var(--portal-navy-border);
+}
+
+.rag-specialty-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rag-specialty-info strong {
+  font-size: 0.82rem;
+  color: var(--portal-navy-deep);
+}
+
+.rag-specialty-info span {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.rag-doc-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--portal-navy) !important;
+  font-weight: 600;
+}
+
+.rag-book-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background-color: var(--portal-red);
+  color: #ffffff;
+  border: none;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.rag-book-btn:hover {
+  background-color: var(--portal-red-dark);
+}
+
+.rag-citations-box {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-slate);
+}
+
+.rag-citations-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.rag-citation-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rag-cite-chip {
+  text-align: left;
+  background-color: #f1f5f9;
+  border: 1px solid var(--border-slate);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--portal-navy-deep);
+  cursor: pointer;
+}
+
+.rag-cite-chip.active {
+  background-color: var(--portal-navy-light);
+  border-color: var(--portal-navy);
+}
+
+.rag-cite-snippet {
+  margin-top: 4px;
+  padding: 8px;
+  background-color: #f8fafc;
+  border-left: 3px solid var(--portal-navy);
+  font-size: 0.75rem;
+  color: var(--text-dark);
+  border-radius: 4px;
+}
+
+.rag-cite-file {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.rag-disclaimer-bar {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background-color: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  font-size: 0.71rem;
+  line-height: 1.4;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.rag-disclaimer-bar svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.rag-quick-prompts {
+  padding: 8px 12px;
+  background-color: #ffffff;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rag-quick-prompts button {
+  background-color: #f1f5f9;
+  border: 1px solid var(--border-slate);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 0.74rem;
+  color: var(--portal-navy-deep);
+  cursor: pointer;
+}
+
+.rag-quick-prompts button:hover {
+  background-color: var(--portal-navy-light);
+  border-color: var(--portal-navy);
+}
+
+.rag-chat-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background-color: #ffffff;
+  border-top: 1px solid var(--border-slate);
+}
+
+.rag-chat-footer input {
+  flex: 1;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border-slate);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+
+.rag-chat-footer button {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background-color: var(--portal-navy);
+  color: #ffffff;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.rag-chat-footer button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rag-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.rag-admin-test-result {
+  margin-top: 12px;
+  padding: 14px;
+  background-color: #f8fafc;
+  border: 1px solid var(--border-slate);
+  border-left: 4px solid var(--portal-navy);
+  border-radius: 8px;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 768px) {
+  .rag-chat-launcher {
+    bottom: 62px;
+    right: 12px;
+    height: 40px;
+    padding: 0 14px;
+  }
+  .rag-chat-window {
+    inset: 0;
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+  .rag-chat-footer input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .rag-chat-footer button {
+    width: 44px;
+    height: 44px;
+  }
+  .rag-admin-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
    MODERN UI POLISH & EXPLICIT PAGINATION BAR
    ========================================================================== */
 

@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import Header from './components/Header';
 import Footer from './components/Footer';
 import FloatingActions from './components/FloatingActions';
+import ChatbotWidget from './components/ChatbotWidget';
 import LookupModal from './components/LookupModal';
 import OmniSearchModal from './components/OmniSearchModal';
 import ScrollToTop from './components/ScrollToTop';
@@ -140,6 +141,9 @@ function AppRoutes() {
 
       {/* Floating Quick Action Bar */}
       <FloatingActions />
+
+      {/* AI RAG Patient Assistant (T08.01 - T08.02) */}
+      <ChatbotWidget onBookSuggestion={setBookingDraft} />
 
       {/* Appointment Lookup Modal */}
       <LookupModal 
