@@ -76,6 +76,38 @@ export async function apiRequest(path, { method = 'GET', body, token, role = 'PA
   }
 }
 
+export async function apiUploadFile(path, formData, { role = 'ADMIN', token } = {}) {
+  const authToken = token !== undefined ? token : getStoredToken(role);
+  const headers = {
+    ...(authToken ? { Authorization: `Bearer ${authToken}` } : {})
+  };
+
+  try {
+    const response = await fetch(`${API_BASE}${path}`, {
+      method: 'POST',
+      headers,
+      body: formData
+    });
+
+    const json = await response.json().catch(() => ({}));
+    return {
+      ok: response.ok && json.success !== false,
+      status: response.status,
+      data: json.data ?? null,
+      message: json.message || (response.ok ? 'Tải lên thành công' : 'Tải lên thất bại'),
+      networkError: false
+    };
+  } catch {
+    return {
+      ok: false,
+      status: 0,
+      data: null,
+      message: 'Không thể kết nối máy chủ Backend API',
+      networkError: true
+    };
+  }
+}
+
 export const STATUS_LABELS = {
   PENDING: 'Chờ duyệt',
   CONFIRMED: 'Đã xác nhận',
