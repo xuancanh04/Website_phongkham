@@ -4859,9 +4859,6 @@ textarea.hosp-input {
 }
 
 @media (max-width: 768px) {
-  .hosp-site-app {
-    padding-bottom: 56px;
-  }
   .portal-topbar {
     padding: 8px 0;
   }
@@ -4923,29 +4920,18 @@ textarea.hosp-input {
     font-weight: 600;
   }
   .hosp-floating-cockpit {
-    left: 0;
-    right: 0;
-    bottom: 0;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0;
-    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.14);
+    bottom: 16px;
+    right: 14px;
+    gap: 8px;
   }
   .hosp-float-btn {
-    width: 100%;
-    height: 50px;
-    border-radius: 0;
-    justify-content: center;
-    gap: 8px;
-    box-shadow: none;
-    font-size: 0.85rem;
-    padding: 0 10px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    padding: 0;
   }
   .float-btn-mobile-label {
-    display: inline;
-  }
-  .hosp-float-btn:hover {
-    transform: none;
+    display: none;
   }
   .page-header-title {
     font-size: 1.45rem;
@@ -5434,8 +5420,8 @@ textarea.hosp-input {
 
 @media (max-width: 768px) {
   .rag-chat-launcher {
-    bottom: 62px;
-    right: 12px;
+    bottom: 124px;
+    right: 14px;
     width: 46px;
     height: 46px;
     padding: 0;
