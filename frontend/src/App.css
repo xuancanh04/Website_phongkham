@@ -5548,7 +5548,7 @@ textarea.hosp-input {
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  height: 70px;
+  height: 78px;
 }
 
 .modern-brand {
@@ -5559,7 +5559,7 @@ textarea.hosp-input {
 }
 
 .modern-brand-logo {
-  height: 50px;
+  height: 62px;
   width: auto;
   object-fit: contain;
 }
@@ -5772,7 +5772,7 @@ textarea.hosp-input {
     height: 58px;
   }
   .modern-brand-logo {
-    height: 42px;
+    height: 48px;
   }
   .modern-brand-sep,
   .modern-brand-text span {
@@ -5857,7 +5857,7 @@ textarea.hosp-input {
 }
 
 .modern-footer-logo-wrap img {
-  height: 42px;
+  height: 52px;
   width: auto;
   object-fit: contain;
 }
