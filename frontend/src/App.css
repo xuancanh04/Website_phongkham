@@ -5451,6 +5451,305 @@ textarea.hosp-input {
 }
 
 /* ==========================================================================
+   MODERN 2026 HOSPITAL HEADER & REFINED SURFACES
+   ========================================================================== */
+
+.modern-site-header {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-slate);
+}
+
+.modern-utility-bar {
+  background-color: var(--portal-navy-deep);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.76rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.modern-utility-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 34px;
+  gap: 12px;
+}
+
+.modern-utility-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.utility-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+
+.utility-sep {
+  opacity: 0.45;
+}
+
+.utility-org {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.modern-utility-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.utility-phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+
+.utility-phone.emergency {
+  color: #fecaca;
+}
+
+.utility-auth-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.utility-auth-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #ffffff;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background-color: rgba(255, 255, 255, 0.1);
+  transition: background-color 150ms ease;
+}
+
+.utility-auth-link:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.modern-navbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 66px;
+}
+
+.modern-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex-shrink: 0;
+}
+
+.modern-brand-logo {
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+}
+
+.modern-brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.modern-brand-text strong {
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: var(--portal-navy-deep);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.modern-brand-text span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.modern-nav-menu {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 4px;
+}
+
+.modern-nav-menu a {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.modern-nav-menu a:hover {
+  background-color: #f1f5f9;
+  color: var(--portal-navy);
+}
+
+.modern-nav-menu a.active {
+  background-color: var(--portal-navy-light);
+  color: var(--portal-navy);
+  font-weight: 700;
+}
+
+.modern-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.modern-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background-color: #f8fafc;
+  border: 1px solid var(--border-slate);
+  color: var(--text-dark);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.modern-icon-btn:hover {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.modern-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background-color: var(--portal-navy);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(22, 91, 59, 0.22);
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.modern-cta-btn:hover {
+  background-color: var(--portal-navy-deep);
+  transform: translateY(-1px);
+}
+
+.modern-mobile-toggle {
+  color: var(--portal-navy-deep);
+}
+
+/* Modern floating utility strip & rounded institutional cards */
+.hospital-utility-strip {
+  gap: 12px;
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.utility-strip-item {
+  background-color: #ffffff;
+  border: 1px solid var(--border-slate);
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.utility-strip-item:last-child {
+  border-right: 1px solid var(--border-slate);
+}
+
+.utility-strip-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+.hospital-facts-list {
+  gap: 14px;
+  border: none;
+  background-color: transparent;
+}
+
+.hospital-fact-row {
+  background-color: #f8fafc;
+  border: 1px solid var(--border-slate);
+  border-radius: 12px;
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.hospital-fact-row:hover {
+  background-color: #ffffff;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+}
+
+@media (max-width: 1120px) {
+  .utility-org,
+  .utility-sep,
+  .modern-btn-label {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .modern-nav-menu {
+    display: none;
+  }
+  .modern-mobile-toggle {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 768px) {
+  .modern-utility-bar {
+    display: none;
+  }
+  .modern-navbar-inner {
+    height: 58px;
+  }
+  .modern-brand-logo {
+    height: 36px;
+  }
+  .modern-brand-text span {
+    display: none;
+  }
+  .modern-cta-btn {
+    display: none;
+  }
+}
+
+/* ==========================================================================
    MODERN UI POLISH & EXPLICIT PAGINATION BAR
    ========================================================================== */
 

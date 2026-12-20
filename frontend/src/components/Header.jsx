@@ -1,6 +1,18 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Phone, Clock, Calendar, Search, Menu, X, Bell, FileText, ShieldCheck, User, CheckCheck } from 'lucide-react';
+import {
+  Phone,
+  MapPin,
+  Calendar,
+  Search,
+  Menu,
+  X,
+  Bell,
+  FileText,
+  ShieldCheck,
+  User,
+  CheckCheck
+} from 'lucide-react';
 import { CLINIC_INFO } from '../data/clinicData';
 import { apiRequest, getStoredToken, getStoredUser } from '../services/api';
 
@@ -46,45 +58,34 @@ export default function Header({ onOpenLookup, onOpenSearch }) {
   };
 
   return (
-    <header className="hosp-portal-header">
-      {/* 1. TOP INSTITUTIONAL IDENTITY BAR */}
-      <div className="portal-topbar">
-        <div className="container portal-topbar-inner">
-          {/* Official Emblem & Title */}
-          <Link to="/" className="portal-brand-wrap">
-            <img 
-              src="/logo_7a_brand.png" 
-              alt="Logo Bệnh Viện Quân Y 7A - 7a Military Hospital" 
-              className="portal-official-logo-img"
-            />
-            <div className="portal-brand-divider"></div>
-            <div className="portal-title-block">
-              <div className="portal-parent-org">
-                CỤC HẬU CẦN QUÂN KHU 7
-              </div>
-              <h1 className="portal-main-name">
-                BỆNH VIỆN QUÂN Y 7A
-              </h1>
-              <div className="portal-sub-badges">
-                <span className="portal-rank-tag">BỆNH VIỆN ĐA KHOA HẠNG I</span>
-                <span className="portal-tag-dot">•</span>
-                <span className="portal-slogan-official">“Sự an toàn của người bệnh là ưu tiên hàng đầu của chúng tôi”</span>
-              </div>
-            </div>
-          </Link>
+    <header className="modern-site-header">
+      {/* 1. SLIM UTILITY BAR */}
+      <div className="modern-utility-bar">
+        <div className="container modern-utility-inner">
+          <div className="modern-utility-left">
+            <span className="utility-location">
+              <MapPin size={13} />
+              <span>466 Nguyễn Trãi, P.8, Q.5, TP.HCM</span>
+            </span>
+            <span className="utility-sep">•</span>
+            <span className="utility-org">Bệnh viện Đa khoa Hạng I Quân khu 7 · BHYT thông tuyến toàn quốc</span>
+          </div>
 
-          {/* Right Direct Medical Helplines & Account Utilities */}
-          <div className="portal-right-stack">
-            {/* Row 1: Account, Notifications & Admin */}
-            <div className="portal-accessibility-widget" role="group" aria-label="Tiện ích tài khoản">
-              <Link
-                to="/tai-khoan"
-                className="btn-topbar-patient"
-                title="Tài khoản bệnh nhân & Lịch hẹn cá nhân"
-              >
+          <div className="modern-utility-right">
+            <a href={`tel:${CLINIC_INFO.emergencyPhone}`} className="utility-phone emergency">
+              <Phone size={12} />
+              <span>Cấp cứu 24/7: <strong>{CLINIC_INFO.emergencyPhone}</strong></span>
+            </a>
+            <a href={`tel:${CLINIC_INFO.hotline}`} className="utility-phone">
+              <span>Tổng đài: <strong>{CLINIC_INFO.hotline}</strong></span>
+            </a>
+
+            <div className="utility-auth-group">
+              <Link to="/tai-khoan" className="utility-auth-link">
                 <User size={13} />
                 <span>{patientUser ? patientUser.fullName.split(' ').slice(-2).join(' ') : 'Tài khoản'}</span>
               </Link>
+
               {patientUser && (
                 <div className="notif-bell-wrap">
                   <button
@@ -93,7 +94,7 @@ export default function Header({ onOpenLookup, onOpenSearch }) {
                     onClick={() => setNotifOpen(!notifOpen)}
                     aria-label="Thông báo lịch khám"
                   >
-                    <Bell size={15} />
+                    <Bell size={14} />
                     {unreadCount > 0 && <span className="notif-badge-dot">{unreadCount}</span>}
                   </button>
                   {notifOpen && (
@@ -127,122 +128,98 @@ export default function Header({ onOpenLookup, onOpenSearch }) {
                   )}
                 </div>
               )}
-              <Link
-                to="/admin"
-                className="btn-topbar-admin"
-                title="Đăng nhập Cổng Quản Trị Nội Bộ Bệnh Viện Quân Y 7A"
-              >
+
+              <Link to="/admin" className="utility-auth-link admin">
                 <ShieldCheck size={13} />
                 <span>Quản trị</span>
               </Link>
-            </div>
-
-            {/* Row 2: Direct Medical Helplines */}
-            <div className="portal-helplines">
-              <div className="helpline-card emergency-helpline">
-                <div className="helpline-icon pulse-red">
-                  <Phone size={18} />
-                </div>
-                <div>
-                  <span className="helpline-label">TRỰC BAN CẤP CỨU 24/7</span>
-                  <a href={`tel:${CLINIC_INFO.emergencyPhone}`} className="helpline-num text-danger">
-                    {CLINIC_INFO.emergencyPhone}
-                  </a>
-                </div>
-              </div>
-
-              <div className="helpline-divider"></div>
-
-              <div className="helpline-card">
-                <div className="helpline-icon bg-navy-soft">
-                  <Clock size={18} />
-                </div>
-                <div>
-                  <span className="helpline-label">TỔNG ĐÀI ĐẶT KHÁM & BHYT</span>
-                  <a href={`tel:${CLINIC_INFO.hotline}`} className="helpline-num text-navy">
-                    {CLINIC_INFO.hotline}
-                  </a>
-                </div>
-              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* 2. MAIN NAVIGATION BAR (DEEP MILITARY NAVY) */}
-      <nav className="portal-navbar">
-        <div className="container portal-nav-inner">
-          <ul className="portal-menu">
-            <li className="portal-menu-item">
-              <NavLink to="/" end className={({ isActive }) => isActive ? 'active' : ''}>
+      {/* 2. MODERN CLEAN WHITE NAVBAR */}
+      <nav className="modern-navbar">
+        <div className="container modern-navbar-inner">
+          <Link to="/" className="modern-brand">
+            <img
+              src="/logo_7a_brand.png"
+              alt="Logo Bệnh viện Quân y 7A"
+              className="modern-brand-logo"
+            />
+            <div className="modern-brand-text">
+              <strong>Bệnh viện Quân y 7A</strong>
+              <span>Cục Hậu cần Quân khu 7</span>
+            </div>
+          </Link>
+
+          <ul className="modern-nav-menu">
+            <li>
+              <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}>
                 Trang chủ
               </NavLink>
             </li>
-            <li className="portal-menu-item">
-              <NavLink to="/chuyen-khoa" className={({ isActive }) => isActive ? 'active' : ''}>
+            <li>
+              <NavLink to="/chuyen-khoa" className={({ isActive }) => (isActive ? 'active' : '')}>
                 Chuyên khoa
               </NavLink>
             </li>
-            <li className="portal-menu-item">
-              <NavLink to="/bac-si" className={({ isActive }) => isActive ? 'active' : ''}>
-                Bác sĩ Quân Y
+            <li>
+              <NavLink to="/bac-si" className={({ isActive }) => (isActive ? 'active' : '')}>
+                Bác sĩ
               </NavLink>
             </li>
-            <li className="portal-menu-item">
-              <NavLink to="/bang-gia" className={({ isActive }) => isActive ? 'active' : ''}>
-                Bảng giá & BHYT
+            <li>
+              <NavLink to="/bang-gia" className={({ isActive }) => (isActive ? 'active' : '')}>
+                Bảng giá &amp; BHYT
               </NavLink>
             </li>
-            <li className="portal-menu-item">
-              <NavLink to="/tin-tuc" className={({ isActive }) => isActive ? 'active' : ''}>
-                Tin tức & Hoạt động
+            <li>
+              <NavLink to="/tin-tuc" className={({ isActive }) => (isActive ? 'active' : '')}>
+                Tin tức
               </NavLink>
             </li>
-            <li className="portal-menu-item">
-              <NavLink to="/lien-he" className={({ isActive }) => isActive ? 'active' : ''}>
+            <li>
+              <NavLink to="/lien-he" className={({ isActive }) => (isActive ? 'active' : '')}>
                 Liên hệ
               </NavLink>
             </li>
           </ul>
 
-          <div className="portal-nav-actions">
-            <button 
-              type="button" 
-              className="btn-portal-lookup-search"
+          <div className="modern-nav-actions">
+            <button
+              type="button"
+              className="modern-icon-btn"
               onClick={onOpenSearch}
-              title="Tìm kiếm nhanh chuyên khoa, bác sĩ, kỹ thuật (Ctrl + K)"
-              aria-label="Tìm kiếm nhanh toàn cổng thông tin"
+              title="Tìm kiếm nhanh (Ctrl + K)"
+              aria-label="Tìm kiếm nhanh"
             >
-              <Search size={14} />
-              <span className="search-text-desk">Tìm nhanh</span>
-              <kbd className="nav-kbd">Ctrl K</kbd>
+              <Search size={16} />
+              <span className="modern-btn-label">Tìm kiếm</span>
             </button>
 
-            <button 
-              type="button" 
-              className="btn-portal-lookup"
+            <button
+              type="button"
+              className="modern-icon-btn"
               onClick={onOpenLookup}
-              title="Tra cứu thông tin phiếu khám đã đăng ký"
+              title="Tra cứu phiếu khám"
             >
-              <FileText size={14} />
-              <span>Tra cứu hồ sơ</span>
+              <FileText size={16} />
+              <span className="modern-btn-label">Tra cứu</span>
             </button>
 
-            <Link 
-              to="/dat-lich" 
-              className="btn-portal-booking"
-            >
+            <Link to="/dat-lich" className="modern-cta-btn">
               <Calendar size={15} />
-              <span>ĐĂNG KÝ KHÁM</span>
+              <span>Đặt lịch khám</span>
             </Link>
 
-            <button 
+            <button
               type="button"
-              className="portal-mobile-toggle"
+              className="portal-mobile-toggle modern-mobile-toggle"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Mở menu điều hướng"
             >
-              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
           </div>
         </div>
@@ -252,66 +229,47 @@ export default function Header({ onOpenLookup, onOpenSearch }) {
           <div className="portal-mobile-drawer">
             <Link to="/" onClick={() => setMobileMenuOpen(false)}>Trang chủ</Link>
             <Link to="/chuyen-khoa" onClick={() => setMobileMenuOpen(false)}>Chuyên khoa</Link>
-            <Link to="/bac-si" onClick={() => setMobileMenuOpen(false)}>Bác sĩ Quân Y</Link>
-            <Link to="/bang-gia" onClick={() => setMobileMenuOpen(false)}>Bảng giá & BHYT</Link>
-            <Link to="/tin-tuc" onClick={() => setMobileMenuOpen(false)}>Tin tức & Hoạt động</Link>
-            <Link to="/lien-he" onClick={() => setMobileMenuOpen(false)}>Liên hệ & Bản đồ viện</Link>
-            <Link to="/tai-khoan" onClick={() => setMobileMenuOpen(false)} style={{ color: 'var(--portal-teal)', fontWeight: 800 }}>
-              Tài khoản Bệnh nhân & Lịch hẹn
+            <Link to="/bac-si" onClick={() => setMobileMenuOpen(false)}>Đội ngũ Bác sĩ</Link>
+            <Link to="/bang-gia" onClick={() => setMobileMenuOpen(false)}>Bảng giá &amp; BHYT</Link>
+            <Link to="/tin-tuc" onClick={() => setMobileMenuOpen(false)}>Tin tức &amp; Hoạt động</Link>
+            <Link to="/lien-he" onClick={() => setMobileMenuOpen(false)}>Liên hệ &amp; Bản đồ</Link>
+            <Link to="/tai-khoan" onClick={() => setMobileMenuOpen(false)} style={{ color: 'var(--portal-navy)', fontWeight: 700 }}>
+              Tài khoản Bệnh nhân
             </Link>
-            <Link to="/admin" onClick={() => setMobileMenuOpen(false)} style={{ color: 'var(--portal-navy)', fontWeight: 800 }}>
-              Cổng Quản Trị Nội Bộ (Admin)
+            <Link to="/admin" onClick={() => setMobileMenuOpen(false)} style={{ color: 'var(--portal-navy-deep)', fontWeight: 700 }}>
+              Cổng Quản trị (Admin)
             </Link>
             <div className="mobile-action-group">
-              <button 
-                type="button" 
-                className="btn-portal-lookup"
-                style={{ flex: 1 }}
+              <button
+                type="button"
+                className="modern-icon-btn"
+                style={{ flex: 1, justifyContent: 'center' }}
                 onClick={() => { setMobileMenuOpen(false); onOpenSearch(); }}
               >
-                <Search size={14} style={{ marginRight: '4px' }} />
-                Tìm kiếm
+                <Search size={15} />
+                <span>Tìm kiếm</span>
               </button>
-              <button 
-                type="button" 
-                className="btn-portal-lookup"
-                style={{ flex: 1 }}
+              <button
+                type="button"
+                className="modern-icon-btn"
+                style={{ flex: 1, justifyContent: 'center' }}
                 onClick={() => { setMobileMenuOpen(false); onOpenLookup(); }}
               >
-                <FileText size={14} style={{ marginRight: '4px' }} />
-                Tra cứu
+                <FileText size={15} />
+                <span>Tra cứu</span>
               </button>
-              <Link 
+              <Link
                 to="/dat-lich"
-                className="btn-portal-booking"
-                style={{ flex: 1, textAlign: 'center' }}
+                className="modern-cta-btn"
+                style={{ flex: 1, justifyContent: 'center' }}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Đăng ký khám
+                <span>Đặt lịch</span>
               </Link>
             </div>
           </div>
         )}
       </nav>
-
-      {/* 3. BREAKING INSTITUTIONAL ANNOUNCEMENT TICKER */}
-      <div className="portal-marquee-bar">
-        <div className="container portal-marquee-inner">
-          <div className="marquee-badge">
-            <Bell size={13} />
-            <span>THÔNG BÁO BỆNH VIỆN</span>
-          </div>
-          <div className="marquee-text-wrap">
-            <div className="marquee-text-content">
-              <span>★ Bệnh Viện Quân Y 7A tiếp nhận khám chữa bệnh <strong>BHYT THÔNG TUYẾN TOÀN QUỐC</strong> cho mọi công dân và cán bộ chiến sĩ — Hưởng 100% quyền lợi đúng tuyến không cần giấy chuyển viện.</span>
-              <span className="marquee-sep">|</span>
-              <span>★ Khoa Hồi Sức Cấp Cứu trực chiến 24/24 tiếp nhận mọi ca cấp cứu ngoại viện: <strong>(028) 3923 7801</strong>.</span>
-              <span className="marquee-sep">|</span>
-              <span>★ Địa chỉ: Số 466 Nguyễn Trãi, Phường 8, Quận 5, TP. Hồ Chí Minh.</span>
-            </div>
-          </div>
-        </div>
-      </div>
     </header>
   );
 }
