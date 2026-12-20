@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Phone, Mail, MapPin, Clock, ArrowUpRight } from 'lucide-react';
+import { Phone, Mail, MapPin, ArrowUpRight } from 'lucide-react';
 import { CLINIC_INFO } from '../data/clinicData';
 
 export default function Footer() {
@@ -22,14 +22,6 @@ export default function Footer() {
             <p className="modern-footer-desc">
               Bệnh viện Đa khoa Hạng I tuyến cuối Quân khu 7. Tiếp nhận khám chữa bệnh BHYT thông tuyến toàn quốc và cấp cứu 24/7.
             </p>
-
-            <div className="modern-footer-hours">
-              <Clock size={15} />
-              <div>
-                <strong>Giờ khám bệnh</strong>
-                <span>T2 – T6: 07:00 – 16:30 · T7: 07:00 – 11:30</span>
-              </div>
-            </div>
           </div>
 
           {/* 2. Chuyên khoa */}
