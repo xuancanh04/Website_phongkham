@@ -294,8 +294,9 @@
 }
 
 .portal-mobile-drawer a {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 700;
+  text-transform: uppercase;
   color: var(--portal-navy-deep);
   padding: 6px 0;
   border-bottom: 1px solid var(--border-light);
