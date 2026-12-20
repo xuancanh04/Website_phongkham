@@ -5750,6 +5750,44 @@ textarea.hosp-input {
 }
 
 /* ==========================================================================
+   FINAL VISUAL POLISH: ELEVATION, HERO CONTRAST & UNIFIED CARD SURFACES
+   ========================================================================== */
+
+.editorial-hero-title {
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.28);
+}
+
+.editorial-workbench-float .portal-searchbar-card {
+  border-radius: 16px;
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  border-top: 3px solid var(--portal-navy);
+  box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.12);
+}
+
+.hosp-spec-card,
+.hosp-doc-card,
+.hosp-plan-card,
+.hosp-equip-card,
+.hospital-photo-card {
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease;
+}
+
+.hosp-spec-card:hover,
+.hosp-doc-card:hover,
+.hosp-plan-card:hover,
+.hosp-equip-card:hover,
+.hospital-photo-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.1);
+  border-color: #cbd5e1;
+}
+
+/* ==========================================================================
    MODERN UI POLISH & EXPLICIT PAGINATION BAR
    ========================================================================== */
 
