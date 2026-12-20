@@ -5593,9 +5593,10 @@ textarea.hosp-input {
 }
 
 .modern-nav-menu a {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  padding: 8px 11px;
+  padding: 9px 12px;
   border-radius: 8px;
   font-size: 0.8rem;
   font-weight: 700;
@@ -5603,18 +5604,40 @@ textarea.hosp-input {
   letter-spacing: 0.02em;
   color: var(--text-dark);
   white-space: nowrap;
-  transition: background-color 160ms ease, color 160ms ease;
+  transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.modern-nav-menu a::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 3px;
+  height: 2.5px;
+  border-radius: 999px;
+  background-color: var(--portal-navy);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .modern-nav-menu a:hover {
-  background-color: #f1f5f9;
+  background-color: rgba(22, 91, 59, 0.08);
   color: var(--portal-navy);
 }
 
+.modern-nav-menu a:hover::after {
+  transform: scaleX(1);
+}
+
 .modern-nav-menu a.active {
-  background-color: var(--portal-navy-light);
-  color: var(--portal-navy);
-  font-weight: 700;
+  background-color: rgba(22, 91, 59, 0.12);
+  color: var(--portal-navy-deep);
+  font-weight: 800;
+}
+
+.modern-nav-menu a.active::after {
+  transform: scaleX(1);
 }
 
 .modern-nav-actions {
