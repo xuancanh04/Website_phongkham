@@ -8,19 +8,21 @@ export default function FloatingActions() {
       <a 
         href={`tel:${CLINIC_INFO.emergencyPhone}`} 
         className="hosp-float-btn emergency"
-        title="Gọi đường dây nóng cấp cứu khẩn cấp 24/7"
+        title={`Cấp cứu 24/7: ${CLINIC_INFO.emergencyPhone}`}
+        aria-label={`Gọi cấp cứu ${CLINIC_INFO.emergencyPhone}`}
       >
-        <PhoneCall size={16} />
-        <span>Cấp cứu: {CLINIC_INFO.emergencyPhone}</span>
+        <PhoneCall size={20} />
+        <span className="float-btn-mobile-label">Cấp cứu: {CLINIC_INFO.emergencyPhone}</span>
       </a>
 
       <Link 
         to="/dat-lich" 
         className="hosp-float-btn book"
         title="Đặt lịch khám trực tuyến"
+        aria-label="Đặt lịch khám trực tuyến"
       >
-        <Calendar size={16} />
-        <span>Đặt lịch khám</span>
+        <Calendar size={20} />
+        <span className="float-btn-mobile-label">Đặt lịch khám</span>
       </Link>
     </div>
   );

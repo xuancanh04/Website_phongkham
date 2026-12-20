@@ -131,10 +131,9 @@ export default function ChatbotWidget({ onBookSuggestion }) {
           className="rag-chat-launcher"
           onClick={() => setIsOpen(true)}
           aria-label="Mở Trợ lý AI Bệnh viện Quân y 7A"
-          title="Hỏi Trợ lý AI Bệnh viện Quân y 7A"
+          title="Trợ lý AI 7A"
         >
-          <MessageSquareText size={18} />
-          <span>Trợ lý AI 7A</span>
+          <MessageSquareText size={20} />
         </button>
       )}
 
