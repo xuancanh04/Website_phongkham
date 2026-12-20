@@ -5811,6 +5811,204 @@ textarea.hosp-input {
 }
 
 /* ==========================================================================
+   MODERN INSTITUTIONAL FOOTER
+   ========================================================================== */
+
+.modern-footer {
+  background-color: #0f2e1f;
+  color: #cbd5e1;
+  padding: 56px 0 28px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.modern-footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+  gap: 36px;
+  padding-bottom: 36px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modern-footer-logo-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.modern-footer-logo-wrap {
+  background-color: rgba(255, 255, 255, 0.96);
+  padding: 5px 9px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.modern-footer-logo-wrap img {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+}
+
+.modern-footer-logo-row strong {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.modern-footer-logo-row span {
+  display: block;
+  font-size: 0.74rem;
+  color: #94a3b8;
+}
+
+.modern-footer-desc {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: #94a3b8;
+  margin: 0 0 16px 0;
+}
+
+.modern-footer-hours {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.8rem;
+  color: #e2e8f0;
+}
+
+.modern-footer-hours svg {
+  color: #6ee7b7;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.modern-footer-hours strong {
+  display: block;
+  font-size: 0.78rem;
+  color: #ffffff;
+}
+
+.modern-footer-hours span {
+  color: #94a3b8;
+}
+
+.modern-footer-heading {
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  margin: 0 0 14px 0;
+}
+
+.modern-footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.modern-footer-links a {
+  font-size: 0.85rem;
+  color: #cbd5e1;
+  transition: color 150ms ease, transform 150ms ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.modern-footer-links a:hover {
+  color: #6ee7b7;
+}
+
+.footer-admin-link {
+  color: #6ee7b7 !important;
+  font-weight: 600;
+}
+
+.modern-footer-contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.footer-contact-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+.footer-contact-item svg {
+  color: #6ee7b7;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.footer-contact-item.emergency svg,
+.footer-contact-item.emergency strong {
+  color: #fca5a5;
+}
+
+.modern-footer-bottom {
+  padding-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+.modern-footer-bottom-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.modern-footer-bottom-links a {
+  color: #cbd5e1;
+}
+
+.modern-footer-bottom-links a:hover {
+  color: #ffffff;
+}
+
+@media (max-width: 1024px) {
+  .modern-footer-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  .modern-footer {
+    padding: 40px 0 24px 0;
+  }
+  .modern-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .modern-footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ==========================================================================
    MODERN UI POLISH & EXPLICIT PAGINATION BAR
    ========================================================================== */
 
