@@ -49,6 +49,7 @@ export default function Header({ onOpenLookup, onOpenSearch }) {
               alt="Logo Bệnh viện Quân y 7A"
               className="modern-brand-logo"
             />
+            <span className="modern-brand-sep" aria-hidden="true" />
             <div className="modern-brand-text">
               <strong>Bệnh viện Quân y 7A</strong>
               <span>Cục Hậu cần Quân khu 7</span>

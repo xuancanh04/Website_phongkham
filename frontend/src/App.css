@@ -5547,39 +5547,49 @@ textarea.hosp-input {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  height: 66px;
+  gap: 18px;
+  height: 70px;
 }
 
 .modern-brand {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   flex-shrink: 0;
 }
 
 .modern-brand-logo {
-  height: 44px;
+  height: 38px;
   width: auto;
   object-fit: contain;
+}
+
+.modern-brand-sep {
+  width: 1px;
+  height: 30px;
+  background-color: #e2e8f0;
+  flex-shrink: 0;
 }
 
 .modern-brand-text {
   display: flex;
   flex-direction: column;
+  gap: 1px;
 }
 
 .modern-brand-text strong {
-  font-size: 1.04rem;
+  font-size: 1rem;
   font-weight: 800;
   color: var(--portal-navy-deep);
   line-height: 1.2;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 
 .modern-brand-text span {
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--text-muted);
 }
 
@@ -5762,8 +5772,9 @@ textarea.hosp-input {
     height: 58px;
   }
   .modern-brand-logo {
-    height: 36px;
+    height: 34px;
   }
+  .modern-brand-sep,
   .modern-brand-text span {
     display: none;
   }
