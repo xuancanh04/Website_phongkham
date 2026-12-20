@@ -5622,7 +5622,7 @@ textarea.hosp-input {
 }
 
 .modern-nav-menu a:hover {
-  background-color: rgba(22, 91, 59, 0.08);
+  background-color: transparent;
   color: var(--portal-navy);
 }
 
@@ -5631,7 +5631,7 @@ textarea.hosp-input {
 }
 
 .modern-nav-menu a.active {
-  background-color: rgba(22, 91, 59, 0.12);
+  background-color: transparent;
   color: var(--portal-navy-deep);
   font-weight: 800;
 }
