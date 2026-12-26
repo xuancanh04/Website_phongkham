@@ -16,6 +16,10 @@ import PricingPage from './pages/PricingPage';
 import NewsPage from './pages/NewsPage';
 import BookingPage from './pages/BookingPage';
 import ContactPage from './pages/ContactPage';
+import FaqPage from './pages/FaqPage';
+import MediaPage from './pages/MediaPage';
+import BiddingPage from './pages/BiddingPage';
+import AboutPage from './pages/AboutPage';
 import AdminPage from './pages/AdminPage';
 import AccountPage from './pages/AccountPage';
 
@@ -112,6 +116,14 @@ function AppRoutes() {
             } 
           />
           <Route 
+            path="/gioi-thieu" 
+            element={<AboutPage />} 
+          />
+          <Route 
+            path="/dau-thau" 
+            element={<BiddingPage />} 
+          />
+          <Route 
             path="/tin-tuc" 
             element={<NewsPage />} 
           />
@@ -122,6 +134,14 @@ function AppRoutes() {
                 bookingDraft={bookingDraft} 
               />
             } 
+          />
+          <Route 
+            path="/truyen-thong" 
+            element={<MediaPage />} 
+          />
+          <Route 
+            path="/hoi-dap" 
+            element={<FaqPage />} 
           />
           <Route 
             path="/lien-he" 

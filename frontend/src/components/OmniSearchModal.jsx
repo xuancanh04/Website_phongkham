@@ -26,7 +26,7 @@ export default function OmniSearchModal({ isOpen, onClose }) {
         if (isOpen) onClose();
         else {
           // Open search modal via parent
-          const searchBtn = document.querySelector('.btn-portal-lookup-search');
+          const searchBtn = document.querySelector('.bv7a-search-box, .btn-portal-lookup-search');
           if (searchBtn) searchBtn.click();
         }
       }

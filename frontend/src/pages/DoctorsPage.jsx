@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Clock, Calendar, ChevronRight, Award, Search, X, CheckCircle, ShieldCheck, Stethoscope } from 'lucide-react';
-import { getDoctors, getSpecialties, saveDoctors } from '../utils/hospitalStore';
+import { Clock, Calendar, ChevronRight, Award, X, CheckCircle, ShieldCheck, Stethoscope } from 'lucide-react';
+import { getDoctors, saveDoctors } from '../utils/hospitalStore';
 import { apiRequest } from '../services/api';
 import Pagination from '../components/Pagination';
 
@@ -9,7 +9,6 @@ const PAGE_SIZE = 6;
 
 export default function DoctorsPage({ onSelectDoctor }) {
   const [DOCTORS, setDoctors] = useState(() => getDoctors());
-  const SPECIALTIES = useMemo(() => getSpecialties(), []);
 
   useEffect(() => {
     apiRequest('/doctors').then((res) => {
@@ -43,15 +42,6 @@ export default function DoctorsPage({ onSelectDoctor }) {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedDoctorModal, setSelectedDoctorModal] = useState(null);
   const navigate = useNavigate();
-
-  // Specialty count mapping
-  const specialtyCounts = useMemo(() => {
-    const counts = {};
-    DOCTORS.forEach(doc => {
-      counts[doc.specialtyId] = (counts[doc.specialtyId] || 0) + 1;
-    });
-    return counts;
-  }, [DOCTORS]);
 
   const filteredDoctors = useMemo(() => {
     return DOCTORS.filter(doc => {
@@ -112,61 +102,7 @@ export default function DoctorsPage({ onSelectDoctor }) {
       </div>
 
       <div className="container" style={{ padding: '36px 20px 80px 20px' }}>
-        {/* 2. SEARCH & CONTROLS TOOLBAR */}
-        <div className="portal-search-toolbar">
-          <div className="portal-search-input-wrap">
-            <Search size={18} className="search-bar-icon" />
-            <input 
-              type="text" 
-              className="portal-live-search-input"
-              placeholder="Tìm theo tên Bác sĩ, cấp hàm (Đại tá, Thượng tá), chuyên môn..."
-              value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
-              aria-label="Tìm kiếm bác sĩ"
-            />
-            {searchTerm && (
-              <button 
-                type="button" 
-                className="portal-search-clear-btn"
-                onClick={() => setSearchTerm('')}
-                aria-label="Xóa từ khóa tìm kiếm"
-              >
-                <X size={15} />
-              </button>
-            )}
-          </div>
-
-          <div className="portal-results-count">
-            Hiển thị <strong>{filteredDoctors.length}</strong> / {DOCTORS.length} Thầy thuốc
-          </div>
-        </div>
-
-        {/* 3. SPECIALTY FILTER CHIPS */}
-        <div className="page-filter-bar">
-          <button 
-            type="button" 
-            className={`portal-filter-btn ${activeSpecialty === 'all' ? 'active' : ''}`}
-            onClick={() => setActiveSpecialty('all')}
-          >
-            Tất cả bác sĩ ({DOCTORS.length})
-          </button>
-          {SPECIALTIES.map(spec => {
-            const count = specialtyCounts[spec.id] || 0;
-            if (count === 0) return null;
-            return (
-              <button 
-                key={spec.id}
-                type="button" 
-                className={`portal-filter-btn ${activeSpecialty === spec.id ? 'active' : ''}`}
-                onClick={() => setActiveSpecialty(spec.id)}
-              >
-                {spec.name} <span className="chip-badge">({count})</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* 4. DOCTORS GRID OR EMPTY STATE */}
+        {/* DOCTORS GRID */}
         {filteredDoctors.length === 0 ? (
           <div className="portal-no-results-box">
             <Stethoscope size={36} className="text-muted" />

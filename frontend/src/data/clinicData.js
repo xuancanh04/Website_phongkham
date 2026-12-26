@@ -240,7 +240,7 @@ export const DOCTORS = [
     degree: "Bác Sĩ Chuyên Khoa Cấp II",
     expYears: 27,
     workHistory: "Giám đốc Bệnh viện Quân y 7A, trực tiếp chỉ đạo điều hành chuyên môn toàn viện, phát triển kỹ thuật cao và công tác khám chữa bệnh BHYT cho bộ đội và nhân dân.",
-    avatar: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=600",
+    avatar: "https://www.bvquany7a.vn/thumb/310x200/1/upload/news/giu-tron-y-duc-nguoi-thay-thuoc-cua-nhan-dan1797910941.png",
     rating: 4.99,
     reviewCount: 410,
     schedule: "Thứ 2, Thứ 4 (Chỉ đạo chuyên môn & Hội chẩn viện)",
@@ -255,7 +255,7 @@ export const DOCTORS = [
     degree: "Bác Sĩ Chuyên Khoa Cấp II",
     expYears: 29,
     workHistory: "Phó Giám đốc Bệnh viện Quân y 7A, phụ trách khối Ngoại khoa, chỉ đạo chuyên môn và hội chẩn các ca phẫu thuật phức tạp tuyến cuối Quân khu 7.",
-    avatar: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=600",
+    avatar: "https://www.bvquany7a.vn/upload/product/chua-benh1571904720_210x170.jpg",
     rating: 4.98,
     reviewCount: 380,
     schedule: "Thứ 2 đến Thứ 6 (Hội chẩn khối Ngoại)",
@@ -270,7 +270,7 @@ export const DOCTORS = [
     degree: "Bác Sĩ Chuyên Khoa Cấp II",
     expYears: 25,
     workHistory: "Phó Giám đốc Bệnh viện Quân y 7A, phụ trách khối Nội khoa, nâng cao chất lượng điều trị nội trú và công tác tuyến Quân khu 7.",
-    avatar: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=600",
+    avatar: "https://www.bvquany7a.vn/upload/product/kham-benh-can-bo-chinh-sach1571904568_210x170.jpg",
     rating: 4.97,
     reviewCount: 340,
     schedule: "Thứ 2 đến Thứ 6 (Hội chẩn khối Nội)",
@@ -285,7 +285,7 @@ export const DOCTORS = [
     degree: "Bác Sĩ Chuyên Khoa Cấp II",
     expYears: 23,
     workHistory: "Phó Giám đốc Bệnh viện Quân y 7A, phụ trách công tác Hồi sức cấp cứu, Cận lâm sàng và Khu Chẩn đoán - Điều trị Kỹ thuật cao.",
-    avatar: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=600",
+    avatar: "https://www.bvquany7a.vn/upload/product/hoat-dong1571905861_210x170.jpg",
     rating: 4.96,
     reviewCount: 315,
     schedule: "Thứ 2 đến Thứ 6 (Điều hành Cận lâm sàng & Cấp cứu)",
@@ -300,7 +300,7 @@ export const DOCTORS = [
     degree: "Phó Giáo Sư - Tiến Sĩ Y Học Ngoại Khoa",
     expYears: 32,
     workHistory: "Thầy thuốc Nhân dân, chuyên gia đầu ngành về phẫu thuật cột sống, bơm xi măng sinh học tạo hình đốt sống và chấn thương chỉnh hình Quân đội.",
-    avatar: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=600",
+    avatar: "https://www.bvquany7a.vn/upload/product/kham-benh-can-bo-chinh-sach1571904568_210x170.jpg",
     rating: 4.99,
     reviewCount: 540,
     schedule: "Thứ 2, Thứ 4 (Hội chẩn & Khám chuyên gia)",
@@ -315,7 +315,7 @@ export const DOCTORS = [
     degree: "Bác Sĩ Chuyên Khoa I Chấn Thương Chỉnh Hình",
     expYears: 24,
     workHistory: "Hơn 20 năm phẫu thuật thay khớp háng, khớp gối, phẫu thuật kết hợp xương phức tạp cho thương bệnh binh và nhân dân.",
-    avatar: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=600",
+    avatar: "https://www.bvquany7a.vn/upload/product/chua-benh1571904720_210x170.jpg",
     rating: 4.96,
     reviewCount: 420,
     schedule: "Thứ 2 đến Thứ 6 (07:30 - 16:30)",
@@ -330,7 +330,7 @@ export const DOCTORS = [
     degree: "Bác Sĩ Chuyên Khoa Cấp II Ngoại Khoa",
     expYears: 28,
     workHistory: "Chuyên gia phẫu thuật nội soi tiêu hóa, gan mật tụy, nguyên phẫu thuật viên chính các ca mổ phức tạp tuyến Quân khu 7.",
-    avatar: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=600",
+    avatar: "https://www.bvquany7a.vn/thumb/310x200/1/upload/news/giu-tron-y-duc-nguoi-thay-thuoc-cua-nhan-dan1797910941.png",
     rating: 4.94,
     reviewCount: 380,
     schedule: "Thứ 3, Thứ 5, Thứ 7 (07:30 - 16:00)",
@@ -345,7 +345,7 @@ export const DOCTORS = [
     degree: "Bác Sĩ Chuyên Khoa Cấp II Nội Khoa",
     expYears: 21,
     workHistory: "Chuyên gia điều trị nội khoa tim mạch, tăng huyết áp, đái tháo đường và các bệnh lý khớp mạn tính người cao tuổi.",
-    avatar: "https://images.unsplash.com/photo-1594824813593-9c86950e32f7?auto=format&fit=crop&q=80&w=600",
+    avatar: "https://www.bvquany7a.vn/upload/news/benh-vien-quan-y-7a-va-truong-dai-hoc-nguyen-tat-thanh-tiep-tuc-phoi-hop-to-chuc-thuc-tap-lam-sang-cho-sinh-vien1790208877_180x120.jpg",
     rating: 4.97,
     reviewCount: 490,
     schedule: "Thứ 2 đến Thứ 6 (07:00 - 16:30)",
@@ -360,7 +360,7 @@ export const DOCTORS = [
     degree: "Bác Sĩ Chuyên Khoa I Hồi Sức Cấp Cứu",
     expYears: 20,
     workHistory: "Chuyên gia xử trí cấp cứu đa chấn thương, hồi sinh tim phổi, cấp cứu ngộ độc và trực cấp cứu ngoại viện 24/24.",
-    avatar: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=600",
+    avatar: "https://www.bvquany7a.vn/upload/product/hoat-dong1571905861_210x170.jpg",
     rating: 4.93,
     reviewCount: 310,
     schedule: "Trực cấp cứu theo ca 24/24",
@@ -375,7 +375,7 @@ export const DOCTORS = [
     degree: "Thạc Sĩ Y Học Cổ Truyền",
     expYears: 18,
     workHistory: "Chuyên gia châm cứu, cấy chỉ, phục hồi chức năng sau di chứng tai biến mạch máu não và thoái hóa cột sống.",
-    avatar: "https://images.unsplash.com/photo-1527613426441-4da17471b66d?auto=format&fit=crop&q=80&w=600",
+    avatar: "https://www.bvquany7a.vn/upload/hinhanh/1646101099_1366x500.jpg",
     rating: 4.95,
     reviewCount: 365,
     schedule: "Thứ 2 đến Thứ 7 (07:30 - 16:30)",
@@ -390,7 +390,7 @@ export const DOCTORS = [
     degree: "Bác Sĩ Chuyên Khoa Cấp II Phụ Sản",
     expYears: 22,
     workHistory: "Hơn 22 năm công tác trong lĩnh vực sản phụ khoa tại Quân Y 7A, theo dõi thai kỳ nguy cơ cao, đỡ sinh an toàn và phẫu thuật nội soi phụ khoa.",
-    avatar: "https://images.unsplash.com/photo-1594824813593-9c86950e32f7?auto=format&fit=crop&q=80&w=600",
+    avatar: "https://www.bvquany7a.vn/upload/news/benh-vien-quan-y-7a-va-truong-dai-hoc-nguyen-tat-thanh-tiep-tuc-phoi-hop-to-chuc-thuc-tap-lam-sang-cho-sinh-vien1790208877_180x120.jpg",
     rating: 4.98,
     reviewCount: 460,
     schedule: "Thứ 2 đến Thứ 6 (07:30 - 16:30)",
@@ -405,7 +405,7 @@ export const DOCTORS = [
     degree: "Thạc Sĩ Phẫu Thuật Tạo Hình - Vi Phẫu",
     expYears: 19,
     workHistory: "Chuyên gia phẫu thuật vi phẫu tạo hình khuyết hổng mô mềm, phục hồi di chứng chấn thương và phẫu thuật thẩm mỹ an toàn chuẩn Bệnh viện Quân đội.",
-    avatar: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=600",
+    avatar: "https://www.bvquany7a.vn/upload/product/chua-benh1571904720_210x170.jpg",
     rating: 4.96,
     reviewCount: 290,
     schedule: "Thứ 2 đến Thứ 6 (08:00 - 16:00)",
@@ -487,22 +487,22 @@ export const EQUIPMENT_LIST = [
   {
     name: "Hệ Thống Chụp Cộng Hưởng Từ MRI 1.5 Tesla",
     desc: "Chẩn đoán hình ảnh độ phân giải cực cao, không xâm lấn, phát hiện sớm tổn thương sọ não, cột sống, tủy sống và dây chằng khớp gối.",
-    img: "https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=800"
+    img: "https://www.bvquany7a.vn/upload/news/mam-song-no-hoa-giua-muon-trung-kho-khan1783070196_180x120.jpg"
   },
   {
     name: "Máy Chụp Cắt Lớp Vi Tính CT-Scanner Đa Dãy",
     desc: "Tốc độ quét nhanh, liều xạ thấp, hỗ trợ dựng hình 3D trong cấp cứu đa chấn thương gãy xương, đột quỵ và tầm soát u phổi, gan mật.",
-    img: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=800"
+    img: "https://www.bvquany7a.vn/thumb/310x200/1/upload/news/giu-tron-y-duc-nguoi-thay-thuoc-cua-nhan-dan1797910941.png"
   },
   {
     name: "Hệ Thống Tăng Sáng Truyền Hình C-Arm Phẫu Thuật",
     desc: "Thiết bị hỗ trợ dẫn đường phẫu thuật chấn thương chỉnh hình: bơm xi măng sinh học đốt sống, nắn chỉnh kết hợp xương với độ chính xác đến từng milimet.",
-    img: "https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&q=80&w=800"
+    img: "https://www.bvquany7a.vn/upload/hinhanh/1646101099_1366x500.jpg"
   },
   {
     name: "Trung Tâm Lọc Máu Thận Nhân Tạo Fresenius (Đức)",
     desc: "Hệ thống máy thận nhân tạo thông minh thế hệ mới, màng lọc tương thích sinh học cao giúp lọc sạch độc chất ure, creatinin an toàn.",
-    img: "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&q=80&w=800"
+    img: "https://www.bvquany7a.vn/upload/news/cuu-song-benh-nhan-nhiem-toan-lactic-nang-lien-quan-metformin1785833346_180x120.jpg"
   },
   {
     name: "Hệ Thống Phẫu Thuật & Nội Soi Tiêu Hóa Karl Storz",
@@ -512,7 +512,7 @@ export const EQUIPMENT_LIST = [
   {
     name: "Máy Đo Mật Độ Xương DEXA Toàn Thân",
     desc: "Tiêu chuẩn vàng của Tổ chức Y tế Thế giới (WHO) trong chẩn đoán mức độ loãng xương, tiên lượng nguy cơ gãy xương ở người lớn tuổi.",
-    img: "https://images.unsplash.com/photo-1530497610245-94d3c16cda28?auto=format&fit=crop&q=80&w=800"
+    img: "https://www.bvquany7a.vn/upload/news/benh-vien-quan-y-7a-va-truong-dai-hoc-nguyen-tat-thanh-tiep-tuc-phoi-hop-to-chuc-thuc-tap-lam-sang-cho-sinh-vien1790208877_180x120.jpg"
   }
 ];
 
@@ -578,7 +578,7 @@ export const HEALTH_ARTICLES = [
     readTime: "Tin chuyên môn",
     summary: "Báo cáo khoa học từ Khoa B1: Kỹ thuật tạo hình thân đốt sống qua da (Vertebroplasty) dưới sự dẫn đường của hệ thống C-Arm giúp phục hồi chiều cao thân đốt, giảm đau tức thì và ngăn biến chứng loét tỳ đè ở bệnh nhân cao tuổi.",
     author: "Đại tá, PGS. TS. BS. Lê Quang Trí",
-    img: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=800",
+    img: "https://www.bvquany7a.vn/thumb/310x200/1/upload/news/giu-tron-y-duc-nguoi-thay-thuoc-cua-nhan-dan1797910941.png",
     isFeatured: true
   },
   {
@@ -589,7 +589,7 @@ export const HEALTH_ARTICLES = [
     readTime: "Hoạt động xã hội",
     summary: "Đoàn y bác sĩ Bệnh Viện Quân Y 7A phối hợp cùng Bộ Chỉ huy Quân sự tỉnh thực hiện chương trình khám bệnh, tầm soát cơ xương khớp, siêu âm và tặng quà cho các gia đình thương binh, liệt sĩ và hộ nghèo.",
     author: "Phòng Chính Trị - Quân Y 7A",
-    img: "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&q=80&w=800",
+    img: "https://www.bvquany7a.vn/upload/news/cuu-song-benh-nhan-nhiem-toan-lactic-nang-lien-quan-metformin1785833346_180x120.jpg",
     isFeatured: false
   },
   {
@@ -600,7 +600,7 @@ export const HEALTH_ARTICLES = [
     readTime: "Thông báo người bệnh",
     summary: "Mọi công dân có thẻ BHYT trên phạm vi toàn quốc khi đến khám ngoại trú, điều trị nội trú tại BV Quân y 7A đều được thanh toán đúng mức hưởng 100% theo quy định, thủ tục tiếp nhận số hóa nhanh gọn.",
     author: "Ban Kế Hoạch Tổng Hợp",
-    img: "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&q=80&w=800",
+    img: "https://www.bvquany7a.vn/upload/news/bo-quoc-phong-australia-trao-tang-he-thong-may-loc-mau-lien-tuc-cho-bo-quoc-phong-viet-nam-tai-benh-vien-quan-y-7acuc-hau-canquan-khu-71658908162_180x120.jpg",
     isFeatured: false
   },
   {
@@ -611,7 +611,7 @@ export const HEALTH_ARTICLES = [
     readTime: "Tin chuyên môn",
     summary: "Khoa Lọc máu (A14) Bệnh viện Quân y 7A vận hành đồng bộ dàn máy lọc máu nhân tạo chuẩn Đức cùng hệ thống xử lý nước RO siêu tinh khiết, đảm bảo an toàn tối đa cho bệnh nhân suy thận mạn.",
     author: "Khoa Thận Nhân Tạo (A14)",
-    img: "https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=800",
+    img: "https://www.bvquany7a.vn/upload/news/mam-song-no-hoa-giua-muon-trung-kho-khan1783070196_180x120.jpg",
     isFeatured: false
   },
   {
@@ -622,7 +622,7 @@ export const HEALTH_ARTICLES = [
     readTime: "Cẩm nang người bệnh",
     summary: "Người bệnh cần nhịn ăn 8 tiếng trước khi xét nghiệm đường huyết, mỡ máu; tháo bỏ trang sức kim loại và thông báo cho kỹ thuật viên nếu có đặt máy tạo nhịp tim hoặc nẹp vít kim loại.",
     author: "Khoa Chẩn Đoán Hình Ảnh",
-    img: "https://images.unsplash.com/photo-1530497610245-94d3c16cda28?auto=format&fit=crop&q=80&w=800",
+    img: "https://www.bvquany7a.vn/upload/news/benh-vien-quan-y-7a-va-truong-dai-hoc-nguyen-tat-thanh-tiep-tuc-phoi-hop-to-chuc-thuc-tap-lam-sang-cho-sinh-vien1790208877_180x120.jpg",
     isFeatured: false
   },
   {
@@ -633,7 +633,7 @@ export const HEALTH_ARTICLES = [
     readTime: "Cẩm nang y khoa",
     summary: "Kiểm soát huyết áp định kỳ, nhận biết méo miệng, yếu liệt tay chân, nói khó và đưa ngay đến Khoa Cấp cứu Bệnh viện Quân y 7A (028 3923 7801) trong khung giờ vàng 3–4,5 giờ đầu.",
     author: "Khoa Nội Thần Kinh (A3)",
-    img: "https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&q=80&w=800",
+    img: "https://www.bvquany7a.vn/upload/hinhanh/1646101099_1366x500.jpg",
     isFeatured: false
   }
 ];

@@ -1,143 +1,104 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Calendar,
-  Users,
-  Search,
   Stethoscope,
   ArrowRight,
   CreditCard,
-  Ambulance
+  Ambulance,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
-import { CLINIC_INFO, SPECIALTIES, DOCTORS } from '../data/clinicData';
+import { CLINIC_INFO } from '../data/clinicData';
 
-export default function Hero({ onQuickSelectBooking }) {
-  const [selectedSpecialty, setSelectedSpecialty] = useState('');
-  const [selectedDoctor, setSelectedDoctor] = useState('');
-  const [selectedDate, setSelectedDate] = useState('');
-  const navigate = useNavigate();
+const HERO_SLIDES = [
+  {
+    img: 'https://www.bvquany7a.vn/upload/hinhanh/16670110980_1366x500.jpg',
+    alt: 'Bệnh viện Quân y 7A - Cục Hậu cần Quân khu 7'
+  },
+  {
+    img: 'https://www.bvquany7a.vn/upload/hinhanh/1646101099_1366x500.jpg',
+    alt: 'Hoạt động khám chữa bệnh tại Bệnh viện Quân y 7A'
+  },
+  {
+    img: 'https://www.bvquany7a.vn/upload/hinhanh/16463557460_1366x500.jpg',
+    alt: 'Kỹ thuật chuyên sâu tại Bệnh viện Quân y 7A'
+  },
+  {
+    img: 'https://www.bvquany7a.vn/upload/hinhanh/phu-san-an-dong1581578694_1366x500.jpg',
+    alt: 'Khoa Phụ sản An Đông - Bệnh viện Quân y 7A'
+  },
+  {
+    img: 'https://www.bvquany7a.vn/upload/hinhanh/15747353660_1366x500.jpg',
+    alt: 'Cơ sở vật chất Bệnh viện Quân y 7A'
+  }
+];
 
-  const filteredDoctors = selectedSpecialty
-    ? DOCTORS.filter((d) => d.specialtyId === selectedSpecialty)
-    : DOCTORS;
+export default function Hero() {
+  const [slideIdx, setSlideIdx] = useState(0);
 
-  const handleQuickSubmit = (e) => {
-    e.preventDefault();
-    if (onQuickSelectBooking) {
-      onQuickSelectBooking({
-        specialtyId: selectedSpecialty,
-        doctorId: selectedDoctor,
-        date: selectedDate
-      });
-    }
-    navigate('/dat-lich');
-  };
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const prevSlide = () => setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  const nextSlide = () => setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
 
   return (
-    <section className="editorial-hero-wrap" id="about">
-      {/* 1. FULL-BLEED HOSPITAL PHOTO STAGE */}
-      <div className="editorial-hero-stage">
-        <div className="container">
-          <div className="editorial-hero-inner">
-            <h1 className="editorial-hero-title">
-              Y đức chuẩn mực, kỹ thuật chuyên sâu
-            </h1>
-            <p className="editorial-hero-lead">
-              Bệnh viện Đa khoa Hạng I tuyến cuối Quân khu 7, tiếp nhận khám chữa bệnh BHYT thông tuyến toàn quốc và cấp cứu 24/7.
-            </p>
-            <div className="editorial-hero-action">
-              <Link to="/dat-lich" className="btn-editorial-primary">
-                <Calendar size={18} />
-                <span>Đăng ký lịch khám trực tuyến</span>
-              </Link>
-              <Link to="/chuyen-khoa" className="btn-editorial-secondary">
-                <span>Xem chuyên khoa</span>
-                <ArrowRight size={16} />
-              </Link>
-            </div>
-          </div>
+    <section className="bv7a-hero-slider-wrap" id="about">
+      {/* 1. OFFICIAL 1366x500 BANNER SLIDER */}
+      <div className="bv7a-slider-stage">
+        {HERO_SLIDES.map((slide, idx) => (
+          <img
+            key={slide.img}
+            src={slide.img}
+            alt={slide.alt}
+            className={`bv7a-slider-img ${idx === slideIdx ? 'active' : ''}`}
+          />
+        ))}
+
+        <button
+          type="button"
+          className="bv7a-slider-arrow left"
+          onClick={prevSlide}
+          aria-label="Ảnh trước"
+        >
+          <ChevronLeft size={22} />
+        </button>
+
+        <button
+          type="button"
+          className="bv7a-slider-arrow right"
+          onClick={nextSlide}
+          aria-label="Ảnh tiếp theo"
+        >
+          <ChevronRight size={22} />
+        </button>
+
+        <div className="bv7a-slider-dots">
+          {HERO_SLIDES.map((_, idx) => (
+            <button
+              key={idx}
+              type="button"
+              className={`bv7a-slider-dot ${idx === slideIdx ? 'active' : ''}`}
+              onClick={() => setSlideIdx(idx)}
+              aria-label={`Chuyển tới ảnh ${idx + 1}`}
+            />
+          ))}
         </div>
       </div>
 
-      {/* 2. INTEGRATED APPOINTMENT SEARCH WORKBENCH */}
-      <div className="container">
-        <div className="editorial-workbench-float">
-          <form className="portal-searchbar-card" onSubmit={handleQuickSubmit}>
-            <div className="searchbar-legend">
-              <Search size={16} />
-              <span>Tra cứu & đặt lịch khám nhanh theo chuyên khoa</span>
-            </div>
-
-            <div className="portal-searchbar-grid">
-              <div className="searchbar-field">
-                <label>Chuyên khoa lâm sàng</label>
-                <div className="searchbar-input-box">
-                  <Stethoscope size={16} className="text-military" />
-                  <select
-                    value={selectedSpecialty}
-                    onChange={(e) => {
-                      setSelectedSpecialty(e.target.value);
-                      setSelectedDoctor('');
-                    }}
-                  >
-                    <option value="">Tất cả chuyên khoa Quân Y 7A</option>
-                    {SPECIALTIES.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="searchbar-field">
-                <label>Bác sĩ phụ trách</label>
-                <div className="searchbar-input-box">
-                  <Users size={16} className="text-military" />
-                  <select
-                    value={selectedDoctor}
-                    onChange={(e) => setSelectedDoctor(e.target.value)}
-                  >
-                    <option value="">Chọn bác sĩ (tùy chọn)</option>
-                    {filteredDoctors.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="searchbar-field">
-                <label>Ngày dự kiến khám</label>
-                <div className="searchbar-input-box">
-                  <Calendar size={16} className="text-military" />
-                  <input
-                    type="date"
-                    value={selectedDate}
-                    min={new Date().toISOString().split('T')[0]}
-                    onChange={(e) => setSelectedDate(e.target.value)}
-                  />
-                </div>
-              </div>
-
-              <div className="searchbar-submit-cell">
-                <button type="submit" className="btn-portal-search-submit">
-                  <Search size={16} />
-                  <span>Tiếp tục đặt hẹn</span>
-                </button>
-              </div>
-            </div>
-          </form>
-        </div>
-
-        {/* 3. COMPACT HOSPITAL UTILITY STRIP */}
+      {/* 2. COMPACT HOSPITAL UTILITY STRIP */}
+      <div className="container" style={{ marginTop: '20px' }}>
         <div className="hospital-utility-strip">
           <Link to="/dat-lich" className="utility-strip-item">
             <Calendar size={18} className="text-military" />
             <div>
               <strong>Đặt lịch khám BHYT</strong>
-              <span>Chọn ngày & khung giờ khám</span>
+              <span>Chọn ngày &amp; khung giờ khám</span>
             </div>
             <ArrowRight size={15} className="utility-arrow" />
           </Link>
@@ -145,8 +106,8 @@ export default function Hero({ onQuickSelectBooking }) {
           <Link to="/chuyen-khoa" className="utility-strip-item">
             <Stethoscope size={18} className="text-military" />
             <div>
-              <strong>Danh mục chuyên khoa</strong>
-              <span>Nội, Ngoại, Chấn thương, Cấp cứu</span>
+              <strong>Kỹ thuật &amp; Chuyên khoa</strong>
+              <span>31 khoa, ban chuyên môn</span>
             </div>
             <ArrowRight size={15} className="utility-arrow" />
           </Link>
@@ -154,7 +115,7 @@ export default function Hero({ onQuickSelectBooking }) {
           <Link to="/bang-gia" className="utility-strip-item">
             <CreditCard size={18} className="text-military" />
             <div>
-              <strong>Bảng giá & BHYT</strong>
+              <strong>Dịch vụ &amp; Bảng giá</strong>
               <span>Thông tuyến 100% đúng quy định</span>
             </div>
             <ArrowRight size={15} className="utility-arrow" />

@@ -12,6 +12,8 @@ import scheduleRoutes from './modules/schedules/schedules.routes';
 import appointmentRoutes from './modules/appointments/appointments.routes';
 import notificationRoutes from './modules/notifications/notifications.routes';
 import ragRoutes from './modules/rag/rag.routes';
+import articleRoutes from './modules/articles/articles.routes';
+import inquiryRoutes from './modules/inquiries/inquiries.routes';
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
 import { sendSuccess } from './utils/response';
 
@@ -54,6 +56,8 @@ app.use('/api/v1/schedules', scheduleRoutes);
 app.use('/api/v1/appointments', appointmentRoutes);
 app.use('/api/v1/notifications', notificationRoutes);
 app.use('/api/v1/rag', ragRoutes);
+app.use('/api/v1/articles', articleRoutes);
+app.use('/api/v1/inquiries', inquiryRoutes);
 
 // 404 & Centralized Error Handlers
 app.use(notFoundHandler);

@@ -1,295 +1,266 @@
-import { useState, useMemo, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { 
-  Stethoscope, 
-  Bone, 
-  HeartPulse, 
-  Activity, 
-  Baby, 
-  Smile, 
-  FlaskConical, 
-  Calendar,
-  ChevronRight,
-  Building2,
-  Search,
-  X
-} from 'lucide-react';
-import { getSpecialties, saveSpecialties } from '../utils/hospitalStore';
-import { apiRequest } from '../services/api';
-import Pagination from '../components/Pagination';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ChevronRight, Calendar } from 'lucide-react';
+import { SPECIALTIES } from '../data/clinicData';
 
-const PAGE_SIZE = 6;
-
-const ICON_MAP = {
-  Bone: Bone,
-  HeartPulse: HeartPulse,
-  Stethoscope: Stethoscope,
-  Activity: Activity,
-  Baby: Baby,
-  Smile: Smile,
-  FlaskConical: FlaskConical
-};
+const DEPARTMENTS = [
+  {
+    id: 'khu-ky-thuat-cao',
+    label: 'KHU CHẨN ĐOÁN VÀ ĐIỀU TRỊ KỸ THUẬT CAO',
+    desc: 'Thực hiện các kỹ thuật chẩn đoán hình ảnh, nội soi can thiệp, phẫu thuật kỹ thuật cao và khám theo yêu cầu chất lượng cao.',
+    procedures: ['Chẩn đoán hình ảnh MRI 1.5T & CT đa dãy', 'Đơn vị Tạo hình Thẩm mỹ', 'Khám & điều trị chuyên sâu theo yêu cầu']
+  },
+  {
+    id: 'khoa-cap-cuu',
+    label: 'KHOA CẤP CỨU',
+    desc: 'Tiếp nhận, phân loại và xử trí cấp cứu ban đầu 24/7 cho mọi trường hợp cấp cứu nội khoa, ngoại khoa, chấn thương.',
+    procedures: ['Trực cấp cứu 24/7: (028) 3923 7801', 'Cấp cứu ngoại viện & vận chuyển người bệnh an toàn']
+  },
+  {
+    id: 'khoa-kham-benh',
+    label: 'KHOA KHÁM BỆNH',
+    desc: 'Tổ chức tiếp đón, khám ngoại trú BHYT thông tuyến toàn quốc và khám dịch vụ cho bộ đội và nhân dân.',
+    procedures: ['Khám bệnh BHYT từ Thứ 2 đến sáng Thứ 7', 'Tiếp đón số hóa bằng mã QR Check-in']
+  },
+  {
+    id: 'a1-noi-tim-than-khop',
+    label: 'A1 - KHOA NỘI TIM - THẬN - KHỚP',
+    desc: 'Chẩn đoán và điều trị chuyên sâu các bệnh lý tim mạch, tăng huyết áp, bệnh mạch vành, suy tim, bệnh lý thận và cơ xương khớp.',
+    procedures: ['Siêu âm tim Doppler màu & Điện tâm đồ gắng sức', 'Quản lý tăng huyết áp, suy tim mạn tính', 'Điều trị bệnh lý khớp tự miễn & thoái hóa khớp']
+  },
+  {
+    id: 'a2-noi-tieu-hoa-benh-mau',
+    label: 'A2 - KHOA NỘI TIÊU HÓA - BỆNH MÁU',
+    desc: 'Khám, nội soi và điều trị các bệnh lý đường tiêu hóa, gan mật tụy và các bệnh lý huyết học.',
+    procedures: ['Nội soi dạ dày – đại tràng không đau', 'Điều trị viêm loét dạ dày HP, trào ngược, viêm gan B/C', 'Chẩn đoán & điều trị các bệnh lý huyết học']
+  },
+  {
+    id: 'a3-noi-than-kinh',
+    label: 'A3 - KHOA NỘI THẦN KINH',
+    desc: 'Chẩn đoán và điều trị các bệnh lý thần kinh trung ương và ngoại biên: đột quỵ não, đau đầu mạn tính, rối loạn tiền đình, động kinh.',
+    procedures: ['Điều trị dự phòng và phục hồi sau đột quỵ', 'Điện cơ, điện não đồ kỹ thuật số', 'Quản lý đau thần kinh tọa & thoát vị đĩa đệm']
+  },
+  {
+    id: 'a4-truyen-nhiem-da-lieu',
+    label: 'A4 - KHOA NỘI TRUYỀN NHIỄM - DA LIỄU',
+    desc: 'Tiếp nhận điều trị các bệnh lý truyền nhiễm, sốt xuất huyết, viêm gan siêu vi và các bệnh lý da liễu, dị ứng miễn dịch.',
+    procedures: ['Điều trị bệnh lý truyền nhiễm & sốt xuất huyết', 'Điều trị viêm da cơ địa, vảy nến, nấm da']
+  },
+  {
+    id: 'a5-y-hoc-co-truyen',
+    label: 'A5 - KHOA Y HỌC CỔ TRUYỀN',
+    desc: 'Kết hợp Y học cổ truyền với Y học hiện đại trong điều trị bệnh lý cơ xương khớp, di chứng tai biến mạch máu não.',
+    procedures: ['Châm cứu, điện châm, thủy châm', 'Xoa bóp bấm huyệt & giác hơi điều trị']
+  },
+  {
+    id: 'a14-loc-mau',
+    label: 'A14 - LỌC MÁU',
+    desc: 'Đơn vị Thận nhân tạo trang bị hệ thống máy lọc máu hiện đại, thực hiện chạy thận nhân tạo chu kỳ và lọc máu liên tục cấp cứu.',
+    procedures: ['Chạy thận nhân tạo chu kỳ (HD)', 'Lọc máu hấp phụ & HDF Online']
+  },
+  {
+    id: 'b1-chan-thuong-chinh-hinh',
+    label: 'B1 - KHOA CHẤN THƯƠNG - CHỈNH HÌNH',
+    desc: 'Chuyên khoa mũi nhọn tuyến cuối Quân khu 7 về phẫu thuật kết hợp xương, thay khớp nhân tạo, nội soi khớp và chỉnh hình cột sống.',
+    procedures: ['Phẫu thuật thay khớp háng & khớp gối nhân tạo', 'Nội soi tái tạo dây chằng chéo khớp gối', 'Bơm xi măng sinh học tạo hình thân đốt sống']
+  },
+  {
+    id: 'b2-ngoai-chung',
+    label: 'B2 - KHOA NGOẠI CHUNG',
+    desc: 'Thực hiện phẫu thuật ngoại tổng hợp, phẫu thuật nội soi ổ bụng ít xâm lấn, điều trị bệnh lý tiêu hóa, gan mật và hậu môn trực tràng.',
+    procedures: ['Phẫu thuật nội soi cắt túi mật, ruột thừa', 'Phẫu thuật thoát vị bẹn, sỏi đường mật']
+  },
+  {
+    id: 'khoa-mat',
+    label: 'KHOA MẮT',
+    desc: 'Khám và điều trị toàn diện các bệnh lý nhãn khoa, phẫu thuật đục thủy tinh thể Phaco và tầm soát bệnh lý đáy mắt.',
+    procedures: ['Phẫu thuật Phaco đặt kính nội nhãn', 'Đo khúc xạ & điều trị Glocom']
+  },
+  {
+    id: 'khoa-tai-mui-hong',
+    label: 'KHOA TAI - MŨI - HỌNG',
+    desc: 'Nội soi Tai Mũi Họng ống mềm độ phân giải cao, điều trị viêm xoang mạn tính, viêm amidan và phẫu thuật nội soi mũi xoang.',
+    procedures: ['Nội soi Tai – Mũi – Họng chẩn đoán sớm', 'Phẫu thuật nội soi chức năng mũi xoang (FESS)']
+  },
+  {
+    id: 'khoa-rang-ham-mat',
+    label: 'KHOA RĂNG - HÀM - MẶT',
+    desc: 'Khám, điều trị nha khoa tổng quát, phẫu thuật răng khôn mọc lệch, điều trị chấn thương hàm mặt và phục hình răng.',
+    procedures: ['Nhổ răng khôn không đau', 'Phẫu thuật chấn thương vùng hàm mặt']
+  },
+  {
+    id: 'khoa-can-bo',
+    label: 'KHOA CÁN BỘ',
+    desc: 'Chăm sóc sức khỏe định kỳ, khám và điều trị nội trú dành cho cán bộ trung cao cấp trong Quân đội và đối tượng chính sách.',
+    procedures: ['Khám sức khỏe định kỳ & tầm soát chuyên sâu', 'Quản lý bệnh lý tim mạch, chuyển hóa mạn tính']
+  },
+  {
+    id: 'khoa-vltl-phcn',
+    label: 'KHOA VẬT LÝ TRỊ LIỆU - PHỤC HỒI CHỨC NĂNG',
+    desc: 'Phục hồi chức năng vận động sau chấn thương, phẫu thuật chỉnh hình, đột quỵ và điều trị đau cơ xương khớp.',
+    procedures: ['Kéo giãn cột sống cổ – thắt lưng', 'Siêu âm trị liệu, sóng ngắn, điện xung']
+  },
+  {
+    id: 'khoa-chan-doan-hinh-anh',
+    label: 'KHOA CHẨN ĐOÁN HÌNH ẢNH',
+    desc: 'Trung tâm chẩn đoán hình ảnh hiện đại với MRI 1.5 Tesla, CT-Scanner đa lát cắt, X-quang kỹ thuật số và siêu âm Doppler màu.',
+    procedures: ['Chụp cộng hưởng từ MRI 1.5 Tesla', 'Chụp cắt lớp vi tính CT-Scanner đa dãy']
+  },
+  {
+    id: 'khoa-phau-thuat-gmhs',
+    label: 'KHOA PHẪU THUẬT - GMHS',
+    desc: 'Đảm bảo công tác gây mê hồi sức an toàn cho toàn bộ các ca phẫu thuật chấn thương chỉnh hình, ngoại tổng hợp và cấp cứu.',
+    procedures: ['Gây mê nội khí quản & gây tê vùng dưới siêu âm', 'Hồi sức sau mổ tích cực']
+  },
+  {
+    id: 'khoa-hoi-suc-cap-cuu',
+    label: 'KHOA HỒI SỨC CẤP CỨU',
+    desc: 'Điều trị tích cực các ca bệnh nặng, suy đa tạng, sốc nhiễm khuẩn, thở máy xâm lấn và lọc máu liên tục.',
+    procedures: ['Hồi sức tích cực (ICU) 24/7', 'Thở máy & lọc máu liên tục (CRRT)']
+  },
+  {
+    id: 'khoa-xet-nghiem-gpbl',
+    label: 'KHOA XÉT NGHIỆM - GPBL',
+    desc: 'Thực hiện xét nghiệm sinh hóa, huyết học, miễn dịch, vi sinh và giải phẫu bệnh lý đạt chuẩn an toàn sinh học.',
+    procedures: ['Xét nghiệm sinh hóa – miễn dịch tự động', 'Giải phẫu bệnh lý & tế bào học']
+  },
+  {
+    id: 'khoa-duoc',
+    label: 'KHOA DƯỢC',
+    desc: 'Cung ứng thuốc, hóa chất, vật tư y tế đảm bảo chất lượng và thực hiện dược lâm sàng an toàn, hợp lý.',
+    procedures: ['Cấp phát thuốc BHYT & nhà thuốc bệnh viện', 'Tư vấn sử dụng thuốc an toàn']
+  },
+  {
+    id: 'khoa-kiem-soat-nhiem-khuan',
+    label: 'KHOA KIỂM SOÁT NHIỄM KHUẨN',
+    desc: 'Giám sát, phòng ngừa nhiễm khuẩn bệnh viện và tiệt khuẩn tập trung dụng cụ phẫu thuật theo quy chuẩn Bộ Y tế.',
+    procedures: ['Tiệt khuẩn dụng cụ y tế trung tâm', 'Giám sát vệ sinh môi trường bệnh viện']
+  },
+  {
+    id: 'khoa-trang-bi',
+    label: 'KHOA TRANG BỊ',
+    desc: 'Quản lý, bảo trì, hiệu chuẩn toàn bộ hệ thống trang thiết bị y tế hiện đại phục vụ chẩn đoán và điều trị.',
+    procedures: ['Bảo trì & kiểm định thiết bị y tế định kỳ']
+  },
+  {
+    id: 'ban-dieu-duong',
+    label: 'Ban Điều Dưỡng',
+    desc: 'Tổ chức, chỉ đạo công tác chăm sóc người bệnh toàn diện, đào tạo kỹ năng giao tiếp và nâng cao chất lượng điều dưỡng – hộ sinh.',
+    procedures: ['Hội thi Điều dưỡng – Hộ sinh giỏi Bệnh viện Quân y 7A', 'Sinh hoạt Câu lạc bộ Điều dưỡng định kỳ', 'Chuẩn hóa kỹ năng giao tiếp & chăm sóc người bệnh']
+  },
+  {
+    id: 'ban-hau-can',
+    label: 'Ban Hậu Cần',
+    desc: 'Đảm bảo cơ sở vật chất, doanh trại, điện nước, phương tiện vận chuyển và hậu cần phục vụ công tác khám chữa bệnh.',
+    procedures: ['Bảo đảm hạ tầng & phương tiện cấp cứu']
+  },
+  {
+    id: 'to-dinh-duong',
+    label: 'TỔ DINH DƯỠNG',
+    desc: 'Tư vấn chế độ dinh dưỡng lâm sàng và cung cấp suất ăn bệnh lý phù hợp cho người bệnh điều trị nội trú.',
+    procedures: ['Tư vấn dinh dưỡng bệnh lý mạn tính', 'Suất ăn bệnh lý đảm bảo an toàn thực phẩm']
+  },
+  {
+    id: 'ban-tai-chinh',
+    label: 'Ban Tài Chính',
+    desc: 'Quản lý thu chi viện phí, thanh quyết toán Bảo hiểm y tế công khai, minh bạch theo quy định.',
+    procedures: ['Thanh toán viện phí & BHYT thông tuyến']
+  },
+  {
+    id: 'ban-ke-hoach-tong-hop',
+    label: 'Ban Kế Hoạch Tổng Hợp',
+    desc: 'Tham mưu, điều phối kế hoạch chuyên môn, hồ sơ bệnh án điện tử và chỉ đạo tuyến trong toàn bệnh viện.',
+    procedures: ['Quản lý hồ sơ bệnh án & chỉ đạo tuyến']
+  },
+  {
+    id: 'ban-hanh-chinh',
+    label: 'Ban Hành Chính',
+    desc: 'Thực hiện công tác văn thư, lưu trữ, tiếp nhận công văn và hỗ trợ thủ tục hành chính bệnh viện.',
+    procedures: ['Tiếp nhận hồ sơ hành chính & văn thư']
+  },
+  {
+    id: 'ban-chinh-tri',
+    label: 'Ban Chính Trị',
+    desc: 'Công tác Đảng, công tác chính trị, tuyên truyền thi đua và chăm lo đời sống tinh thần cán bộ chiến sĩ, nhân viên.',
+    procedures: ['Công tác chính sách & dân quân y kết hợp']
+  },
+  {
+    id: 'ban-giam-doc',
+    label: 'Ban Giám Đốc',
+    desc: 'Lãnh đạo, chỉ đạo toàn diện công tác chuyên môn, nghiên cứu khoa học và phát triển Bệnh viện Quân y 7A.',
+    procedures: ['Điều hành chiến lược Bệnh viện Đa khoa Hạng I']
+  }
+];
 
 export default function SpecialtiesPage({ onSelectSpecialty }) {
-  const [SPECIALTIES, setSpecialties] = useState(() => getSpecialties());
-  const [activeGroup, setActiveGroup] = useState('all');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const navigate = useNavigate();
-
-  // Đồng bộ danh mục chuyên khoa từ Backend API nếu đang chạy
-  useEffect(() => {
-    apiRequest('/specialties').then((res) => {
-      if (res.ok && Array.isArray(res.data) && res.data.length > 0) {
-        const mapped = res.data.map((s) => ({
-          id: s.slug || s.id,
-          apiId: s.id,
-          name: s.name,
-          lead: s.leadDoctorName || 'Đang cập nhật',
-          desc: s.description,
-          icon: s.icon || 'Stethoscope',
-          tag: s.tag || 'Chuyên khoa lâm sàng',
-          doctorCount: s._count?.doctors ?? 6,
-          patientsAnnual: '15.000+',
-          procedures: s.procedures || []
-        }));
-        setSpecialties(mapped);
-        saveSpecialties(mapped);
-      }
-    });
-  }, []);
-
-  // Categorize specialties into military hospital blocks
-  const categorized = useMemo(() => {
-    return SPECIALTIES.map(spec => {
-      let block = 'Khối Cận lâm sàng & Y học cổ truyền';
-      if (
-        spec.id === 'chan-thuong-chinh-hinh' ||
-        spec.id === 'ngoai-tong-hop' ||
-        spec.id === 'phu-san-an-dong' ||
-        spec.id === 'tao-hinh-tham-my' ||
-        spec.id === 'khoa-mat' ||
-        spec.id === 'khoa-tai-mui-hong' ||
-        spec.id === 'khoa-rang-ham-mat'
-      ) {
-        block = 'Khối Ngoại khoa & Phẫu thuật';
-      } else if (
-        spec.id === 'tim-than-khop' ||
-        spec.id === 'than-nhan-tao' ||
-        spec.id === 'hoi-suc-cap-cuu' ||
-        spec.id === 'noi-than-kinh' ||
-        spec.id === 'noi-tieu-hoa-benh-mau' ||
-        spec.id === 'noi-truyen-nhiem-da-lieu'
-      ) {
-        block = 'Khối Nội khoa & Hồi sức cấp cứu';
-      }
-      return { ...spec, block };
-    });
-  }, [SPECIALTIES]);
-
-  const filtered = useMemo(() => {
-    return categorized.filter(s => {
-      const matchGroup = activeGroup === 'all' || s.block === activeGroup;
-      const term = searchTerm.trim().toLowerCase();
-      const matchSearch = !term ||
-        s.name.toLowerCase().includes(term) ||
-        s.desc.toLowerCase().includes(term) ||
-        s.lead.toLowerCase().includes(term) ||
-        s.procedures.some(p => p.toLowerCase().includes(term));
-
-      return matchGroup && matchSearch;
-    });
-  }, [categorized, activeGroup, searchTerm]);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [activeGroup, searchTerm]);
-
-  const paginated = useMemo(() => {
-    const start = (currentPage - 1) * PAGE_SIZE;
-    return filtered.slice(start, start + PAGE_SIZE);
-  }, [filtered, currentPage]);
-
-  const handlePageChange = (page) => {
-    setCurrentPage(page);
-    window.scrollTo({ top: 240, behavior: 'smooth' });
-  };
-
-  const handleBookSpec = (spec) => {
-    if (onSelectSpecialty) {
-      onSelectSpecialty(spec);
-    }
-    navigate(`/dat-lich?khoa=${spec.id}`);
-  };
+  const [activeId, setActiveId] = useState(DEPARTMENTS[0].id);
+  const activeDept = DEPARTMENTS.find((d) => d.id === activeId) || DEPARTMENTS[0];
 
   return (
     <div className="portal-subpage">
-      {/* 1. BREADCRUMB & PAGE BANNER */}
-      <div className="portal-page-header">
-        <div className="container">
-          <nav className="portal-breadcrumb">
-            <Link to="/">Trang chủ</Link>
-            <ChevronRight size={13} />
-            <span>Chuyên khoa</span>
-          </nav>
+      <div className="container" style={{ paddingTop: '28px', paddingBottom: '56px' }}>
+        <nav className="portal-breadcrumb" style={{ marginBottom: '8px' }}>
+          <Link to="/">Trang chủ</Link>
+          <ChevronRight size={13} />
+          <span>Kỹ thuật</span>
+          <ChevronRight size={13} />
+          <span>{activeDept.label}</span>
+        </nav>
 
-          <h1 className="page-header-title">
-            Hệ Thống Chuyên Khoa Lâm Sàng & Kỹ Thuật Cao
-          </h1>
-          <p className="page-header-desc">
-            Bệnh Viện Quân Y 7A tổ chức các khối khoa phòng chuyên sâu đạt chuẩn Bệnh viện Đa khoa Hạng I: 
-            Từ Mũi nhọn Chấn thương chỉnh hình cột sống (Khoa B1), Ngoại khoa phẫu thuật nội soi (Khoa B2), 
-            Nội Tim mạch - Thận - Khớp (Khoa A1), Khoa Phụ Sản An Đông đến Đơn vị Thận nhân tạo Đức Fresenius.
-          </p>
-        </div>
-      </div>
+        <div className="bv7a-service-layout">
+          {/* Left Sidebar Department Tree (31 Khoa / Ban) */}
+          <aside className="bv7a-service-sidebar" style={{ maxHeight: '72vh', overflowY: 'auto' }}>
+            <ul className="bv7a-service-menu">
+              {DEPARTMENTS.map((dept) => (
+                <li key={dept.id}>
+                  <button
+                    type="button"
+                    className={`bv7a-service-menu-btn ${activeId === dept.id ? 'active' : ''}`}
+                    onClick={() => setActiveId(dept.id)}
+                  >
+                    <span className="bv7a-service-dot">•</span>
+                    <span style={{ flex: 1, textAlign: 'left' }}>{dept.label}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </aside>
 
-      <div className="container" style={{ padding: '36px 20px 80px 20px' }}>
-        {/* 2. SEARCH & CONTROLS TOOLBAR */}
-        <div className="portal-search-toolbar">
-          <div className="portal-search-input-wrap">
-            <Search size={18} className="search-bar-icon" />
-            <input 
-              type="text" 
-              className="portal-live-search-input"
-              placeholder="Tìm chuyên khoa theo tên, triệu chứng (đau lưng, sản phụ, tim mạch, mổ nội soi)..."
-              value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
-              aria-label="Tìm kiếm chuyên khoa"
-            />
-            {searchTerm && (
-              <button 
-                type="button" 
-                className="portal-search-clear-btn"
-                onClick={() => setSearchTerm('')}
-                aria-label="Xóa từ khóa tìm kiếm"
-              >
-                <X size={15} />
-              </button>
-            )}
-          </div>
-
-          <div className="portal-results-count">
-            Hiển thị <strong>{filtered.length}</strong> / {SPECIALTIES.length} Chuyên khoa
-          </div>
-        </div>
-
-        {/* 3. SPECIALTY FILTER TABS */}
-        <div className="page-filter-bar">
-          <button 
-            type="button" 
-            className={`portal-filter-btn ${activeGroup === 'all' ? 'active' : ''}`}
-            onClick={() => setActiveGroup('all')}
-          >
-            Tất cả chuyên khoa ({SPECIALTIES.length})
-          </button>
-          <button 
-            type="button" 
-            className={`portal-filter-btn ${activeGroup === 'Khối Ngoại khoa & Phẫu thuật' ? 'active' : ''}`}
-            onClick={() => setActiveGroup('Khối Ngoại khoa & Phẫu thuật')}
-          >
-            Khối Ngoại khoa & Phẫu thuật
-          </button>
-          <button 
-            type="button" 
-            className={`portal-filter-btn ${activeGroup === 'Khối Nội khoa & Hồi sức cấp cứu' ? 'active' : ''}`}
-            onClick={() => setActiveGroup('Khối Nội khoa & Hồi sức cấp cứu')}
-          >
-            Khối Nội khoa & Hồi sức
-          </button>
-          <button 
-            type="button" 
-            className={`portal-filter-btn ${activeGroup === 'Khối Cận lâm sàng & Y học cổ truyền' ? 'active' : ''}`}
-            onClick={() => setActiveGroup('Khối Cận lâm sàng & Y học cổ truyền')}
-          >
-            Khối Cận lâm sàng & YHCT
-          </button>
-        </div>
-
-        {/* 4. SPECIALTY CARDS GRID OR EMPTY STATE */}
-        {filtered.length === 0 ? (
-          <div className="portal-no-results-box">
-            <Stethoscope size={36} className="text-muted" />
-            <h3>Không tìm thấy chuyên khoa phù hợp</h3>
-            <p>Không có kết quả nào khớp với từ khóa <strong>"{searchTerm}"</strong>.</p>
-            <button 
-              type="button" 
-              className="btn-portal-search-submit"
-              onClick={() => { setSearchTerm(''); setActiveGroup('all'); }}
-            >
-              Đặt lại bộ lọc tìm kiếm
-            </button>
-          </div>
-        ) : (
-          <>
-            <div className="hosp-specialties-grid">
-              {paginated.map((spec) => {
-                const IconComponent = ICON_MAP[spec.icon] || Stethoscope;
-                return (
-                  <div key={spec.id} className="hosp-spec-card">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-                      <div className="hosp-spec-icon">
-                        <IconComponent size={24} />
-                      </div>
-                      <span className="hosp-spec-badge">{spec.tag}</span>
-                    </div>
-
-                    <h3>{spec.name}</h3>
-                    <div className="hosp-spec-lead">Trưởng khoa: {spec.lead}</div>
-                    <p className="hosp-spec-desc">{spec.desc}</p>
-
-                    <div style={{ marginBottom: '14px' }}>
-                      <span style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--portal-navy)', textTransform: 'uppercase', display: 'block', marginBottom: '6px' }}>
-                        Kỹ thuật chuyên sâu:
-                      </span>
-                      <div className="hosp-proc-tags">
-                        {spec.procedures.map((proc, i) => (
-                          <span key={i} className="hosp-proc-pill">{proc}</span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="hosp-spec-footer">
-                      <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 700 }}>
-                        {spec.doctorCount} Bác sĩ biên chế
-                      </span>
-                      <button 
-                        type="button" 
-                        onClick={() => handleBookSpec(spec)}
-                        className="btn-portal-book-spec"
-                      >
-                        <Calendar size={13} />
-                        <span>Đặt khám khoa này</span>
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
+          {/* Right Content Detail */}
+          <div className="bv7a-service-content">
+            <div className="bv7a-contact-page-head">
+              <h1>{activeDept.label}</h1>
             </div>
 
-            <Pagination
-              currentPage={currentPage}
-              totalItems={filtered.length}
-              pageSize={PAGE_SIZE}
-              onPageChange={handlePageChange}
-              itemLabel="chuyên khoa"
-            />
-          </>
-        )}
+            <div className="bv7a-service-detail-body">
+              <p>{activeDept.desc}</p>
 
-        {/* 5. CALLOUT BOX */}
-        <div className="portal-subpage-callout" style={{ marginTop: '50px' }}>
-          <Building2 size={24} className="text-military" />
-          <div>
-            <h4>BỆNH VIỆN TIẾP NHẬN BHYT THÔNG TUYẾN TẤT CẢ CÁC CHUYÊN KHOA</h4>
-            <p>
-              Tất cả các khoa phòng tại Bệnh Viện Quân Y 7A đều phục vụ khám BHYT thông tuyến đúng mức hưởng 100% 
-              cho bộ đội, thân nhân và nhân dân toàn quốc. Bệnh nhân có thể đăng ký khám trước để không phải bốc số chờ đợi.
-            </p>
+              <h4 style={{ marginTop: '18px', marginBottom: '8px', color: '#146c43', fontWeight: 800 }}>
+                Chức năng &amp; Kỹ thuật nổi bật:
+              </h4>
+              <ul className="bv7a-service-highlights">
+                {activeDept.procedures.map((proc, idx) => (
+                  <li key={idx}>{proc}</li>
+                ))}
+              </ul>
+
+              <div style={{ marginTop: '24px' }}>
+                <Link
+                  to="/dat-lich"
+                  className="bv7a-faq-submit-btn"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                  onClick={() => {
+                    if (onSelectSpecialty && SPECIALTIES[0]) {
+                      onSelectSpecialty(SPECIALTIES[0]);
+                    }
+                  }}
+                >
+                  <Calendar size={16} />
+                  <span>Đặt lịch khám khoa này</span>
+                </Link>
+              </div>
+            </div>
           </div>
-          <Link to="/dat-lich" className="btn-portal-booking" style={{ whiteSpace: 'nowrap' }}>
-            ĐĂNG KÝ KHÁM NGAY
-          </Link>
         </div>
       </div>
     </div>

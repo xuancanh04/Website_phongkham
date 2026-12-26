@@ -212,17 +212,13 @@ export default function BookingSection({ bookingDraft, onBookingSuccess }) {
   };
 
   return (
-    <section className="hospital-section hosp-booking-wrap" id="booking">
+    <section className="portal-section hosp-booking-wrap" id="booking">
       <div className="container">
-        <div className="section-head-wrap">
-          <div className="hospital-badge-tag">
-            <Calendar size={14} />
-            <span>Tiết Kiệm Thời Gian</span>
-          </div>
-          <h2 className="hospital-heading-h2">Đặt Lịch Khám Bệnh Trực Tuyến</h2>
-          <p className="hospital-lead-desc">
+        <div className="portal-section-head">
+          <h2 className="portal-head-h2">Đặt Lịch Khám Bệnh Trực Tuyến</h2>
+          <p className="portal-head-desc">
             Chủ động chọn chuyên khoa, bác sĩ và khung giờ mong muốn mà không cần xếp hàng lấy số. 
-            Hệ thống cấp mã phiếu khám và tin nhắn xác nhận tức thì.
+            Hệ thống cấp mã phiếu khám và mã QR xác nhận tức thì.
           </p>
         </div>
 

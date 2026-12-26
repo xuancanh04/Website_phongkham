@@ -3,15 +3,15 @@
    Hệ Thống Thiết Kế Cổng Y Tế Quân Đội Chính Quy (Government & Military Medical Portal)
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap');
+/* Font Roboto đã được tải trong index.html, ưu tiên Arial / Roboto chuẩn cổng bvquany7a.vn */
 
 :root {
   /* --------------------------------------------------------------------------
      1. AUTHENTIC MILITARY HOSPITAL GREEN & NEUTRAL SLATE PALETTE
      -------------------------------------------------------------------------- */
-  --portal-navy-dark: #165537;      /* Xanh Quân y trầm (Footer / Sidebar) */
-  --portal-navy-deep: #1d6d47;      /* Xanh Quân y chuẩn mực (Navbar / Tiêu đề) */
-  --portal-navy: #258859;           /* Xanh y khoa chính thức BVQY 7A */
+  --portal-navy-dark: #0f5132;      /* Xanh Quân y trầm (Footer / Sidebar) */
+  --portal-navy-deep: #146c43;      /* Xanh Quân y chuẩn mực (Navbar / Tiêu đề) */
+  --portal-navy: #198754;           /* Xanh y khoa chính thức BVQY 7A */
   --portal-navy-light: #f1f6f3;     /* Nền phụ trung tính ánh xanh rất nhẹ */
   --portal-navy-border: #cbd5e1;    /* Viền xám chuẩn mực */
 
@@ -55,8 +55,8 @@
   --radius-md: 12px;
   --radius-lg: 16px;
 
-  /* Phông chữ Be Vietnam Pro chuyên dụng cho tiếng Việt hành chính */
-  --font-portal: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Phông chữ Arial / Roboto chuẩn mực giống cổng thông tin bvquany7a.vn */
+  --font-portal: Arial, 'Roboto', 'Segoe UI', Tahoma, sans-serif;
 }
 
 *, *::before, *::after {

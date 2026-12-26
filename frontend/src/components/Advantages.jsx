@@ -16,7 +16,7 @@ export default function Advantages() {
         <div className="hospital-facility-showcase">
           <figure className="hospital-photo-card primary">
             <img
-              src="/images/hospital-reception-care.jpg"
+              src="https://www.bvquany7a.vn/upload/hinhanh/1646101099_1366x500.jpg"
               alt="Khu vực tiếp đón và hướng dẫn người bệnh tại Bệnh viện Quân y 7A"
             />
             <figcaption>
@@ -26,7 +26,7 @@ export default function Advantages() {
           </figure>
           <figure className="hospital-photo-card">
             <img
-              src="/images/hospital-mri-lab.jpg"
+              src="https://www.bvquany7a.vn/upload/hinhanh/16463557460_1366x500.jpg"
               alt="Hệ thống chẩn đoán hình ảnh MRI hiện đại tại Bệnh viện Quân y 7A"
             />
             <figcaption>
