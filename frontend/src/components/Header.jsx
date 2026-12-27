@@ -347,7 +347,7 @@ export default function Header({ onOpenLookup, onOpenSearch }) {
 
             <button
               type="button"
-              className="portal-mobile-toggle"
+              className="portal-mobile-toggle modern-mobile-toggle"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Mở menu điều hướng"
             >
