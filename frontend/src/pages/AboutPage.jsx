@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 
 const ABOUT_TABS = [
@@ -51,7 +51,17 @@ const ABOUT_TABS = [
 ];
 
 export default function AboutPage() {
-  const [activeId, setActiveId] = useState('tong-quan');
+  const [searchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const [activeId, setActiveId] = useState(
+    () => (ABOUT_TABS.some((t) => t.id === tabParam) ? tabParam : 'tong-quan')
+  );
+
+  useEffect(() => {
+    if (tabParam && ABOUT_TABS.some((t) => t.id === tabParam)) {
+      setActiveId(tabParam);
+    }
+  }, [tabParam]);
   const activeTab = ABOUT_TABS.find((t) => t.id === activeId) || ABOUT_TABS[0];
 
   return (

@@ -121,25 +121,6 @@ export default function AccountPage() {
     setUser(res.data.user);
   };
 
-  const handleDemoPatientLogin = async () => {
-    setAuthError('');
-    setAuthLoading(true);
-    const res = await apiRequest('/auth/login', {
-      method: 'POST',
-      body: { identifier: 'benhnhan.demo@gmail.com', password: 'BenhNhan@2026' },
-      token: ''
-    });
-    setAuthLoading(false);
-
-    if (!res.ok) {
-      setAuthError(res.message || 'Không thể kết nối Backend API (hãy chạy npm run dev trong backend/)');
-      return;
-    }
-
-    setStoredAuth('PATIENT', res.data.accessToken, res.data.user);
-    setUser(res.data.user);
-  };
-
   const handleRegister = async (e) => {
     e.preventDefault();
     setAuthError('');
@@ -241,7 +222,6 @@ export default function AccountPage() {
         {!user ? (
           <div className="patient-auth-shell">
             <aside className="patient-auth-aside">
-              <span className="patient-auth-badge">CỔNG BỆNH NHÂN ĐIỆN TỬ</span>
               <h2>Chăm sóc sức khỏe chủ động tại BV Quân y 7A</h2>
               <p className="patient-auth-lead">
                 Quản lý trọn vẹn hồ sơ khám chữa bệnh và tiết kiệm thời gian chờ đợi tại quầy tiếp đón.
@@ -328,18 +308,6 @@ export default function AccountPage() {
                   <User size={16} />
                   <span>{authLoading ? 'Đang xác thực...' : 'Đăng Nhập Tài Khoản'}</span>
                 </button>
-                <button
-                  type="button"
-                  className="btn-admin-outline btn-full"
-                  onClick={handleDemoPatientLogin}
-                  disabled={authLoading}
-                >
-                  <span>Đăng nhập nhanh (Tài khoản Bệnh nhân mẫu)</span>
-                </button>
-                <div className="admin-demo-credentials">
-                  <div><strong>Tài khoản mẫu (Seed DB):</strong></div>
-                  <div><code>benhnhan.demo@gmail.com</code> / <code>BenhNhan@2026</code></div>
-                </div>
               </form>
             ) : (
               <form onSubmit={handleRegister} className="admin-login-form">

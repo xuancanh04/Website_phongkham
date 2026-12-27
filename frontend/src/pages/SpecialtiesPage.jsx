@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronRight, Calendar } from 'lucide-react';
 import { SPECIALTIES } from '../data/clinicData';
 
@@ -193,7 +193,17 @@ const DEPARTMENTS = [
 ];
 
 export default function SpecialtiesPage({ onSelectSpecialty }) {
-  const [activeId, setActiveId] = useState(DEPARTMENTS[0].id);
+  const [searchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const [activeId, setActiveId] = useState(
+    () => (DEPARTMENTS.some((d) => d.id === tabParam) ? tabParam : DEPARTMENTS[0].id)
+  );
+
+  useEffect(() => {
+    if (tabParam && DEPARTMENTS.some((d) => d.id === tabParam)) {
+      setActiveId(tabParam);
+    }
+  }, [tabParam]);
   const activeDept = DEPARTMENTS.find((d) => d.id === activeId) || DEPARTMENTS[0];
 
   return (

@@ -175,7 +175,11 @@ export default function ContactSection() {
                   />
                 </div>
 
-                <button type="submit" className="btn-hosp btn-hosp-md btn-hosp-primary" style={{ width: '100%', marginTop: '4px' }}>
+                <button
+                  type="submit"
+                  className="btn-hosp btn-hosp-md btn-hosp-primary"
+                  style={{ width: '100%', marginTop: '4px', background: '#dc2626', borderColor: '#dc2626' }}
+                >
                   <Send size={15} />
                   <span>Gửi Yêu Cầu Tư Vấn Ngay</span>
                 </button>

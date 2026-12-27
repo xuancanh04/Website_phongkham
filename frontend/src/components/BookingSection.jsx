@@ -1,13 +1,11 @@
 import { useState, useEffect } from 'react';
-import { 
-  Calendar, 
-  ShieldCheck, 
-  QrCode, 
-  Printer, 
+import {
+  Calendar,
+  Printer,
   Check,
-  AlertTriangle 
+  AlertTriangle
 } from 'lucide-react';
-import { SPECIALTIES as FALLBACK_SPECIALTIES, DOCTORS as FALLBACK_DOCTORS, TIME_SLOTS, CLINIC_INFO } from '../data/clinicData';
+import { SPECIALTIES as FALLBACK_SPECIALTIES, DOCTORS as FALLBACK_DOCTORS, TIME_SLOTS } from '../data/clinicData';
 import { apiRequest, getStoredUser } from '../services/api';
 
 export default function BookingSection({ bookingDraft, onBookingSuccess }) {
@@ -248,55 +246,44 @@ export default function BookingSection({ bookingDraft, onBookingSuccess }) {
                   Thông tin lịch hẹn đã được gửi đến số điện thoại <strong>{confirmedBooking.phone}</strong>.
                 </p>
 
-                {/* Digital Hospital Pass */}
-                <div style={{
-                  background: 'linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%)',
-                  border: '2px dashed var(--hospital-blue)',
-                  borderRadius: '14px',
-                  padding: '20px',
-                  maxWidth: '460px',
-                  margin: '0 auto 22px auto',
-                  textAlign: 'left'
-                }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', borderBottom: '1px solid #cbd5e1', paddingBottom: '10px' }}>
+                {/* Realistic White Hospital Appointment Slip */}
+                <div className="hosp-real-ticket">
+                  <div className="hosp-real-ticket-head">
                     <div>
-                      <strong style={{ fontSize: '1.05rem', color: 'var(--hospital-navy)' }}>{CLINIC_INFO.shortName}</strong>
-                      <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>PHIẾU KHÁM BỆNH ĐIỆN TỬ</p>
+                      <span className="hosp-real-ticket-org">CỤC HẬU CẦN QUÂN KHU 7</span>
+                      <strong className="hosp-real-ticket-hosp">BỆNH VIỆN QUÂN Y 7A</strong>
+                      <p className="hosp-real-ticket-sub">466 Nguyễn Trãi, P.8, Q.5, TP.HCM • ĐT: 028 38366789</p>
                     </div>
-                    <span style={{
-                      backgroundColor: 'var(--hospital-blue)',
-                      color: '#ffffff',
-                      fontWeight: 800,
-                      padding: '4px 10px',
-                      borderRadius: '6px',
-                      fontSize: '0.95rem'
-                    }}>
-                      {confirmedBooking.bookingCode}
-                    </span>
+                    <div className="hosp-real-ticket-code">
+                      <span>MÃ PHIẾU KHÁM</span>
+                      <strong>{confirmedBooking.bookingCode}</strong>
+                    </div>
                   </div>
 
-                  <div style={{ fontSize: '0.88rem', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <div><strong>Bệnh nhân:</strong> {confirmedBooking.fullName} ({confirmedBooking.gender}, {confirmedBooking.birthYear})</div>
-                    <div><strong>Chuyên khoa:</strong> {confirmedBooking.specialtyName}</div>
-                    <div><strong>Bác sĩ khám:</strong> {confirmedBooking.doctorName}</div>
-                    {confirmedBooking.roomLabel && (
-                      <div><strong>Phòng khám:</strong> {confirmedBooking.roomLabel}</div>
-                    )}
-                    <div><strong>Thời gian:</strong> <span style={{ color: 'var(--hospital-blue)', fontWeight: 700 }}>{confirmedBooking.appointmentDate} • {confirmedBooking.timeSlot}</span></div>
-                    <div><strong>Địa điểm:</strong> {CLINIC_INFO.address}</div>
-                  </div>
-                  {confirmedBooking.qrCodeDataUrl && (
-                    <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px solid #cbd5e1', textAlign: 'center' }}>
-                      <img
-                        src={confirmedBooking.qrCodeDataUrl}
-                        alt={`Mã QR phiếu khám ${confirmedBooking.bookingCode}`}
-                        style={{ width: '150px', height: '150px', margin: '0 auto', display: 'block', borderRadius: '6px', background: '#fff', padding: '4px' }}
-                      />
-                      <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                        Quét mã QR này tại Quầy tiếp đón để Check-in nhanh
-                      </span>
+                  <div className="hosp-real-ticket-title">PHIẾU ĐĂNG KÝ KHÁM BỆNH ĐIỆN TỬ</div>
+
+                  <div className="hosp-real-ticket-body">
+                    <div className="hosp-real-ticket-grid">
+                      <div><span>Họ và tên:</span><strong>{confirmedBooking.fullName}</strong></div>
+                      <div><span>Giới tính / Năm sinh:</span><strong>{confirmedBooking.gender} • {confirmedBooking.birthYear}</strong></div>
+                      <div><span>Số điện thoại:</span><strong>{confirmedBooking.phone}</strong></div>
+                      <div><span>Đối tượng khám:</span><strong>{confirmedBooking.insuranceType === 'bhyt' ? 'Bảo hiểm y tế (BHYT)' : confirmedBooking.insuranceType === 'private' ? 'Bảo lãnh tư nhân' : 'Khám tự túc'}</strong></div>
+                      <div><span>Chuyên khoa:</span><strong>{confirmedBooking.specialtyName}</strong></div>
+                      <div><span>Bác sĩ phụ trách:</span><strong>{confirmedBooking.doctorName}</strong></div>
+                      <div><span>Phòng khám:</span><strong>{confirmedBooking.roomLabel || 'Phân bổ tại quầy tiếp đón Khu A'}</strong></div>
+                      <div><span>Thời gian khám:</span><strong style={{ color: '#dc2626' }}>{confirmedBooking.appointmentDate} • {confirmedBooking.timeSlot}</strong></div>
                     </div>
-                  )}
+
+                    {confirmedBooking.qrCodeDataUrl && (
+                      <div className="hosp-real-ticket-qr">
+                        <img
+                          src={confirmedBooking.qrCodeDataUrl}
+                          alt={`Mã QR phiếu khám ${confirmedBooking.bookingCode}`}
+                        />
+                        <span>Quét mã QR tại Quầy tiếp đón để Check-in</span>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 <div style={{
@@ -604,7 +591,11 @@ export default function BookingSection({ bookingDraft, onBookingSuccess }) {
 
                   {/* Submit Button */}
                   <div style={{ gridColumn: '1 / -1', marginTop: '6px' }}>
-                    <button type="submit" className="btn-hosp btn-hosp-lg btn-hosp-primary" style={{ width: '100%' }}>
+                    <button
+                      type="submit"
+                      className="btn-hosp btn-hosp-lg btn-hosp-primary"
+                      style={{ width: '100%', background: '#dc2626', backgroundColor: '#dc2626', borderColor: '#dc2626', color: '#ffffff' }}
+                    >
                       <Calendar size={18} />
                       <span>Xác Nhận Đặt Lịch Khám Bệnh</span>
                     </button>
@@ -612,67 +603,6 @@ export default function BookingSection({ bookingDraft, onBookingSuccess }) {
                 </div>
               </form>
             )}
-          </div>
-
-          {/* Right Summary Area */}
-          <div className="hosp-summary-pane">
-            <div>
-              <div style={{ color: '#38bdf8', fontSize: '0.82rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>
-                Hệ Thống Tiếp Đón Trực Tuyến
-              </div>
-              <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#ffffff', marginBottom: '8px' }}>
-                Thông Tin Phiếu Hẹn
-              </h3>
-              <p style={{ color: '#94a3b8', fontSize: '0.86rem', lineHeight: '1.6' }}>
-                Thông tin được cập nhật trực tiếp theo từng lựa chọn của quý khách trên biểu mẫu đăng ký.
-              </p>
-
-              <div className="hosp-digital-ticket">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '10px' }}>
-                  <div>
-                    <strong style={{ fontSize: '1rem' }}>{CLINIC_INFO.shortName}</strong>
-                    <p style={{ fontSize: '0.72rem', color: '#94a3b8' }}>MÃ DỰ KIẾN: QY7A-ONLINE</p>
-                  </div>
-                  <QrCode size={24} color="#38bdf8" />
-                </div>
-
-                <div className="hosp-ticket-line">
-                  <span>Bệnh nhân:</span>
-                  <strong>{formData.fullName || 'Chưa nhập'}</strong>
-                </div>
-                <div className="hosp-ticket-line">
-                  <span>Số điện thoại:</span>
-                  <strong>{formData.phone || 'Chưa nhập'}</strong>
-                </div>
-                <div className="hosp-ticket-line">
-                  <span>Chuyên khoa:</span>
-                  <strong style={{ color: '#38bdf8' }}>{selectedSpecialtyObj ? selectedSpecialtyObj.name : 'Chưa chọn'}</strong>
-                </div>
-                <div className="hosp-ticket-line">
-                  <span>Bác sĩ khám:</span>
-                  <strong>{selectedDoctorObj ? selectedDoctorObj.name : 'Phân bổ tự động'}</strong>
-                </div>
-                <div className="hosp-ticket-line">
-                  <span>Ngày hẹn:</span>
-                  <strong>{formData.appointmentDate || 'Chưa chọn'}</strong>
-                </div>
-                <div className="hosp-ticket-line">
-                  <span>Khung giờ:</span>
-                  <strong style={{ color: '#34d399' }}>{formData.timeSlot || 'Chưa chọn'}</strong>
-                </div>
-                <div className="hosp-ticket-line">
-                  <span>Bảo hiểm:</span>
-                  <strong>{formData.insuranceType === 'bhyt' ? 'Áp dụng BHYT' : formData.insuranceType === 'private' ? 'Bảo lãnh tư nhân' : 'Tự túc'}</strong>
-                </div>
-              </div>
-            </div>
-
-            <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#94a3b8', fontSize: '0.8rem' }}>
-                <ShieldCheck size={16} color="#38bdf8" />
-                <span>Bảo mật 100% hồ sơ bệnh án theo tiêu chuẩn Luật Khám chữa bệnh.</span>
-              </div>
-            </div>
           </div>
         </div>
       </div>

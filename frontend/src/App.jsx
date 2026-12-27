@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -32,6 +32,50 @@ function AppRoutes() {
   const [bookingDraft, setBookingDraft] = useState(null);
   const [lookupOpen, setLookupOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+
+  useEffect(() => {
+    if (isAdminRoute) return undefined;
+    const selectors = [
+      '.bv7a-home-section',
+      '.bv7a-section',
+      '.bv7a-contact-split',
+      '.bv7a-faq-form',
+      '.bv7a-faq-accordion',
+      '.hosp-booking-box',
+      '.patient-auth-shell'
+    ].join(', ');
+    const targets = Array.from(document.querySelectorAll(selectors));
+    if (targets.length === 0) return undefined;
+
+    if (!('IntersectionObserver' in window)) {
+      targets.forEach((el) => el.classList.add('is-visible'));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.06, rootMargin: '0px 0px -24px 0px' }
+    );
+
+    targets.forEach((el) => {
+      el.classList.add('bv7a-scroll-reveal');
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.95) {
+        el.classList.add('is-visible');
+      } else {
+        observer.observe(el);
+      }
+    });
+
+    return () => observer.disconnect();
+  }, [location.pathname, isAdminRoute]);
 
   const handleQuickBooking = (criteria) => {
     setBookingDraft({

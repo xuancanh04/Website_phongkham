@@ -1,15 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import {
-  Calendar,
-  Stethoscope,
-  ArrowRight,
-  CreditCard,
-  Ambulance,
   ChevronLeft,
   ChevronRight
 } from 'lucide-react';
-import { CLINIC_INFO } from '../data/clinicData';
 
 const HERO_SLIDES = [
   {
@@ -88,46 +81,6 @@ export default function Hero() {
               aria-label={`Chuyển tới ảnh ${idx + 1}`}
             />
           ))}
-        </div>
-      </div>
-
-      {/* 2. COMPACT HOSPITAL UTILITY STRIP */}
-      <div className="container" style={{ marginTop: '20px' }}>
-        <div className="hospital-utility-strip">
-          <Link to="/dat-lich" className="utility-strip-item">
-            <Calendar size={18} className="text-military" />
-            <div>
-              <strong>Đặt lịch khám BHYT</strong>
-              <span>Chọn ngày &amp; khung giờ khám</span>
-            </div>
-            <ArrowRight size={15} className="utility-arrow" />
-          </Link>
-
-          <Link to="/chuyen-khoa" className="utility-strip-item">
-            <Stethoscope size={18} className="text-military" />
-            <div>
-              <strong>Kỹ thuật &amp; Chuyên khoa</strong>
-              <span>31 khoa, ban chuyên môn</span>
-            </div>
-            <ArrowRight size={15} className="utility-arrow" />
-          </Link>
-
-          <Link to="/bang-gia" className="utility-strip-item">
-            <CreditCard size={18} className="text-military" />
-            <div>
-              <strong>Dịch vụ &amp; Bảng giá</strong>
-              <span>Thông tuyến 100% đúng quy định</span>
-            </div>
-            <ArrowRight size={15} className="utility-arrow" />
-          </Link>
-
-          <a href={`tel:${CLINIC_INFO.emergencyPhone}`} className="utility-strip-item emergency">
-            <Ambulance size={18} className="text-danger" />
-            <div>
-              <strong>Cấp cứu 24/7: {CLINIC_INFO.emergencyPhone}</strong>
-              <span>466 Nguyễn Trãi, P.8, Q.5, TP.HCM</span>
-            </div>
-          </a>
         </div>
       </div>
     </section>

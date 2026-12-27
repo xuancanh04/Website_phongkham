@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { PhoneCall, Calendar } from 'lucide-react';
 import Hero from '../components/Hero';
-import BookingSection from '../components/BookingSection';
 import HealthNews from '../components/HealthNews';
 import Testimonials from '../components/Testimonials';
 import ContactSection from '../components/ContactSection';
@@ -72,7 +71,7 @@ const ACTIVITY_GALLERY = [
   }
 ];
 
-export default function HomePage({ bookingDraft }) {
+export default function HomePage() {
   return (
     <div className="portal-homepage">
       {/* 1. Banner Slider & Quick Utility Strip */}
@@ -222,11 +221,6 @@ export default function HomePage({ bookingDraft }) {
           </div>
         </div>
       </section>
-
-      {/* 5. Đặt lịch khám trực tuyến */}
-      <div id="booking-section-home">
-        <BookingSection bookingDraft={bookingDraft} onBookingSuccess={() => {}} />
-      </div>
 
       {/* 6. Góp ý & Thư cảm ơn */}
       <Testimonials />

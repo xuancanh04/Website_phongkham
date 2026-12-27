@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronRight, FileText, Calendar } from 'lucide-react';
 
 const BIDDING_CATEGORIES = [
@@ -83,7 +83,17 @@ const BIDDING_CATEGORIES = [
 ];
 
 export default function BiddingPage() {
-  const [activeId, setActiveId] = useState(BIDDING_CATEGORIES[0].id);
+  const [searchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const [activeId, setActiveId] = useState(
+    () => (BIDDING_CATEGORIES.some((c) => c.id === tabParam) ? tabParam : BIDDING_CATEGORIES[0].id)
+  );
+
+  useEffect(() => {
+    if (tabParam && BIDDING_CATEGORIES.some((c) => c.id === tabParam)) {
+      setActiveId(tabParam);
+    }
+  }, [tabParam]);
   const activeCat =
     BIDDING_CATEGORIES.find((c) => c.id === activeId) || BIDDING_CATEGORIES[0];
 

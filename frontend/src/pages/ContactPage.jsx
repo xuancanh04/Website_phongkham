@@ -35,12 +35,16 @@ export default function ContactPage() {
   return (
     <div className="portal-subpage">
       <div className="container" style={{ paddingTop: '28px', paddingBottom: '48px' }}>
-        {/* Breadcrumb */}
-        <nav className="portal-breadcrumb" style={{ marginBottom: '20px' }}>
+        {/* Breadcrumb & Green Underline Title */}
+        <nav className="portal-breadcrumb" style={{ marginBottom: '8px' }}>
           <Link to="/">Trang chủ</Link>
           <ChevronRight size={13} />
           <span>Liên hệ</span>
         </nav>
+
+        <div className="bv7a-contact-page-head">
+          <h1>Liên hệ</h1>
+        </div>
 
         {/* 2-Column Institutional Contact Layout */}
         <div className="bv7a-contact-split">

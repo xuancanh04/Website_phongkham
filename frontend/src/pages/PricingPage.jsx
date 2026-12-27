@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronRight, Plus, Minus, Calendar } from 'lucide-react';
 import Pricing from '../components/Pricing';
 
@@ -100,7 +100,17 @@ const SERVICE_CATEGORIES = [
 ];
 
 export default function PricingPage({ onSelectPackage }) {
-  const [activeId, setActiveId] = useState('bang-gia-dich-vu');
+  const [searchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const [activeId, setActiveId] = useState(
+    () => (SERVICE_CATEGORIES.some((c) => c.id === tabParam) ? tabParam : 'bang-gia-dich-vu')
+  );
+
+  useEffect(() => {
+    if (tabParam && SERVICE_CATEGORIES.some((c) => c.id === tabParam)) {
+      setActiveId(tabParam);
+    }
+  }, [tabParam]);
   const [noticeOpen, setNoticeOpen] = useState(true);
 
   const activeItem =
