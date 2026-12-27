@@ -7,7 +7,6 @@ import {
   Calendar,
   BookOpen,
   AlertTriangle,
-  Sparkles,
   Stethoscope,
   UserCheck,
   Loader2
@@ -142,7 +141,7 @@ export default function ChatbotWidget({ onBookSuggestion }) {
           <div className="rag-chat-header">
             <div className="rag-chat-title-wrap">
               <div className="rag-chat-avatar">
-                <Sparkles size={16} />
+                <Stethoscope size={17} />
               </div>
               <div>
                 <strong>Trợ lý AI Bệnh viện Quân y 7A</strong>

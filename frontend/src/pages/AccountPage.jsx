@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   User,
   Lock,
@@ -28,9 +28,15 @@ import { TIME_SLOTS } from '../data/clinicData';
 const ALL_SLOTS = [...TIME_SLOTS.morning, ...TIME_SLOTS.afternoon];
 
 export default function AccountPage() {
+  const [searchParams] = useSearchParams();
+  const modeParam = searchParams.get('mode') === 'register' ? 'register' : 'login';
   const [user, setUser] = useState(() => getStoredUser('PATIENT'));
-  const [authMode, setAuthMode] = useState('login'); // 'login' | 'register'
+  const [authMode, setAuthMode] = useState(modeParam); // 'login' | 'register'
   const [activeTab, setActiveTab] = useState('appointments'); // 'appointments' | 'profile'
+
+  useEffect(() => {
+    setAuthMode(modeParam);
+  }, [modeParam]);
 
   // Login / Register forms
   const [loginForm, setLoginForm] = useState({ identifier: '', password: '' });
@@ -108,25 +114,6 @@ export default function AccountPage() {
 
     if (!res.ok) {
       setAuthError(res.message || 'Đăng nhập thất bại');
-      return;
-    }
-
-    setStoredAuth('PATIENT', res.data.accessToken, res.data.user);
-    setUser(res.data.user);
-  };
-
-  const handleDemoPatientLogin = async () => {
-    setAuthError('');
-    setAuthLoading(true);
-    const res = await apiRequest('/auth/login', {
-      method: 'POST',
-      body: { identifier: 'benhnhan.demo@gmail.com', password: 'BenhNhan@2026' },
-      token: ''
-    });
-    setAuthLoading(false);
-
-    if (!res.ok) {
-      setAuthError(res.message || 'Không thể kết nối Backend API (hãy chạy npm run dev trong backend/)');
       return;
     }
 
@@ -233,7 +220,38 @@ export default function AccountPage() {
 
       <div className="container" style={{ padding: '36px 20px 80px 20px' }}>
         {!user ? (
-          <div className="patient-auth-card">
+          <div className="patient-auth-shell">
+            <aside className="patient-auth-aside">
+              <h2>Chăm sóc sức khỏe chủ động tại BV Quân y 7A</h2>
+              <p className="patient-auth-lead">
+                Quản lý trọn vẹn hồ sơ khám chữa bệnh và tiết kiệm thời gian chờ đợi tại quầy tiếp đón.
+              </p>
+              <ul className="patient-auth-perks">
+                <li>
+                  <QrCode size={18} />
+                  <div>
+                    <strong>Check-in QR 1 chạm</strong>
+                    <span>Quét mã trực tiếp tại sảnh khám không cần lấy số giấy</span>
+                  </div>
+                </li>
+                <li>
+                  <Calendar size={18} />
+                  <div>
+                    <strong>Theo dõi & đổi lịch linh hoạt</strong>
+                    <span>Chủ động xem giờ khám, bác sĩ phụ trách và phòng khám</span>
+                  </div>
+                </li>
+                <li>
+                  <ShieldCheck size={18} />
+                  <div>
+                    <strong>Lưu sẵn thông tin BHYT</strong>
+                    <span>Tự động điền thông tin cho các lần đặt lịch tiếp theo</span>
+                  </div>
+                </li>
+              </ul>
+            </aside>
+
+            <div className="patient-auth-card">
             <div className="patient-auth-tabs">
               <button
                 type="button"
@@ -290,18 +308,6 @@ export default function AccountPage() {
                   <User size={16} />
                   <span>{authLoading ? 'Đang xác thực...' : 'Đăng Nhập Tài Khoản'}</span>
                 </button>
-                <button
-                  type="button"
-                  className="btn-admin-outline btn-full"
-                  onClick={handleDemoPatientLogin}
-                  disabled={authLoading}
-                >
-                  <span>Đăng nhập nhanh (Tài khoản Bệnh nhân mẫu)</span>
-                </button>
-                <div className="admin-demo-credentials">
-                  <div><strong>Tài khoản mẫu (Seed DB):</strong></div>
-                  <div><code>benhnhan.demo@gmail.com</code> / <code>BenhNhan@2026</code></div>
-                </div>
               </form>
             ) : (
               <form onSubmit={handleRegister} className="admin-login-form">
@@ -362,6 +368,7 @@ export default function AccountPage() {
                 </button>
               </form>
             )}
+            </div>
           </div>
         ) : (
           <div className="patient-dashboard-wrap">

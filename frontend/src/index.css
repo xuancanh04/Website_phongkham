@@ -3,15 +3,15 @@
    Hệ Thống Thiết Kế Cổng Y Tế Quân Đội Chính Quy (Government & Military Medical Portal)
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap');
+/* Font Roboto đã được tải trong index.html, ưu tiên Arial / Roboto chuẩn cổng bvquany7a.vn */
 
 :root {
   /* --------------------------------------------------------------------------
      1. AUTHENTIC MILITARY HOSPITAL GREEN & NEUTRAL SLATE PALETTE
      -------------------------------------------------------------------------- */
-  --portal-navy-dark: #13422b;      /* Xanh Quân y trầm (Footer / Sidebar) */
-  --portal-navy-deep: #165b3b;      /* Xanh Quân y chuẩn mực (Navbar / Tiêu đề) */
-  --portal-navy: #1d7049;           /* Xanh y khoa tự nhiên (Nút bấm / Link) */
+  --portal-navy-dark: #0f5132;      /* Xanh Quân y trầm (Footer / Sidebar) */
+  --portal-navy-deep: #146c43;      /* Xanh Quân y chuẩn mực (Navbar / Tiêu đề) */
+  --portal-navy: #198754;           /* Xanh y khoa chính thức BVQY 7A */
   --portal-navy-light: #f1f6f3;     /* Nền phụ trung tính ánh xanh rất nhẹ */
   --portal-navy-border: #cbd5e1;    /* Viền xám chuẩn mực */
 
@@ -55,8 +55,8 @@
   --radius-md: 12px;
   --radius-lg: 16px;
 
-  /* Phông chữ Be Vietnam Pro chuyên dụng cho tiếng Việt hành chính */
-  --font-portal: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Phông chữ Roboto chuẩn mực giống cổng thông tin bvquany7a.vn */
+  --font-portal: 'Roboto', 'Segoe UI', Arial, sans-serif;
 }
 
 *, *::before, *::after {
@@ -67,7 +67,7 @@
 
 html {
   scroll-behavior: smooth;
-  font-size: 15px;
+  font-size: 15.5px;
 }
 
 *:focus-visible {
@@ -122,9 +122,9 @@ button, input, select, textarea {
 
 .container {
   width: 100%;
-  max-width: 1260px;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 24px;
 }
 
 /* ==========================================================================

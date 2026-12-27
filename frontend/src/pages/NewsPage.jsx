@@ -1,170 +1,189 @@
-import { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { 
-  Calendar, 
-  User, 
-  ChevronRight, 
-  ArrowRight
-} from 'lucide-react';
-import { getArticles } from '../utils/hospitalStore';
-import Pagination from '../components/Pagination';
+import { useState, useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { ChevronRight, Calendar } from 'lucide-react';
+import { HEALTH_ARTICLES } from '../data/clinicData';
 
-const PAGE_SIZE = 3;
+const NEWS_POSTS = [
+  {
+    id: 'n1',
+    title: 'Bệnh viện Quân y 7A tuyển dụng',
+    date: '15:51 23-09-2026',
+    img: 'https://www.bvquany7a.vn/upload/news/benh-vien-quan-y-7a-tuyen-dung1790153493_180x120.jpg',
+    summary:
+      'Thông báo tuyển dụng bác sĩ chuyên khoa Chẩn đoán hình ảnh, Phụ sản, Nội thận lọc máu, Gây mê hồi sức, Nội tim mạch và điều dưỡng làm việc tại Bệnh viện Quân y 7A.'
+  },
+  {
+    id: 'n2',
+    title: 'THÔNG BÁO NGHỈ LỄ QUỐC KHÁNH 2/9 NĂM 2026',
+    date: '10:04 18-08-2026',
+    img: 'https://www.bvquany7a.vn/upload/hinhanh/lich-nghi-le-291787217948_1366x500.png',
+    summary:
+      'Thông báo lịch nghỉ lễ Quốc khánh 2/9 và lịch bố trí kíp trực cấp cứu 24/7 đảm bảo công tác thu dung, điều trị liên tục cho bộ đội và nhân dân.'
+  },
+  {
+    id: 'n3',
+    title: 'CỨU SỐNG BỆNH NHÂN NHIỄM TOAN LACTIC NẶNG LIÊN QUAN METFORMIN',
+    date: '15:49 04-08-2026',
+    img: 'https://www.bvquany7a.vn/upload/news/cuu-song-benh-nhan-nhiem-toan-lactic-nang-lien-quan-metformin1785833346_180x120.jpg',
+    summary:
+      'Khoa Hồi sức Cấp cứu phối hợp Khoa Thận Nhân tạo cấp cứu thành công ca bệnh nhiễm toan chuyển hóa nặng bằng kỹ thuật lọc máu liên tục.'
+  },
+  ...HEALTH_ARTICLES.slice(0, 3).map((a) => ({
+    id: `ha-${a.id}`,
+    title: a.title,
+    date: a.date,
+    img: a.img,
+    summary: a.excerpt
+  }))
+];
 
 export default function NewsPage() {
-  const [activeCategory, setActiveCategory] = useState('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const articles = getArticles();
+  const location = useLocation();
+  const [selectedPost, setSelectedPost] = useState(() => location.state?.post || null);
 
-  const filtered = useMemo(() => {
-    return activeCategory === 'all'
-      ? articles
-      : articles.filter(a => a.category === activeCategory);
-  }, [articles, activeCategory]);
-
-  const paginated = useMemo(() => {
-    const start = (currentPage - 1) * PAGE_SIZE;
-    return filtered.slice(start, start + PAGE_SIZE);
-  }, [filtered, currentPage]);
-
-  const handleCategoryChange = (cat) => {
-    setActiveCategory(cat);
-    setCurrentPage(1);
-  };
-
-  const featured = articles[0];
+  useEffect(() => {
+    if (location.state?.post) {
+      setSelectedPost(location.state.post);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [location.state]);
 
   return (
     <div className="portal-subpage">
-      {/* 1. BREADCRUMB & PAGE HEADER */}
-      <div className="portal-page-header">
-        <div className="container">
-          <nav className="portal-breadcrumb">
-            <Link to="/">Trang chủ</Link>
-            <ChevronRight size={13} />
-            <span>Tin tức & Hoạt động</span>
-          </nav>
+      <div className="container" style={{ paddingTop: '28px', paddingBottom: '56px' }}>
+        <nav className="portal-breadcrumb" style={{ marginBottom: '8px' }}>
+          <Link to="/">Trang chủ</Link>
+          <ChevronRight size={13} />
+          {selectedPost ? (
+            <>
+              <button
+                type="button"
+                onClick={() => setSelectedPost(null)}
+                style={{ background: 'none', border: 'none', padding: 0, color: '#198754', cursor: 'pointer', font: 'inherit' }}
+              >
+                Tin tức
+              </button>
+              <ChevronRight size={13} />
+              <span>{selectedPost.title}</span>
+            </>
+          ) : (
+            <span>Tin tức</span>
+          )}
+        </nav>
 
-          <h1 className="page-header-title">
-            Tin Tức Hoạt Động & Nghiên Cứu Khoa Học Bệnh Viện Quân Y 7A
-          </h1>
-          <p className="page-header-desc">
-            Cập nhật liên tục các báo cáo lâm sàng, kỹ thuật y khoa mới, công tác dân quân y kết hợp, 
-            khám bệnh tình nghĩa và các chính sách khám chữa bệnh BHYT phục vụ bộ đội và nhân dân.
-          </p>
-        </div>
-      </div>
-
-      <div className="container" style={{ padding: '40px 20px 80px 20px' }}>
-        {/* 2. CATEGORY TABS */}
-        <div className="page-filter-bar">
-          <button 
-            type="button" 
-            className={`portal-filter-btn ${activeCategory === 'all' ? 'active' : ''}`}
-            onClick={() => handleCategoryChange('all')}
-          >
-            Tất cả tin tức ({articles.length})
-          </button>
-          <button 
-            type="button" 
-            className={`portal-filter-btn ${activeCategory === 'Thành Tựu Y Học Quân Y' ? 'active' : ''}`}
-            onClick={() => handleCategoryChange('Thành Tựu Y Học Quân Y')}
-          >
-            Thành tựu kỹ thuật cao
-          </button>
-          <button 
-            type="button" 
-            className={`portal-filter-btn ${activeCategory === 'Hoạt Động Dân Quân Y' ? 'active' : ''}`}
-            onClick={() => handleCategoryChange('Hoạt Động Dân Quân Y')}
-          >
-            Hoạt động dân quân y
-          </button>
-          <button 
-            type="button" 
-            className={`portal-filter-btn ${activeCategory === 'Chính Sách & Chế Độ BHYT' ? 'active' : ''}`}
-            onClick={() => handleCategoryChange('Chính Sách & Chế Độ BHYT')}
-          >
-            Chính sách BHYT
-          </button>
-          <button 
-            type="button" 
-            className={`portal-filter-btn ${activeCategory === 'Cẩm Nang Sức Khỏe' ? 'active' : ''}`}
-            onClick={() => handleCategoryChange('Cẩm Nang Sức Khỏe')}
-          >
-            Cẩm nang y khoa
-          </button>
+        <div className="bv7a-contact-page-head">
+          <h1>{selectedPost ? selectedPost.title : 'Tin tức'}</h1>
         </div>
 
-        {/* 3. FEATURED BANNER ARTICLE */}
-        {featured && activeCategory === 'all' && currentPage === 1 && (
-          <div className="portal-news-hero-banner" style={{ marginBottom: '40px' }}>
-            <div className="news-hero-img-box">
-              <img src={featured.img} alt={featured.title} />
-              <span className="featured-cat-tag">{featured.category}</span>
-            </div>
-            <div className="news-hero-content-box">
-              <div className="article-meta-row">
-                <span className="article-date">
-                  <Calendar size={13} />
-                  {featured.publishDate || '25/11/2026'}
-                </span>
-                <span className="article-author">
-                  <User size={13} />
-                  {featured.author}
-                </span>
+        <div className="bv7a-media-layout">
+          {/* Left: Detail View or News List */}
+          {selectedPost ? (
+            <article className="bv7a-article-detail">
+              <div className="bv7a-media-date" style={{ marginBottom: '16px' }}>
+                <Calendar size={14} /> Ngày đăng: {selectedPost.date}
               </div>
-              <h2>{featured.title}</h2>
-              <p>{featured.summary}</p>
-              <Link to="/dat-lich" className="btn-portal-search-submit" style={{ display: 'inline-flex', alignSelf: 'flex-start' }}>
-                <span>Đặt lịch khám tư vấn kỹ thuật này</span>
-                <ArrowRight size={14} />
-              </Link>
-            </div>
-          </div>
-        )}
 
-        {/* 4. ARTICLES GRID */}
-        <div className="portal-news-grid-page">
-          {paginated.map((art) => (
-            <article key={art.id} className="portal-news-card-page">
-              <div className="news-card-thumb">
-                <img src={art.img} alt={art.title} />
-                <span className="side-badge-pill">{art.category}</span>
-              </div>
-              <div className="news-card-body">
-                <div className="article-meta-row" style={{ marginBottom: '6px' }}>
-                  <span className="article-date">
-                    <Calendar size={12} />
-                    {art.publishDate || '15/11/2026'}
-                  </span>
-                  <span className="article-author">
-                    <User size={12} />
-                    {art.author}
-                  </span>
-                </div>
-                <h3>{art.title}</h3>
-                <p>{art.summary}</p>
-                <div style={{ marginTop: 'auto', paddingTop: '12px', borderTop: '1px solid var(--border-light)' }}>
-                  <span className="btn-article-read">
-                    <span>Xem chi tiết thông báo</span>
-                    <ArrowRight size={13} />
-                  </span>
-                </div>
+              <img
+                src={selectedPost.img}
+                alt={selectedPost.title}
+                style={{
+                  width: '100%',
+                  maxHeight: '420px',
+                  objectFit: 'cover',
+                  borderRadius: '10px',
+                  marginBottom: '18px'
+                }}
+              />
+
+              <p style={{ fontSize: '1rem', lineHeight: 1.75, color: '#1e293b', marginBottom: '16px' }}>
+                {selectedPost.summary}
+              </p>
+              <p style={{ fontSize: '0.94rem', lineHeight: 1.75, color: '#475569' }}>
+                Mọi thông tin chi tiết và nhu cầu tư vấn khám chữa bệnh tại Bệnh viện Quân y 7A, Quý bệnh nhân và thân nhân vui lòng liên hệ trực tiếp tại địa chỉ 466 Nguyễn Trãi, Phường 8, Quận 5, TP.HCM hoặc gọi tổng đài 028 38366789 để được hỗ trợ kịp thời.
+              </p>
+
+              <div className="bv7a-other-news">
+                <h3>Tin tức</h3>
+                <ul>
+                  {NEWS_POSTS.filter((item) => item.id !== selectedPost.id).map((item) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedPost(item);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                      >
+                        {item.title}
+                      </button>
+                      <span> ({item.date.split(' ')[1] || item.date})</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </article>
-          ))}
-        </div>
+          ) : (
+            <div className="bv7a-media-list">
+              {NEWS_POSTS.map((post) => (
+                <article
+                  key={post.id}
+                  className="bv7a-media-row"
+                  onClick={() => {
+                    setSelectedPost(post);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                >
+                  <div className="bv7a-media-thumb">
+                    <img src={post.img} alt={post.title} />
+                  </div>
+                  <div className="bv7a-media-info">
+                    <h3>{post.title}</h3>
+                    <span className="bv7a-media-date">
+                      <Calendar size={13} /> Ngày đăng: {post.date}
+                    </span>
+                    <p>{post.summary}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
 
-        <Pagination
-          currentPage={currentPage}
-          totalItems={filtered.length}
-          pageSize={PAGE_SIZE}
-          onPageChange={(page) => {
-            setCurrentPage(page);
-            window.scrollTo({ top: 240, behavior: 'smooth' });
-          }}
-          itemLabel="bản tin"
-        />
+          {/* Right Sidebar */}
+          <aside className="bv7a-media-sidebar">
+            <div className="bv7a-side-box">
+              <div className="bv7a-side-head">THÀNH VIÊN</div>
+              <div className="bv7a-side-body" style={{ textAlign: 'center' }}>
+                <Link to="/tai-khoan?mode=register" className="bv7a-side-auth-link">
+                  ĐĂNG KÝ
+                </Link>
+                <span className="bv7a-lookup-sep"> / </span>
+                <Link to="/tai-khoan?mode=login" className="bv7a-side-auth-link">
+                  ĐĂNG NHẬP
+                </Link>
+              </div>
+            </div>
+
+            <div className="bv7a-side-box">
+              <div className="bv7a-side-head">TIN TỨC</div>
+              <div className="bv7a-side-body bv7a-side-news-list">
+                {NEWS_POSTS.slice(0, 4).map((item) => (
+                  <div
+                    key={item.id}
+                    className="bv7a-side-news-item"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => {
+                      setSelectedPost(item);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                  >
+                    <img src={item.img} alt={item.title} />
+                    <span>{item.title}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </aside>
+        </div>
       </div>
     </div>
   );

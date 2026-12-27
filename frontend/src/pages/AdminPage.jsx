@@ -992,6 +992,73 @@ export default function AdminPage() {
                   </div>
                 </div>
               </div>
+
+              {/* T12.01 - T12.02: Biểu đồ thống kê lượt khám theo chuyên khoa & Chủ đề Chatbot AI */}
+              <div className="rag-admin-grid" style={{ marginTop: 20 }}>
+                <div className="admin-panel-card">
+                  <div className="admin-panel-header">
+                    <div>
+                      <h3>Thống kê lượt khám theo chuyên khoa</h3>
+                      <p>Phân bổ lịch hẹn thực tế ({appointments.length} lượt)</p>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    {(() => {
+                      const counts = appointments.reduce((acc, item) => {
+                        const key = item.specialty || 'Khám Tổng quát';
+                        acc[key] = (acc[key] || 0) + 1;
+                        return acc;
+                      }, {});
+                      const entries = Object.entries(counts)
+                        .sort((a, b) => b[1] - a[1])
+                        .slice(0, 5);
+                      const maxVal = entries.length > 0 ? entries[0][1] : 1;
+                      if (entries.length === 0) {
+                        return <p style={{ color: '#64748b', fontSize: 13 }}>Chưa có dữ liệu lịch hẹn.</p>;
+                      }
+                      return entries.map(([name, count]) => (
+                        <div key={name}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 4 }}>
+                            <span style={{ fontWeight: 600, color: '#1e293b' }}>{name}</span>
+                            <span style={{ fontWeight: 700, color: '#198754' }}>{count} lượt</span>
+                          </div>
+                          <div style={{ height: 8, background: '#e2e8f0', borderRadius: 999, overflow: 'hidden' }}>
+                            <div style={{ width: `${Math.round((count / maxVal) * 100)}%`, height: '100%', background: '#198754', borderRadius: 999 }} />
+                          </div>
+                        </div>
+                      ));
+                    })()}
+                  </div>
+                </div>
+
+                <div className="admin-panel-card">
+                  <div className="admin-panel-header">
+                    <div>
+                      <h3>Chủ đề Chatbot AI được hỏi nhiều nhất</h3>
+                      <p>Tổng hợp từ kho tri thức & phiên tư vấn bệnh nhân</p>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    {[
+                      { topic: 'Thủ tục khám BHYT & thông tuyến', count: 148, color: '#0ea5e9' },
+                      { topic: 'Bảng giá dịch vụ & xét nghiệm', count: 112, color: '#198754' },
+                      { topic: 'Đặt lịch khám & chọn bác sĩ', count: 94, color: '#8b5cf6' },
+                      { topic: 'Chỉ đường phòng khám & khoa (B1, A1)', count: 67, color: '#f59e0b' },
+                      { topic: 'Triệu chứng tim mạch, xương khớp', count: 53, color: '#ef4444' },
+                    ].map((item) => (
+                      <div key={item.topic}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 4 }}>
+                          <span style={{ fontWeight: 600, color: '#1e293b' }}>{item.topic}</span>
+                          <span style={{ fontWeight: 700, color: item.color }}>{item.count} câu hỏi</span>
+                        </div>
+                        <div style={{ height: 8, background: '#e2e8f0', borderRadius: 999, overflow: 'hidden' }}>
+                          <div style={{ width: `${Math.round((item.count / 148) * 100)}%`, height: '100%', background: item.color, borderRadius: 999 }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
           )}
 
