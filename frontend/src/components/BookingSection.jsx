@@ -593,8 +593,7 @@ export default function BookingSection({ bookingDraft, onBookingSuccess }) {
                   <div style={{ gridColumn: '1 / -1', marginTop: '6px' }}>
                     <button
                       type="submit"
-                      className="btn-hosp btn-hosp-lg btn-hosp-primary"
-                      style={{ width: '100%', background: '#dc2626', backgroundColor: '#dc2626', borderColor: '#dc2626', color: '#ffffff' }}
+                      className="bv7a-booking-submit-btn"
                     >
                       <Calendar size={18} />
                       <span>Xác Nhận Đặt Lịch Khám Bệnh</span>

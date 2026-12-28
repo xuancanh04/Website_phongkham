@@ -1640,6 +1640,29 @@
   border-color: #b91c1c !important;
 }
 
+.bv7a-booking-submit-btn {
+  width: 100%;
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 10px;
+  background-color: #dc2626;
+  border: 1px solid #dc2626;
+  color: #ffffff;
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.24);
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.bv7a-booking-submit-btn:hover {
+  background-color: #b91c1c;
+  transform: translateY(-1px);
+}
+
 .hosp-summary-pane {
   background-color: var(--portal-navy-deep);
   color: #ffffff;
